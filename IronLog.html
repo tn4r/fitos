@@ -335,8 +335,8 @@ function bodyStats(){const es=Object.entries(S.body.e||{}).map(([k,v])=>Object.a
   return{es,last,avg,avgAt,rate,toGo,need,weeks}}
 
 function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-bottom:14px">Body</h1>';
-  h+=`<div class="grid2" style="margin-bottom:12px"><button class="btn blue" data-a="scan">${ic('cam')} Scan Renpho</button><button class="btn" data-a="manual">${ic('plus')} Add by hand</button></div>`;
-  if(!b.last)return h+`<div class="card empty">Take a screenshot of your Renpho result and tap Scan Renpho. Claude reads the numbers for you to check and save.</div>`;
+  h+=`<div class="grid2" style="margin-bottom:12px"><button class="btn blue" data-a="scan">${ic('cam')} Renpho screenshot</button><button class="btn" data-a="manual">${ic('plus')} Add by hand</button></div>`;
+  if(!b.last)return h+`<div class="card empty">Screenshot your Renpho report, tap Renpho screenshot and paste it. The app reads the numbers for you to check and save.</div>`;
   const pace=b.rate==null?'Need a week of weigh-ins for your pace':b.need==null?'Goal date passed, set a new one in Plan':b.toGo<=0?'Goal reached':b.rate>=b.need*.9?'On pace':'Behind pace';
   const pc=b.rate!=null&&b.need!=null&&b.rate>=b.need*.9?'red':'yel';
   const start=b.es[0].w;const pct=Math.max(0,Math.min(100,((b.avg??b.last.w)-start)/((+S.config.goalW)-start||1)*100));
@@ -439,13 +439,13 @@ setInterval(tick,1000);
 
 /* ---------- body / renpho ---------- */
 function weighSheet(k,v){v=v||{};const F=[['w','Weight (kg)'],['bf','Body fat (%)'],['mm','Muscle mass (kg)'],['sm','Skeletal muscle (%)'],['bw','Body water (%)'],['vf','Visceral fat'],['bmi','BMI'],['bone','Bone mass (kg)'],['pr','Protein (%)'],['bmr','BMR (kcal)']];
-  sheet(`<h2>${k&&S.body.e[k]?'Edit weigh-in':'Check and save'}</h2>${v._ai?'<p class="small muted" style="margin-top:-6px">Claude read these from your screenshot. Fix anything that looks wrong.</p>':''}
+  sheet(`<h2>${k&&S.body.e[k]?'Edit weigh-in':'Check and save'}</h2>${v._ai?'<p class="small muted" style="margin-top:-6px">Read from your screenshot. Check every number and fix anything wrong before saving.</p>':''}
   <div class="field"><label for="wDate">Date</label><input id="wDate" type="date" value="${esc(k||ymd(new Date()))}"></div><div class="grid2">${F.map(([f,l])=>`<div class="field"><label for="wf_${f}">${l}</label><input id="wf_${f}" inputmode="decimal" value="${v[f]!=null?esc(v[f]):''}"></div>`).join('')}</div>
   <div class="grid2">${k&&S.body.e[k]?`<button class="btn" style="color:var(--red)" id="wDel">${ic('trash')} Delete</button>`:'<button class="btn" data-a="close">Cancel</button>'}<button class="btn blue" id="wSave">Save</button></div>`);
   $('#wSave').onclick=()=>{const d=$('#wDate').value;const o={};for(const [f] of F){const x=parseFloat($('#wf_'+f).value);if(!isNaN(x))o[f]=x}if(!(o.w>0)){toast('Add your weight');return}
     S.body.e=Object.assign({},S.body.e);if(k&&k!==d)delete S.body.e[k];S.body.e[d]=o;mark('body');closeSheet();render();toast('Weigh-in saved')};
   const del=$('#wDel');if(del)del.onclick=()=>{S.body.e=Object.assign({},S.body.e);delete S.body.e[k];mark('body');closeSheet();render()}}
-async function scanImage(file){if(!file)return;sheet(`<h2>Reading screenshot</h2><div class="scan"><span class="muted">Claude is reading your Renpho numbers…</span><span class="tiny muted">This takes a few seconds. You may be asked to allow it the first time.</span></div>`);
+async function scanImage(file){if(!file)return;if(typeof claude==='undefined'||!window.claude)return ocrScan(file);sheet(`<h2>Reading screenshot</h2><div class="scan"><span class="muted">Claude is reading your Renpho numbers…</span><span class="tiny muted">This takes a few seconds. You may be asked to allow it the first time.</span></div>`);
   let sample=null;try{sample=await claude.use('sample')}catch(e){}
   if(!sample){weighSheet(null,{});toast('Scanning is not available here, type it in');return}
   try{const r=await sample.json(`This image is a screenshot from the Renpho smart-scale app. Read the body measurements shown. Reply with only one JSON object with these keys, numbers only (no units), null when not shown:
@@ -454,6 +454,49 @@ If the weight is in lb, convert it to kg. Today is ${ymd(new Date())}; if the sc
     const o={_ai:1};for(const f of ['w','bf','mm','sm','bw','vf','bmi','bone','pr','bmr'])if(r&&r[f]!=null&&!isNaN(+r[f]))o[f]=+r[f];
     const d=r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:ymd(new Date());weighSheet(d,o)}
   catch(e){weighSheet(null,{});toast(e&&e.code==='not_granted'?'Scanning was not allowed. Type it in instead.':e&&e.code==='rate_limited'?'Too many scans, try again soon':'Could not read it. Type it in instead.')}}
+
+/* ---------- free on-device OCR (standalone) ---------- */
+function pasteSheet(){sheet(`<h2>Renpho screenshot</h2><p class="small muted" style="margin-top:-6px">Copy your Renpho report screenshot, tap the box, then Paste.</p><div class="scan" id="pz" contenteditable="true" role="textbox" aria-label="Paste screenshot here" style="min-height:130px;cursor:text;outline:none">${ic('cam',28)}<b>Tap here, then Paste</b><span class="tiny muted">Long-press on a phone to see Paste</span></div><button class="btn full" style="margin-top:10px" data-a="pickimg">Or choose the image</button>`);
+  const pz=$('#pz');pz.addEventListener('beforeinput',e=>{if(e.inputType!=='insertFromPaste')e.preventDefault()});
+  pz.addEventListener('paste',e=>{const f=imgFromPaste(e);e.preventDefault();if(f)scanImage(f);else toast('No image found. Copy the screenshot first.')});}
+function imgFromPaste(e){const it=[...(e.clipboardData?.items||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'));return it?it.getAsFile():(e.clipboardData?.files?.[0]||null)}
+document.addEventListener('paste',e=>{if(view!=='body'||e.target.closest&&e.target.closest('#pz,input,textarea'))return;const f=imgFromPaste(e);if(f){e.preventDefault();scanImage(f)}});
+let tessP=null;
+function loadTess(){return tessP=tessP||new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=()=>res(window.Tesseract);s.onerror=()=>{tessP=null;rej(new Error('load'))};document.head.appendChild(s)})}
+async function prepImg(file){const url=URL.createObjectURL(file);const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});
+  const sc=Math.max(1,Math.min(2.5,1800/img.width));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;let sum=0;for(let i=0;i<p.length;i+=4){const g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=p[i+1]=p[i+2]=g;sum+=g}
+  if(sum/(p.length/4)<120)for(let i=0;i<p.length;i+=4){p[i]=p[i+1]=p[i+2]=255-p[i]}x.putImageData(d,0,0);return c}
+function parseRenpho(t){const L=t.replace(/(\d),(\d)/g,'$1.$2').replace(/[|]/g,' ').split(/\n/).map(s=>s.trim()).filter(Boolean);
+  const numIn=s=>{const m=String(s).match(/(\d{1,4}(?:\.\d{1,2})?)/);return m?+m[1]:null};
+  const get=(re,ok,bad)=>{for(let i=0;i<L.length;i++){const l=L[i];if(!re.test(l)||(bad&&bad.test(l)))continue;const m=l.match(re);const after=l.slice(m.index+m[0].length),before=l.slice(0,m.index);
+    for(const s of [after,L[i+1]||'',before,L[i-1]||'']){const v=numIn(s);if(v!=null&&ok(v))return v}}return null};
+  const o={};
+  o.w=get(/weight/i,v=>v>=25&&v<=200,/free|fat|lean|ideal|standard|goal|change|control|target/i);
+  if(o.w==null){const m=[...t.matchAll(/(\d{2,3}(?:[.,]\d{1,2})?)\s*kg/gi)].map(x=>+x[1].replace(',','.')).find(v=>v>=25&&v<=200);if(m)o.w=m}
+  o.bf=get(/body\s*fat|fat\s*rate/i,v=>v>=2&&v<=60,/visceral|subcut|mass|free/i);
+  o.mm=get(/muscle\s*mass/i,v=>v>=10&&v<=100,/skeletal/i);
+  o.sm=get(/skeletal\s*muscle/i,v=>v>=15&&v<=70);
+  o.bw=get(/water/i,v=>v>=30&&v<=80);
+  o.vf=get(/visceral/i,v=>v>=1&&v<=30);
+  o.bmi=get(/\bbmi\b/i,v=>v>=10&&v<=50);
+  o.bone=get(/bone/i,v=>v>=.5&&v<=6);
+  o.pr=get(/protein/i,v=>v>=5&&v<=30);
+  o.bmr=get(/\bbmr\b|basal/i,v=>v>=800&&v<=3500);
+  for(const k of Object.keys(o))if(o[k]==null)delete o[k];
+  let date=null;const y=new Date().getFullYear();let m;
+  if(m=t.match(/(20\d\d)[\/.-](\d{1,2})[\/.-](\d{1,2})/))date=[+m[1],+m[2],+m[3]];
+  else if(m=t.match(/\b(\d{1,2})[\/.](\d{1,2})[\/.](20\d\d|\d\d)\b/))date=[+(m[3].length===2?'20'+m[3]:m[3]),+m[2],+m[1]];
+  else{const mi=s=>MON.findIndex(x=>x.toLowerCase()===s.slice(0,3).toLowerCase());if((m=t.match(/\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*/i)))date=[y,mi(m[2])+1,+m[1]];else if((m=t.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b/i)))date=[y,mi(m[1])+1,+m[2]]}
+  let ds=null;if(date&&date[1]>=1&&date[1]<=12&&date[2]>=1&&date[2]<=31){ds=date[0]+'-'+pad(date[1])+'-'+pad(date[2]);if(parseYmd(ds)>new Date())ds=null}
+  return{o,date:ds}}
+async function ocrScan(file){sheet(`<h2>Reading screenshot</h2><div class="scan"><span id="ocrSt">Getting the reader ready…</span><div class="prog" style="width:100%"><i id="ocrBar" style="width:5%"></i></div><span class="tiny muted">First time takes a bit longer. It runs on your phone.</span></div>`);
+  try{const T=await loadTess();const c=await prepImg(file);const st=$('#ocrSt');if(st)st.textContent='Reading numbers…';
+    const r=await T.recognize(c,'eng',{logger:m=>{const b=$('#ocrBar');if(b&&m.status==='recognizing text')b.style.width=Math.round(5+m.progress*95)+'%'}});
+    const {o,date}=parseRenpho(r.data.text||'');if(!o.w){weighSheet(date,Object.assign({_ai:1},o));toast("Couldn't find the weight. Type it in.");return}
+    weighSheet(date||ymd(new Date()),Object.assign({_ai:1},o))}
+  catch(e){weighSheet(null,{});toast(navigator.onLine?'Could not read it. Type it in instead.':'Needs internet the first time. Type it in for now.')}}
+window.__ironParse=parseRenpho;
 
 /* ---------- strong csv ---------- */
 function parseCSV(t){t=t.replace(/^﻿/,'');const first=t.split('\n')[0];const dl=(first.split(';').length>first.split(',').length)?';':',';const rows=[];let row=[],f='',q=false;
@@ -507,7 +550,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case 'hist':histDetail(v);break;
   case 'delw':confirmSheet('Delete workout?','This cannot be undone.','Delete',()=>{for(const [mk,m] of Object.entries(S.months))if(m&&m[v]){const c=Object.assign({},m);delete c[v];S.months[mk]=c;mark('m:'+mk)}render();toast('Deleted')},true);break;
   case 'prog':progEx=v;render();scrollTo({top:0,behavior:'smooth'});break;
-  case 'scan':if(typeof claude==='undefined'){weighSheet(null,{});toast('Scanning needs the Claude version. Type it in.')}else $('#fileImg').click();break;case 'manual':weighSheet(null,{});break;
+  case 'scan':pasteSheet();break;case 'pickimg':$('#fileImg').click();break;case 'manual':weighSheet(null,{});break;
   case 'editw':weighSheet(v,S.body.e[v]);break;
   case 'pgym':planGym=v;render();break;case 'ptype':planType=v;render();break;
   case 'pmv':{const l=S.config.plans[planGym][planType]=[...S.config.plans[planGym][planType]];const j=i+(+b.dataset.d);if(isNaN(i)){const k=+v;const jj=k+(+b.dataset.d);[l[k],l[jj]]=[l[jj],l[k]]}setCfg();render();break}
