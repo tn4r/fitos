@@ -15,7 +15,7 @@
    COLOUR black rubber #0d0e10, chalk #f3f1ea, plate red #ff3b2f (action, PRs), plate blue #3d7dff (bodyweight), plate yellow #ffc21a (pain, warnings)
    TYPE Barlow Condensed for numbers and titles, Barlow for text
    LAYOUT one phone column (max 560px), bottom tab bar, full-screen workout sheet, rest timer docked at the bottom */
-:root{color-scheme:dark;--bg:#0d0e10;--s1:#16181b;--s2:#1e2125;--s3:#272b30;--line:#2c3036;--ink:#f3f1ea;--mute:#8d929a;--dim:#5c6168;--red:#ff3b2f;--red2:#3a1512;--blue:#3d7dff;--blue2:#121d36;--yel:#ffc21a;--yel2:#33280a;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+:root{color-scheme:dark;--bg:#0d0e10;--s1:#16181b;--s2:#1e2125;--s3:#272b30;--line:#2c3036;--ink:#f3f1ea;--mute:#8d929a;--dim:#5c6168;--red:#ff3b2f;--red2:#3a1512;--blue:#3d7dff;--blue2:#121d36;--yel:#ffc21a;--yel2:#33280a;--grn:#2fd27a;--grn2:#0e2a1a;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:var(--bg);overflow-x:hidden;width:100%}
 body{color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;overscroll-behavior:none}
@@ -58,9 +58,9 @@ h2{font:600 22px/1.1 "Barlow Condensed",sans-serif;margin:0}
 .exlist li:first-child{border-top:0;padding-top:2px}
 .exlist .n{font-weight:600}
 .exlist .l{font:600 17px "Barlow Condensed","Arial Narrow",sans-serif;color:var(--mute);white-space:nowrap;text-align:right}
-.exlist .l.up{color:var(--red)}
+.exlist .l.up{color:var(--grn)}
 .pill{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:600;white-space:nowrap}
-.pill.red{background:var(--red2);color:#ff8a80}.pill.yel{background:var(--yel2);color:var(--yel)}.pill.blue{background:var(--blue2);color:#8fb4ff}
+.pill.red{background:var(--red2);color:#ff8a80}.pill.grn{background:var(--grn2);color:var(--grn)}.pill.yel{background:var(--yel2);color:var(--yel)}.pill.blue{background:var(--blue2);color:#8fb4ff}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
 .week div{display:grid;gap:4px;justify-items:center;font-size:13px;color:var(--mute)}
 .week span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font:700 14px "Barlow Condensed","Arial Narrow",sans-serif;color:var(--dim);text-transform:uppercase}
@@ -77,6 +77,8 @@ nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:re
 nav.tabs button{height:62px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--dim)}
 nav.tabs button.on{color:var(--ink)}
 nav.tabs button.on svg{stroke:var(--red)}
+nav.tabs button.on[data-v=progress] svg{stroke:var(--grn)}
+nav.tabs button.on[data-v=body] svg{stroke:var(--blue)}
 /* workout sheet */
 .wo{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .wo.open{transform:none}
@@ -144,7 +146,7 @@ nav.tabs button.on svg{stroke:var(--red)}
 .bars{display:grid;gap:8px}
 .bars .br{display:grid;grid-template-columns:64px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
 .bars .tr{height:14px;border-radius:7px;background:var(--s2);overflow:hidden}
-.bars .tr i{display:block;height:100%;background:var(--red);border-radius:7px}
+.bars .tr i{display:block;height:100%;background:var(--grn);border-radius:7px}
 .bars b{font:700 17px "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink);text-align:right}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 0;border-top:1px solid var(--line)}
 .pr:first-child{border-top:0}
@@ -195,7 +197,7 @@ const ic=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;hei
 const DOW=['sun','mon','tue','wed','thu','fri','sat'];
 const DOWN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const TYPES=['push','pull','legs','arms'];
+const TYPES=['push','pull','legs'];
 const GYMS={revo:'Revo',anytime:'Anytime'};
 const PUSH=['Bench Press (Barbell)','Incline Bench Press (Dumbbell)','Chest Fly','Shoulder Press (Machine)','Lateral Raise (Cable)','Triceps Extension','Overhead Tricep Extension'];
 const PULL=['Pull Up','Seated Row (Machine)','T Bar Row','Preacher Curl (Machine)','Hammer Curl (Cable)'];
@@ -289,7 +291,7 @@ function vToday(){
   h+=`<div class="seg" style="margin-bottom:12px">${Object.entries(GYMS).map(([k,l])=>`<button class="${gym===k?'on':''}" data-a="gym" data-v="${k}">${l}</button>`).join('')}</div>`;
   if(type!=='rest'){
     h+=`<div class="card"><div class="row" style="margin-bottom:8px"><h2>Today at ${GYMS[gym]}</h2><span class="sp"></span><span class="tiny muted">last time</span></div><ul class="exlist">${plan.length?plan.map(n=>{const l=lastFor(n,gym);const nu=nudge(n,gym);const pain=l&&l.sets.some(s=>s.p);
-      return `<li><span class="n">${esc(n)}</span><span class="l ${nu?'up':''}">${l?esc(l.sets.slice(0,2).map(setTxt).join('  ')):'new'}</span>${nu||pain?`<span class="chips" style="gap:6px">${nu?`<span class="pill red">${ic('up2',14)} try ${fmtW(nu)} kg</span>`:''}${pain?`<span class="pill yel">${ic('alert',14)} pain last time</span>`:''}</span>`:''}</li>`}).join(''):'<li class="muted">No exercises yet. Add some in Plan.</li>'}</ul></div>`;
+      return `<li><span class="n">${esc(n)}</span><span class="l ${nu?'up':''}">${l?esc(l.sets.slice(0,2).map(setTxt).join('  ')):'new'}</span>${nu||pain?`<span class="chips" style="gap:6px">${nu?`<span class="pill grn">${ic('up2',14)} try ${fmtW(nu)} kg</span>`:''}${pain?`<span class="pill yel">${ic('alert',14)} pain last time</span>`:''}</span>`:''}</li>`}).join(''):'<li class="muted">No exercises yet. Add some in Plan.</li>'}</ul></div>`;
     h+=S.active?'':`<button class="btn red full" style="height:60px;font-size:19px;margin-bottom:12px" data-a="start">Start ${esc(type)} workout</button>`;
   }else h+=`<div class="card muted">Rest is when you grow. Eat big, sleep well. You can still start a session by picking a day above.</div>`;
   h+=`<div class="card"><div class="row" style="margin-bottom:12px"><h2>This week</h2><span class="sp"></span><span class="num" style="font-size:20px;font-weight:700">${doneN}<span class="muted">/${planN}</span></span></div><div class="week">${days.map(x=>`<div class="${x.w?'done':''} ${x.k===ymd(now)?'today':''}"><span>${x.t==='rest'?'–':esc(x.t[0])}</span>${DOWN[x.d.getDay()].slice(0,2)}</div>`).join('')}</div></div>`;
@@ -317,7 +319,7 @@ function vProgress(){const names=exNames().filter(n=>bestFor(n));let h=head('Pro
   pts.sort((a,b)=>a.x-b.x);const best=bestFor(progEx);const last=pts[pts.length-1];const old=pts.find(p=>p.x>=Date.now()-56*864e5);
   const bw=best&&best.s.w>0;
   h+=`<div class="card"><select id="progSel" aria-label="Exercise">${names.map(n=>`<option ${n===progEx?'selected':''}>${esc(n)}</option>`).join('')}</select>
-  <div class="stats" style="margin-top:14px"><div class="stat"><b>${best?esc(setTxt(best.s)):'–'}</b><span>best set</span></div><div class="stat"><b>${bw?best.v.toFixed(1):'–'}<small>${bw?' kg':''}</small></b><span>est. 1-rep max</span></div><div class="stat"><b style="color:${old&&last.y>old.y?'var(--red)':'var(--ink)'}">${old&&last&&old!==last?(last.y-old.y>=0?'+':'')+(last.y-old.y).toFixed(1):'–'}</b><span>change, 8 weeks</span></div></div>
+  <div class="stats" style="margin-top:14px"><div class="stat"><b>${best?esc(setTxt(best.s)):'–'}</b><span>best set</span></div><div class="stat"><b>${bw?best.v.toFixed(1):'–'}<small>${bw?' kg':''}</small></b><span>est. 1-rep max</span></div><div class="stat"><b style="color:${old&&last.y>old.y?'var(--grn)':old&&last.y<old.y?'var(--yel)':'var(--ink)'}">${old&&last&&old!==last?(last.y-old.y>=0?'+':'')+(last.y-old.y).toFixed(1):'–'}</b><span>change, 8 weeks</span></div></div>
   <div class="fig"><svg id="figEx" data-pts='${esc(JSON.stringify(pts.map(p=>[p.x,p.y])))}'></svg></div><p class="tiny muted" style="margin:4px 0 0">${bw?'Estimated 1-rep max per session (Epley).':'Best reps per session.'}</p></div>`;
   const now=new Date();const mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));const ws=allW();
   const wk=[...Array(8)].map((_,i)=>{const s=new Date(mon);s.setDate(s.getDate()-7*(7-i));const e=new Date(s);e.setDate(e.getDate()+7);return{s,n:ws.filter(w=>w.t>=s.getTime()&&w.t<e.getTime()).length}});
@@ -338,7 +340,7 @@ function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-botto
   h+=`<div class="grid2" style="margin-bottom:12px"><button class="btn blue" data-a="scan">${ic('cam')} Renpho screenshot</button><button class="btn" data-a="manual">${ic('plus')} Add by hand</button></div>`;
   if(!b.last)return h+`<div class="card empty">Screenshot your Renpho report, tap Renpho screenshot and paste it. The app reads the numbers for you to check and save.</div>`;
   const pace=b.rate==null?'Need a week of weigh-ins for your pace':b.need==null?'Goal date passed, set a new one in Plan':b.toGo<=0?'Goal reached':b.rate>=b.need*.9?'On pace':'Behind pace';
-  const pc=b.rate!=null&&b.need!=null&&b.rate>=b.need*.9?'red':'yel';
+  const pc=b.rate!=null&&b.need!=null&&b.rate>=b.need*.9?'grn':'yel';
   const start=b.es[0].w;const pct=Math.max(0,Math.min(100,((b.avg??b.last.w)-start)/((+S.config.goalW)-start||1)*100));
   h+=`<div class="card"><div class="stats"><div class="stat"><b>${(b.avg??b.last.w).toFixed(1)}<small> kg</small></b><span>7-day average</span></div><div class="stat"><b>${b.rate==null?'–':(b.rate>=0?'+':'')+b.rate.toFixed(2)}<small> kg/wk</small></b><span>your pace, 4 weeks</span></div><div class="stat"><b>${b.need==null||b.toGo<=0?'–':'+'+b.need.toFixed(2)}<small> kg/wk</small></b><span>needed for goal</span></div></div>
   <div class="row" style="margin-top:12px"><span class="pill ${pc}">${esc(pace)}</span><span class="sp"></span><span class="tiny muted">${b.toGo>0?b.toGo.toFixed(1)+' kg to '+fmtW(S.config.goalW)+' kg':''}</span></div><div class="prog"><i style="width:${pct}%"></i></div>
@@ -377,7 +379,7 @@ function lineChart(svg,pts,o={}){if(!svg)return;const draw=()=>{const W=svg.clie
   svg.innerHTML=g};
   const ro=new ResizeObserver(draw);ro.observe(svg);draw()}
 function afterRender(){
-  const fe=$('#figEx');if(fe){try{lineChart(fe,JSON.parse(fe.dataset.pts))}catch(e){}}
+  const fe=$('#figEx');if(fe){try{lineChart(fe,JSON.parse(fe.dataset.pts),{col:'var(--grn)'})}catch(e){}}
   const fb=$('#figBody');if(fb){const b=bodyStats();const es=b.es.filter(x=>x.t>Date.now()-120*864e5);const src=es.length>=2?es:b.es;
     lineChart(fb,src.map(x=>[x.t,+b.avgAt(x.t).toFixed(2)]),{dots:src.map(x=>[x.t,x.w]),goal:+S.config.goalW,col:'var(--blue)'})}
   const ps=$('#progSel');if(ps)ps.onchange=()=>{progEx=ps.value;render()};
@@ -404,7 +406,7 @@ function renderWo(){const A=S.active;if(!A)return;const wo=$('#wo');const st=wo.
 function exCard(e,i){const A=S.active;const l=lastFor(e.n,A.gym,A.t);const b=bestFor(e.n,A.t);const nu=nudge(e.n,A.gym);const pain=l&&l.sets.some(s=>s.p);const all=e.s.length&&e.s.every(s=>s.done);
   return `<div class="ex ${all?'alldone':''}" data-i="${i}"><div class="ex-h"><div class="sp"><h3>${esc(e.n)}</h3></div><button class="ib" data-a="ex-menu" data-i="${i}" aria-label="Exercise options" style="width:38px;height:38px;background:none">${ic('edit',18)}</button></div>
   <div class="ex-meta"><span>Last <b>${l?esc(l.sets.map(setTxt).join(', ')):'–'}</b></span>${b&&b.v?`<span>Best <b>${esc(setTxt(b.s))}</b></span>`:''}</div>
-  ${nu||pain||(l&&l.ex.note)?`<div class="ex-tags">${nu?`<button class="pill red" data-a="nudge" data-i="${i}" data-v="${nu}">${ic('up2',14)} 8+ on both last time. Use ${fmtW(nu)} kg</button>`:''}${pain?`<span class="pill yel">${ic('alert',14)} pain last time, go easy or swap</span>`:''}${l&&l.ex.note?`<span class="pill blue">${esc(l.ex.note)}</span>`:''}</div>`:''}
+  ${nu||pain||(l&&l.ex.note)?`<div class="ex-tags">${nu?`<button class="pill grn" data-a="nudge" data-i="${i}" data-v="${nu}">${ic('up2',14)} 8+ on both last time. Use ${fmtW(nu)} kg</button>`:''}${pain?`<span class="pill yel">${ic('alert',14)} pain last time, go easy or swap</span>`:''}${l&&l.ex.note?`<span class="pill blue">${esc(l.ex.note)}</span>`:''}</div>`:''}
   <div class="sets"><div class="shead"><span></span><span>kg</span><span>reps</span><span></span><span></span></div>${e.s.map((s,j)=>`<div class="set ${s.done?'done':''}" data-i="${i}" data-j="${j}"><span class="sn">${j+1}</span><input inputmode="decimal" data-f="w" value="${esc(s.w)}" placeholder="kg" aria-label="Set ${j+1} weight"><div class="reps"><button data-a="rep" data-d="-1" aria-label="One less rep">${ic('minus',16)}</button><input inputmode="numeric" data-f="r" value="${esc(s.r)}" placeholder="0" aria-label="Set ${j+1} reps"><button data-a="rep" data-d="1" aria-label="One more rep">${ic('plus',16)}</button></div><button class="pain ${s.p||''}" data-a="pain" aria-label="Flag pain">${s.p==='s'?'SH':s.p==='w'?'WR':ic('alert',16)}</button><button class="chk" data-a="done" aria-label="Set done">${ic('check',24)}</button></div>`).join('')}</div>
   <div class="ex-foot"><button data-a="set-add" data-i="${i}">${ic('plus',16)} Set</button>${e.s.length>1?`<button data-a="set-del" data-i="${i}">${ic('minus',16)} Set</button>`:''}<button data-a="ex-note" data-i="${i}">${ic('note',16)} Note</button></div>
   ${e.note||e.showNote?`<textarea data-note="${i}" placeholder="Note for next time (seat 4, grip…)">${esc(e.note||'')}</textarea>`:''}</div>`}
