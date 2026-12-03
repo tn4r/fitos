@@ -1019,9 +1019,9 @@ async function viaClaude(text){const sample=await claude.use('sample');if(!sampl
 async function viaGemini(text){const key=ckey();const sys=COACH_RULES+'\n\nAPP STATE:\n'+coachState();
   const contents=[];for(const m of coachHist.slice(-9,-1))contents.push({role:m.role==='user'?'user':'model',parts:[{text:m.text||'(done)'}]});contents.push({role:'user',parts:[{text}]});
   const tools=[{functionDeclarations:TOOLS.map(t=>({name:t.name,description:t.description,parameters:t.params}))}];
-  const models=['gemini-3.5-flash','gemini-3.1-flash-lite','gemini-2.5-flash'];let out='';
+  const models=['gemini-3.1-flash-lite','gemini-3.5-flash','gemini-3-flash'];let out='';
   for(let round=0;round<5;round++){let res=null,err=null;
-    for(const m of models){try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,tools,generationConfig:{temperature:.4}})});
+    for(const m of models){try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:AbortSignal.timeout?AbortSignal.timeout(25000):undefined,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,tools,generationConfig:{temperature:.4}})});
         if(r.ok){res=await r.json();break}err={status:r.status,message:'Gemini '+r.status};if(r.status===400||r.status===403)break}catch(e){err=e}}
     if(!res){if(cgroq())return viaGroq(text);throw err}
     const parts=res.candidates?.[0]?.content?.parts||[];const calls=parts.filter(p=>p.functionCall);out+=parts.filter(p=>p.text).map(p=>p.text).join('');
