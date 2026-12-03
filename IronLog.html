@@ -373,7 +373,13 @@ nav.tabs button.on[data-v=progress] svg,nav.tabs button.on[data-v=body] svg{stro
 
 /* docked tab bar, flush with the bottom edge */
 nav.tabs{left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:0;border:0;border-top:1px solid #ffffff12;box-shadow:none;padding:0 max(6px,var(--sr)) var(--sb) max(6px,var(--sl));background:color-mix(in srgb,#101215 90%,transparent)}
-nav.tabs div{grid-template-columns:repeat(6,minmax(0,1fr));max-width:560px;margin:0 auto}
+nav.tabs div{grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px;margin:0 auto}
+.cbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-2px 0 6px}
+.cback{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 14px 0 8px;margin-left:-8px;border-radius:20px;font-weight:700;color:var(--cw,#d39a5c)}
+.cback:active{background:#ffffff10}
+.cbar+.cali>.top{display:none}
+.crest .calitoday{padding:16px;border-color:#d39a5c55;background:linear-gradient(180deg,#24190f,#17130f);box-shadow:inset 0 1px 0 #ffffff10}
+.crest .calitoday b{font:700 22px var(--cond)}
 nav.tabs button{height:58px;font-size:11px}
 nav.tabs .ctab{color:var(--mute)}
 .cfab{display:none!important}
@@ -694,14 +700,16 @@ function celebrate(label){burst();buzz([60,40,60,40,140]);const b=$('#prb');$('#
 function countUp(root){if(RM)return;root.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,dp=+(el.dataset.dp||0),pre=el.dataset.pre||'';if(!isFinite(to))return;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/650),e=1-(1-k)**3;el.textContent=pre+(to*e).toFixed(dp);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 
 /* ---------- tabs ---------- */
-const TABS=[['today','Gym','dumb'],['progress','Progress','chart'],['body','Body','body'],['cali','Cali','rings'],['plan','Plan','gear']];
-function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="${view===k||(k==='progress'&&view==='history')?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}"><span class="ico">${ic(i,22)}</span>${l}</button>`).join('')+`<button class="ctab" data-a="coach" aria-label="Coach"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset="1" stop-color="#ff3b2f"/></linearGradient></defs><path fill="url(#cg2)" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></span>Coach</button>`}
-function go(v){view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render(true);scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0}
+const TABS=[['today','Gym','dumb'],['progress','Progress','chart'],['body','Body','body'],['plan','Plan','gear']];
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="${view===k||(k==='progress'&&view==='history')||(k==='today'&&view==='cali')?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}"><span class="ico">${ic(i,22)}</span>${l}</button>`).join('')+`<button class="ctab" data-a="coach" aria-label="Coach"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset="1" stop-color="#ff3b2f"/></linearGradient></defs><path fill="url(#cg2)" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></span>Coach</button>`}
+function go(v){const pv=view;view=v;try{if(v==='cali'&&pv!=='cali')history.pushState(null,'','#cali');else history.replaceState(null,'','#'+v)}catch(e){}render(true);scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0}
 
 /* ---------- render ---------- */
 function render(anim){renderTabs();const a=$('#app');
-  a.innerHTML=`<div class="${anim?'view':''}">`+({today:vToday,history:vHistory,progress:vProgress,body:vBody,plan:vPlan,cali:()=>window.CaliView?window.CaliView():'<div class="empty">Loading Cali…</div>'}[view])()+'</div>';
+  a.innerHTML=`<div class="${anim?'view':''}">`+({today:vToday,history:vHistory,progress:vProgress,body:vBody,plan:vPlan,cali:()=>caliBar()+(window.CaliView?window.CaliView():'<div class="empty">Loading Cali…</div>')}[view])()+'</div>';
   setSync();afterRender();if(anim)countUp(a)}
+const caliBar=()=>{const n=new Date();return `<div class="cbar"><button class="cback" data-a="tab" data-v="today" aria-label="Back to Gym">${ic('left',20)}Gym</button><span class="date">${esc(DAYF[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()])}</span></div>`};
+const caliDoor=()=>{const b=window.CaliBanner?window.CaliBanner():'';if(b)return b;const has=(()=>{try{return !!localStorage.getItem('fitos_cali_v1')}catch(e){return false}})();return `<button class="calitoday cdoor" data-a="tab" data-v="cali"><span class="e">${ic('rings',18)}</span><span class="sp"><b>${has?'Cali':'Start calisthenics'}</b><span>${has?'Skills, prehab and joint checks':'Front lever, handstand, muscle-up'}</span></span>${ic('right')}</button>`};
 const head=t=>{const n=new Date();return `<div class="top"><div class="date">${esc(DAYF[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()])}</div><div class="sync" id="sync"><i></i></div></div>`};
 function ringSvg(p,col,r=40,sw=9){const C=2*Math.PI*r;return `<svg viewBox="0 0 ${2*r+sw} ${2*r+sw}"><circle cx="${r+sw/2}" cy="${r+sw/2}" r="${r}" fill="none" stroke="var(--s3)" stroke-width="${sw}"/><circle cx="${r+sw/2}" cy="${r+sw/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.max(0,Math.min(1,p)))).toFixed(1)}"/></svg>`}
 
@@ -717,7 +725,7 @@ function vToday(){
   let h=head(DAYF[now.getDay()]+' '+now.getDate()+' '+MON[now.getMonth()]);const stk=wstreak();const wkN=new Set(ws.filter(w=>w.t>=mon.getTime()).map(w=>w.date)).size;
   h+=`<div style="margin:-4px 0 4px;display:flex;gap:8px;flex-wrap:wrap"><span class="flame"><span class="fe">🔥</span>${stk} week streak</span><span class="flame" style="color:var(--mute)">${wkN} workout${wkN===1?'':'s'} this week</span></div>`;
   if(S.active)h+=`<button class="banner" data-a="resume"><div class="sp"><div class="tiny" style="opacity:.85">Workout in progress</div><b style="text-transform:capitalize">${esc(S.active.type)} · ${esc(GYMS[S.active.gym]||'')} · <span class="el-live">${dur(Date.now()-S.active.t)}</span></b></div>${ic('right',22)}</button><button class="btn sm" data-a="wo-discard" style="margin:-4px 0 12px;color:#ff8a80">${ic('x',16)} Cancel workout</button>`;
-  h+=`<div class="hero"><h1>${type==='rest'?'Rest day':esc(type)}</h1>${ring}</div>`;h+=(window.CaliBanner?window.CaliBanner():'');
+  h+=`<div class="hero"><h1>${type==='rest'?'Rest day':esc(type)}</h1>${ring}</div>`;if(type!=='rest')h+=caliDoor();
   {const dw=now.getDay();if(dw===0||dw===1){const m=monOf(now);if(dw===1)m.setDate(m.getDate()-7);if(S.config.ckSeen!==ymd(m))h+=`<button class="ckban" data-a="ckopen" data-v="${ymd(m)}"><span class="e">${ic('list',17)}</span><span class="sp"><b>Weekly check-in ready</b><span>${dw===1?'How last week went':'How this week is going'}</span></span>${ic('right')}</button>`}}
   {const tk=ymd(now);const te=S.body.e[tk];if(te&&te.w)h+=`<div class="qw done"><span class="ok">${ic('check',16)}</span><span class="sp">Weighed in today</span><b>${fmtW(te.w)} kg</b></div>`;else{const lw=b.last?b.last.w:'';const ago=b.last?Math.round((parseYmd(ymd(now))-b.last.t)/864e5):null;
     h+=`<div class="qw"><span class="sp"><b>Weigh in</b><span class="tiny muted">${ago!=null?(ago===1?'last: yesterday':'last: '+ago+' days ago'):'first weigh-in'}</span></span><input id="qw" inputmode="decimal" value="${lw!==''?fmtW(lw):''}" aria-label="Weight in kg"><span class="u">kg</span><button class="btn sm red" data-a="qweigh">Save</button></div>`}}
@@ -731,7 +739,7 @@ function vToday(){
     else h+=S.active?'':`<button class="btn red full" style="height:62px;font-size:20px;margin-bottom:12px;border-radius:18px" data-a="start">Start ${esc(type)} workout</button>`;
     h+=`<div class="card"><div class="row" style="margin-bottom:8px"><h2>Plan at ${GYMS[gym]}</h2><span class="sp"></span><span class="tiny muted">last time</span></div><ul class="exlist">${plan.length?plan.map(n=>{const l=lastFor(n,gym);const nu=target(n,gym);const pain=l&&l.sets.some(s=>s.p);
       return `<li data-a="lift" data-v="${esc(n)}" role="button" tabindex="0">${exIcon(n)}<span class="n">${esc(n)}</span><span class="l">${l?esc(l.sets.slice(0,2).map(setTxt).join('  ')):'new'}</span>${nu||pain?`<span class="chips" style="gap:6px">${nu?`<span class="pill grn">${ic('up2',14)} ${tgtTxt(nu)}</span>`:''}${pain?`<span class="pill yel">${ic('alert',14)} pain last time</span>`:''}</span>`:''}</li>`}).join(''):'<li class="muted">No exercises yet. Add some in Plan.</li>'}</ul></div>`;
-  }else h+=`<div class="card muted">Rest is when you grow. Eat big, sleep well. Pick a day above to train anyway.</div>`;
+  }else h+=`<div class="crest">${caliDoor()}</div><p class="tiny muted" style="margin:-4px 2px 14px">No weights today. Rest is when you grow: eat big, sleep well.</p>`;
   h+=`<div class="card"><div class="row" style="margin-bottom:12px"><h2>This week</h2><span class="sp"></span><span class="num" style="font-size:20px;font-weight:700">${doneN}<span class="muted">/${planN}</span></span></div><div class="week">${days.map(x=>`<div class="${x.w?'done':''} ${x.k===ymd(now)?'today':''}"><span>${x.t==='rest'?'–':({push:'Pu',pull:'Pl',legs:'L'}[x.t]||esc(x.t[0]))}</span>${DOWN[x.d.getDay()].slice(0,2)}</div>`).join('')}</div></div>`;
   if(!b.last)h+=`<button class="card" style="width:100%;text-align:left" data-a="tab" data-v="body"><div class="row">${ic('cam')}<span class="sp">Add your first Renpho weigh-in</span>${ic('right')}</div></button>`;
   return h}
@@ -1304,5 +1312,6 @@ const fix=r=>{if(!r.querySelectorAll)return;const els=r.matches&&r.matches(sel)?
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)fix(n)}).observe(document.documentElement,{childList:true,subtree:true});fix(document.documentElement)})();
 </script>
 <script src="cali.js"></script>
+<script>addEventListener('popstate',()=>{if(location.hash!=='#cali'&&document.querySelector('.cali')){const b=document.querySelector('nav.tabs [data-v=today]');if(b)b.click()}})</script>
 </body>
 </html>
