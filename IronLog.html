@@ -371,13 +371,13 @@ nav.tabs button.on[data-v=progress] svg,nav.tabs button.on[data-v=body] svg{stro
 .bigin{font:700 26px var(--cond)!important;height:56px}
 
 /* docked tab bar, flush with the bottom edge */
-nav.tabs{left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:0;border:0;border-top:1px solid #ffffff12;box-shadow:none;padding:0 max(6px,var(--sr)) var(--sb) max(6px,var(--sl));background:color-mix(in srgb,#101215 90%,transparent)}
+nav.tabs{left:0;right:0;bottom:calc(0px - var(--vg,0px));max-width:none;margin:0;border-radius:0;border:0;border-top:1px solid #ffffff12;box-shadow:none;padding:0 max(6px,var(--sr)) var(--sb) max(6px,var(--sl));background:color-mix(in srgb,#101215 90%,transparent)}
 nav.tabs div{grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px;margin:0 auto}
 nav.tabs button{height:58px;font-size:11px}
 nav.tabs .ctab{color:var(--mute)}
 .cfab{display:none!important}
 .app{padding-bottom:calc(84px + var(--sb))}
-.rest{bottom:calc(70px + var(--sb))}
+.rest{bottom:calc(70px + var(--sb) - var(--vg,0px))}
 
 .comp .cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .comp .ct{position:relative;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:10px 10px 8px;overflow:hidden;min-height:86px}
@@ -1252,6 +1252,12 @@ let seeding=false;async function seedOnce(){if(seeding||S.config.seeded||Object.
   db.collection('months').onSnapshot(q=>{for(const ch of q.docChanges()){const k='m:'+ch.doc.id;if(keep(k))continue;if(ch.type==='removed')delete S.months[ch.doc.id];else S.months[ch.doc.id]=clone(ch.doc.data()).w||{}}bustW();persist();if(!woOpen)render();if(!q.metadata.fromCache){mLoaded=true;if(cfgLoaded)seedOnce()}},()=>{});
   flush()})();
 }
+
+/* iOS standalone bug: viewport stops short of the screen bottom. Measure the gap and push the tab bar down into it. */
+(function(){const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!sa)return;
+const fix=()=>{const port=innerHeight>=innerWidth;const sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);
+let g=Math.round(sh-innerHeight);if(!(g>2&&g<140))g=0;document.documentElement.style.setProperty('--vg',g+'px')};
+fix();addEventListener('resize',fix);addEventListener('orientationchange',()=>setTimeout(fix,300));setTimeout(fix,500)})();
 </script>
 </body>
 </html>
