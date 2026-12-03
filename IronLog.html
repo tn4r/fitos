@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0e10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="FIT-OS">
 <title>FIT-OS</title>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
@@ -79,6 +79,7 @@ h2{font:600 22px/1.1 var(--cond);margin:0}
 .mmap svg{width:100%;height:auto;display:block}
 .mm{fill:#30353c;stroke:#0d0e10;stroke-width:.7;stroke-linejoin:round;transition:fill .3s}
 .mm.on1{fill:#8a2a22}.mm.on2{fill:#d23a2d}.mm.on3{fill:#ff4a3a;filter:drop-shadow(0 0 3px #ff3b2f88)}
+.comp .ct{display:block;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.comp .ct:active{transform:scale(.97)}.cmchips{gap:6px;flex-wrap:wrap}
 .mm-base{fill:#22262b;stroke:#0d0e10;stroke-width:.7}
 .mm-lbl{font:700 9px Barlow,system-ui,sans-serif;letter-spacing:.12em;fill:var(--dim)}
 .mlist{display:flex;flex-wrap:wrap;gap:6px}
@@ -371,13 +372,13 @@ nav.tabs button.on[data-v=progress] svg,nav.tabs button.on[data-v=body] svg{stro
 .bigin{font:700 26px var(--cond)!important;height:56px}
 
 /* docked tab bar, flush with the bottom edge */
-nav.tabs{left:0;right:0;bottom:calc(0px - var(--vg,0px));max-width:none;margin:0;border-radius:0;border:0;border-top:1px solid #ffffff12;box-shadow:none;padding:0 max(6px,var(--sr)) var(--sb) max(6px,var(--sl));background:color-mix(in srgb,#101215 90%,transparent)}
+nav.tabs{left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:0;border:0;border-top:1px solid #ffffff12;box-shadow:none;padding:0 max(6px,var(--sr)) var(--sb) max(6px,var(--sl));background:color-mix(in srgb,#101215 90%,transparent)}
 nav.tabs div{grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px;margin:0 auto}
 nav.tabs button{height:58px;font-size:11px}
 nav.tabs .ctab{color:var(--mute)}
 .cfab{display:none!important}
 .app{padding-bottom:calc(84px + var(--sb))}
-.rest{bottom:calc(70px + var(--sb) - var(--vg,0px))}
+.rest{bottom:calc(70px + var(--sb)}
 
 .comp .cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .comp .ct{position:relative;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:10px 10px 8px;overflow:hidden;min-height:86px}
@@ -810,6 +811,14 @@ function bodyStats(){const es=Object.entries(S.body.e||{}).map(([k,v])=>Object.a
   const goal=+S.config.goalW;const toGo=goal-(avg??last.w);const weeks=(parseYmd(S.config.goalDate).getTime()-Date.now())/(7*864e5);const need=weeks>0?toGo/weeks:null;
   return{es,last,avg,avgAt,rate,toGo,need,weeks}}
 
+const CM=[['bf','Body fat','%',1,-1],['lean','Lean mass','kg',1,1],['mm','Muscle','kg',1,1],['sm','Skeletal','%',1,1],['bw','Body water','%',1,1],['vf','Visceral fat','',0,-1],['pr','Protein','%',1,1],['bone','Bone','kg',2,0],['bmr','BMR','kcal',0,0],['bmi','BMI','',1,0]];
+let compMet='bf',compRange='3m';
+const cmVal=(o,k)=>k==='lean'?(o.w&&o.bf!=null?o.w*(1-o.bf/100):null):(o[k]!=null?+o[k]:null);
+function compHist(){const b=bodyStats();const has=CM.filter(([k])=>b.es.some(x=>cmVal(x,k)!=null));if(!has.length)return '';if(!has.some(m=>m[0]===compMet))compMet=has[0][0];
+  const [k,lab,u,dp,good]=CM.find(m=>m[0]===compMet);const all=b.es.filter(x=>cmVal(x,k)!=null);let src=all.filter(x=>x.t>=Date.now()-RANGES[compRange]*864e5);if(src.length<2)src=all.slice(-14);
+  const f=v=>v.toFixed(dp);let st='';if(src.length){const a=cmVal(src[0],k),z=cmVal(src[src.length-1],k),vs=src.map(x=>cmVal(x,k)),d=z-a;const cl=Math.abs(d)<Math.pow(10,-dp)/2||!good?'':(d>0)===(good>0)?'up':'dn';
+    st=`<div class="stats" style="margin-top:12px"><div class="stat"><b>${f(z)}<small>${u?' '+u:''}</small></b><span>latest</span></div><div class="stat"><b class="${cl}">${d>0?'+':''}${f(d)}<small>${u?' '+u:''}</small></b><span>since ${dshort(src[0].t)}</span></div><div class="stat"><b>${f(Math.min(...vs))}–${f(Math.max(...vs))}</b><span>low – high</span></div></div>`}
+  return `<div class="card" id="compHist"><h2 style="margin-bottom:10px">Composition history</h2><div class="chips cmchips">${has.map(([kk,l])=>`<button class="chip sm ${kk===compMet?'on':''}" data-a="cmet" data-v="${kk}">${l}</button>`).join('')}</div>${st}<div style="margin-top:12px">${rangeChips(compRange,'crange')}</div><div class="fig" id="figComp"></div><p class="hint">Hold and slide to see each weigh-in.</p></div>`}
 function compCard(){const E=Object.entries(S.body.e).filter(([d,o])=>o&&o.bf!=null).sort((a,b)=>a[0]<b[0]?-1:1);if(!E.length)return '';
   const [ld,L]=E[E.length-1];const t0=parseYmd(ld).getTime();const ref=[...E].reverse().find(([d])=>parseYmd(d).getTime()<=t0-25*864e5);const R=ref?ref[1]:null;
   const lean=o=>o.w&&o.bf!=null?o.w*(1-o.bf/100):null;
@@ -818,12 +827,12 @@ function compCard(){const E=Object.entries(S.body.e).filter(([d,o])=>o&&o.bf!=nu
   const tiles=M.map(([lab,k,u,dp,good])=>{const v=val(L,k);if(v==null)return '';const pv=R?val(R,k):null;const d=pv!=null?v-pv:null;
     const cl=d==null||Math.abs(d)<(dp?.05:.5)?'muted':good===0?'muted':(d>0)===(good>0)?'up':'dn';
     const pts=E.slice(-12).map(([,o])=>val(o,k)).filter(x=>x!=null);let sp='';if(pts.length>2){const lo=Math.min(...pts),hi=Math.max(...pts),rg=hi-lo||1;sp=`<svg class="csp" viewBox="0 0 60 18" preserveAspectRatio="none"><polyline points="${pts.map((y,i)=>(i/(pts.length-1)*60).toFixed(1)+','+(16-(y-lo)/rg*14).toFixed(1)).join(' ')}"/></svg>`}
-    return `<div class="ct"><span class="cl">${lab}</span><b>${dp?v.toFixed(1):Math.round(v)}<small>${u?' '+u:''}</small></b><span class="cd ${cl}">${d==null||Math.abs(d)<(dp?.05:.5)?'–':(d>0?'▲ ':'▼ ')+(dp?Math.abs(d).toFixed(1):Math.round(Math.abs(d)))}</span>${sp}</div>`}).join('');
+    return `<button class="ct" data-a="cmet" data-v="${k}" data-go="1"><span class="cl">${lab}</span><b>${dp?v.toFixed(1):Math.round(v)}<small>${u?' '+u:''}</small></b><span class="cd ${cl}">${d==null||Math.abs(d)<(dp?.05:.5)?'–':(d>0?'▲ ':'▼ ')+(dp?Math.abs(d).toFixed(1):Math.round(Math.abs(d)))}</span>${sp}</button>`}).join('');
   const pd=parseYmd(ld);return `<div class="card comp"><div class="row" style="margin-bottom:10px"><h2 class="sp" style="margin:0">Body composition</h2><span class="tiny muted">${pd.getDate()} ${MON[pd.getMonth()]}${R?' · vs 4 weeks before':''}</span></div><div class="cgrid">${tiles}</div></div>`}
 function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-bottom:12px">Body</h1>';
   h+=`<div class="grid2" style="margin-bottom:12px"><button class="btn red" data-a="scan">${ic('cam')} Scan Renpho</button><button class="btn" data-a="manual">${ic('plus')} Add by hand</button></div>`;
   if(!b.last)return h+`<div class="card empty">Screenshot your Renpho report, tap Renpho screenshot and paste it. The app reads the numbers for you to check and save.</div><button class="btn sm full" data-a="rcsv">${ic('up2')} Import Renpho history (CSV)</button>`;
-  h+=compCard();
+  h+=compCard()+compHist();
   const cur=b.avg??b.last.w;const first=b.es[0];
   const pace=b.rate==null?'Weigh in 3+ times a week to see your pace':b.need==null?'Goal date passed, set a new one in Plan':b.toGo<=0?'Goal reached':b.rate>=b.need*.9?'On pace':'Behind pace';
   const pc=b.rate!=null&&b.need!=null&&b.rate>=b.need*.9?'grn':'yel';
@@ -886,6 +895,8 @@ function lineChart(box,pts,o={}){if(!box)return;box.innerHTML='<svg></svg><div c
   const ro=new ResizeObserver(draw);ro.observe(box);draw()}
 function afterRender(){
   const fs=$('#figSI');if(fs){const si=strengthIndex();const pts=si.filter(p=>p.x>=Date.now()-RANGES[progRange]*864e5);const b0=pts.length?pts[0].y:100;const rel=pts.map((p,i)=>({x:p.x,y:+((p.y/b0-1)*100).toFixed(1),gap:i>0&&p.gap}));lineChart(fs,rel,{col:'var(--grn)',fmt:v=>(v>0?'+':'')+v+'%',tip:p=>`<b>${sgn(p.y,1)}%</b>week of ${dshort(p.x-6*864e5)}`})}
+  const fc=$('#figComp');if(fc){const m=CM.find(x=>x[0]===compMet);const [k,lab,u,dp]=m;const all=bodyStats().es.filter(x=>cmVal(x,k)!=null);let src=all.filter(x=>x.t>=Date.now()-RANGES[compRange]*864e5);if(src.length<2)src=all.slice(-14);
+    const pts=src.map(x=>({x:x.t,y:+cmVal(x,k).toFixed(dp),e:x}));lineChart(fc,pts,{col:'var(--red)',hover:pts,fmt:v=>(+v).toFixed(dp),tip:p=>`<b>${p.y.toFixed(dp)}${u?' '+u:''}</b>${lab} · ${dshort(p.x)}`})}
   const fb=$('#figBody');if(fb){const b=bodyStats();let src=b.es.filter(x=>x.t>=Date.now()-RANGES[bodyRange]*864e5);if(src.length<2)src=b.es.slice(-14);
     const line=src.map(x=>({x:x.t,y:+b.avgAt(x.t).toFixed(2),e:x}));
     lineChart(fb,line,{dots:src.map(x=>({x:x.t,y:x.w})),goal:+S.config.goalW,col:'var(--blue)',hover:line,tip:p=>`<b>${fmtW(p.e.w)} kg</b>avg ${p.y.toFixed(1)} · ${dshort(p.x)}${p.e.bf!=null?' · fat '+fmtW(p.e.bf)+'%':''}`})}
@@ -1214,7 +1225,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case 'ckeys':sheet(`<h2>Coach keys</h2><p class="small muted">Keys are stored only on this phone.</p><div class="field"><label>Gemini key</label><input id="gkey" type="password" value="${esc(ckey())}"></div><div class="field"><label>Groq backup key</label><input id="groqkey" type="password" value="${esc(cgroq())}"></div><div class="grid2"><button class="btn" style="color:#ff8a80" data-a="cforget">Forget keys</button><button class="btn red" data-a="csavekey">Save</button></div>`);break;
   case 'cforget':try{localStorage.removeItem('ironlog.gkey');localStorage.removeItem('ironlog.groq')}catch(e){}toast('Keys removed');coachSheet();break;
   case 'pday':progDay=v;render();break;case 'ckok':S.config.ckSeen=v;setCfg();closeSheet();render();break;case 'ckopen':{const m=parseYmd(v);sheet(weekCard(m,'Weekly check-in',1).replace('class="card ck"','class="ck"'))}break;case 'prange':progRange=v;render();break;
-  case 'lift':{let g=b.dataset.g||null;if(!g&&b.dataset.g===undefined){const gs=new Set();for(const w of allW())for(const e of w.ex)if(e.n===v)for(const s of e.s){const x=effG(s,w);if(x)gs.add(x)}if(gs.size>1)g=S.config.gym}liftSheet(v,g);break}case 'lrange':liftRange=v;liftSheet($('#sheet').dataset.lift,$('#sheet').dataset.g);break;case 'lgym':liftSheet($('#sheet').dataset.lift,v);break;case 'brange':bodyRange=v;render();break;
+  case 'lift':{let g=b.dataset.g||null;if(!g&&b.dataset.g===undefined){const gs=new Set();for(const w of allW())for(const e of w.ex)if(e.n===v)for(const s of e.s){const x=effG(s,w);if(x)gs.add(x)}if(gs.size>1)g=S.config.gym}liftSheet(v,g);break}case 'lrange':liftRange=v;liftSheet($('#sheet').dataset.lift,$('#sheet').dataset.g);break;case 'lgym':liftSheet($('#sheet').dataset.lift,v);break;case 'brange':bodyRange=v;render();break;case 'crange':compRange=v;render();break;case 'cmet':{compMet=v;const y=document.body.scrollTop;render();document.body.scrollTop=y;if(b.dataset.go){const el=$('#compHist');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}break}case '__x':break;
   case 'scan':pasteSheet();break;case 'pickimg':$('#fileImg').click();break;case 'manual':weighSheet(null,{});break;
   case 'editw':weighSheet(v,S.body.e[v]);break;
   case 'pgym':planGym=v;render();break;case 'ptype':planType=v;render();break;
@@ -1253,11 +1264,7 @@ let seeding=false;async function seedOnce(){if(seeding||S.config.seeded||Object.
   flush()})();
 }
 
-/* iOS standalone bug: viewport stops short of the screen bottom. Measure the gap and push the tab bar down into it. */
-(function(){const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!sa)return;
-const fix=()=>{const port=innerHeight>=innerWidth;const sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);
-let g=Math.round(sh-innerHeight);if(!(g>2&&g<140))g=0;document.documentElement.style.setProperty('--vg',g+'px')};
-fix();addEventListener('resize',fix);addEventListener('orientationchange',()=>setTimeout(fix,300));setTimeout(fix,500)})();
+
 </script>
 </body>
 </html>
