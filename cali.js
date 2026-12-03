@@ -209,84 +209,201 @@ const WEEK_PLAN = {
   0: { gym: 'Rest', items: [], note: 'Full rest. Recovery is when tendons adapt.' },
 };
 
-// Guided routines. secs = timed item; reps = counted item (user taps next).
+// ===== Guided routines (structured) =====
+// n: name (≤4 words) · cue: ≤6 words · secs (timed) | reps (number or '15–20') · sets: number of sets
+// kit: 'none' | 'band' | '1–2 kg' | 'handles' | 'bar' | 'roll' | 'bench' (or an array = "either")
+// hold: seconds held on rep 5 · side: per side · per: extra unit text · effort: '6–8/10' · careful: yellow chip
+// pic: pictogram id (see PICS) · routine: short (≤10 chars), mins, goal (times/week), days (0=Sun), when (short, also used by FIT-OS)
 const ROUTINES = {
-  wrist_warmup: { name: 'Wrist warm-up', when: 'Every session, 5 min', items: [
-    { n: 'Wrist circles, both ways', secs: 30 },
-    { n: 'Fist open / close', reps: 20 },
-    { n: 'Finger pulses (on hands and knees)', reps: 10, hold: 15, cue: 'Hold 15 s on the 5th rep' },
-    { n: 'Palm rocks — fingers forward', reps: 10, hold: 15 },
-    { n: 'Palm rocks — fingers back (palms reversed)', reps: 10, hold: 15, cue: 'Gentle. Only to a stretch.' },
-    { n: 'Palm rocks — side to side', reps: 10 },
-    { n: 'Back-of-hand rocks', reps: 10, cue: 'Very gentle' },
-    { n: 'Plank circles', reps: 10 },
+  wrist_warmup: { name: 'Wrist warm-up', short: 'Warm-up', when: 'Every session', mins: 5, goal: 5, days: [1, 2, 3, 4, 5, 6], items: [
+    { n: 'Wrist circles', cue: 'Big, slow, both ways', secs: 30, kit: 'none', pic: 'circle' },
+    { n: 'Fist pumps', cue: 'Spread wide, squeeze hard', reps: 20, kit: 'none', pic: 'fist' },
+    { n: 'Finger pulses', cue: 'On all fours, lift palms', reps: 10, hold: 15, kit: 'none', pic: 'quad' },
+    { n: 'Palm rocks forward', cue: 'Fingers forward, rock over', reps: 10, hold: 15, kit: 'none', pic: 'rock' },
+    { n: 'Palm rocks back', cue: 'Fingers back. Stretch, never pain', reps: 10, hold: 15, kit: 'none', pic: 'rock' },
+    { n: 'Side rocks', cue: 'Rock side to side', reps: 10, kit: 'none', pic: 'rock' },
+    { n: 'Back-of-hand rocks', cue: 'Very gentle, little weight', reps: 10, kit: 'none', pic: 'rock' },
+    { n: 'Plank circles', cue: 'Circle shoulders over hands', reps: 10, kit: 'none', pic: 'plank' },
   ] },
-  wrist_strength: { name: 'Wrist strength', when: '2–3× a week (Wed, Sat)', items: [
-    { n: 'Wrist curls (band or 1–2 kg)', reps: '3×15–20' },
-    { n: 'Reverse wrist curls', reps: '3×15–20' },
-    { n: 'Side-to-side wrist bends (band on D-handle)', reps: '3×12–15' },
-    { n: 'Finger extensions (rubber band)', reps: '3×15–20' },
-    { n: 'Wrist isometric — press back, hold still', secs: 40, cue: '6–8/10 effort' },
-    { n: 'Wrist isometric — press forward', secs: 40 },
-    { n: 'Wrist isometric — side to side', secs: 40 },
-    { n: 'Elevated plank hold (lower the surface over weeks)', secs: 25 },
+  wrist_strength: { name: 'Wrist strength', short: 'Wrists', when: 'Wed · Sat', mins: 12, goal: 2, days: [3, 6], items: [
+    { n: 'Wrist curls', cue: 'Palm up, curl slowly', sets: 3, reps: '15–20', kit: ['band', '1–2 kg'], pic: 'curl' },
+    { n: 'Reverse wrist curls', cue: 'Palm down, slow lower', sets: 3, reps: '15–20', kit: ['band', '1–2 kg'], pic: 'curl' },
+    { n: 'Side wrist bends', cue: 'Band on handle, tilt sideways', sets: 3, reps: '12–15', kit: ['band', 'handles'], pic: 'curl' },
+    { n: 'Finger extensions', cue: 'Band round fingers, spread wide', sets: 3, reps: '15–20', kit: 'band', pic: 'fist' },
+    { n: 'Iso press back', cue: 'Push hard, hand stays still', secs: 40, effort: '6–8/10', kit: 'none', pic: 'iso' },
+    { n: 'Iso press forward', cue: 'Same effort, other way', secs: 40, effort: '6–8/10', kit: 'none', pic: 'iso' },
+    { n: 'Iso press sideways', cue: 'Press sideways, stay still', secs: 40, effort: '6–8/10', kit: 'none', pic: 'iso' },
+    { n: 'Elevated plank', cue: 'Lower the surface over weeks', secs: 25, kit: 'bench', pic: 'plank' },
   ] },
-  shoulder_care: { name: 'Shoulder care', when: '2–3× a week', items: [
-    { n: 'Band external rotations (each arm)', reps: '3×12' },
-    { n: 'Face pulls (band)', reps: '3×15' },
-    { n: 'Prone Y-T-W raises', reps: '2×8 each' },
-    { n: 'Scapular push-ups', reps: '2×10' },
-    { n: 'Scapular pull-ups', reps: '2×10' },
-    { n: 'Band dislocates (wide grip)', reps: '2×10' },
+  shoulder_care: { name: 'Shoulder care', short: 'Shoulder', when: '2–3× a week', mins: 12, goal: 2, days: [6], items: [
+    { n: 'External rotations', cue: 'Elbow pinned, rotate out', sets: 3, reps: 12, side: true, kit: 'band', pic: 'band' },
+    { n: 'Face pulls', cue: 'Pull to eyes, thumbs back', sets: 3, reps: 15, kit: 'band', pic: 'band' },
+    { n: 'Y-T-W raises', cue: 'Face down, thumbs up', sets: 2, reps: 8, per: 'each letter', kit: 'none', pic: 'prone' },
+    { n: 'Scapular push-ups', cue: 'Arms straight, blades only', sets: 2, reps: 10, kit: 'none', pic: 'plank' },
+    { n: 'Scapular pull-ups', cue: 'Arms straight, blades only', sets: 2, reps: 10, kit: 'bar', pic: 'hang' },
+    { n: 'Band dislocates', cue: 'Wide grip, straight arms', sets: 2, reps: 10, kit: 'band', pic: 'band' },
   ] },
-  mobility: { name: 'Mobility', when: '2–4× a week, 10–20 min', items: [
-    { n: 'Pike stretch (seated)', secs: 60, cue: 'Goal: fingertips past ankles' },
-    { n: 'Pancake stretch', secs: 60 },
-    { n: 'Thoracic extension over a roll', secs: 60 },
-    { n: 'Band dislocates', reps: '10' },
-    { n: 'Bridge (only if shoulder is calm)', secs: 30 },
-    { n: 'Deep squat hold', secs: 60 },
+  mobility: { name: 'Mobility', short: 'Mobility', when: '2–4× a week', mins: 10, goal: 3, days: [3], items: [
+    { n: 'Pike stretch', cue: 'Goal: fingertips past ankles', secs: 60, kit: 'none', pic: 'pike' },
+    { n: 'Pancake stretch', cue: 'Legs wide, chest forward', secs: 60, kit: 'none', pic: 'pike' },
+    { n: 'T-spine extension', cue: 'Arch back over the roller', secs: 60, kit: 'roll', pic: 'arch' },
+    { n: 'Band dislocates', cue: 'Wide grip, slow', reps: 10, kit: 'band', pic: 'band' },
+    { n: 'Bridge', cue: 'Push hips and chest up', secs: 30, careful: true, kit: 'none', pic: 'arch' },
+    { n: 'Deep squat hold', cue: 'Heels down, chest up', secs: 60, kit: 'none', pic: 'squat' },
   ] },
 };
 
-// Baseline tests (week 1, then every 3 weeks).
-const TESTS = [
-  { id: 'pullups', n: 'Max strict pull-ups', u: 'reps' },
-  { id: 'c2b', n: 'Max chest-to-bar pull-ups', u: 'reps' },
-  { id: 'dips', n: 'Max bar dips', u: 'reps' },
-  { id: 'pushups', n: 'Max push-ups (handles)', u: 'reps' },
-  { id: 'pike', n: 'Max pike push-ups', u: 'reps' },
-  { id: 'hollowt', n: 'Hollow hold', u: 's' },
-  { id: 'tucklsit', n: 'Tuck L-sit on handles', u: 's' },
-  { id: 'ctw', n: 'Chest-to-wall handstand', u: 's' },
-  { id: 'proneY_L', n: 'Prone Y raise, 1 kg — LEFT (1 min)', u: 'reps', pair: 'proneY' },
-  { id: 'proneY_R', n: 'Prone Y raise, 1 kg — RIGHT (1 min)', u: 'reps', pair: 'proneY' },
-  { id: 'er_L', n: 'Band/DB external rotation ~3.6 kg — LEFT', u: 'reps', pair: 'er' },
-  { id: 'er_R', n: 'Band/DB external rotation ~3.6 kg — RIGHT', u: 'reps', pair: 'er' },
-  { id: 'bu_L', n: 'Bottoms-up overhead hold — LEFT', u: 's', pair: 'bu' },
-  { id: 'bu_R', n: 'Bottoms-up overhead hold — RIGHT', u: 's', pair: 'bu' },
-];
-
 const PAIN_AREAS = [
-  { id: 'wback', n: 'Wrist — back', risk: 'wrist', tip: 'Use D-handles/fists, raise hands, turn hands out, shorter handstand sets.' },
-  { id: 'wpinky', n: 'Wrist — pinky side', risk: 'wrist', tip: 'Cut twisting and grip-heavy work, rotate grips, try rings. Physio if it lasts.' },
-  { id: 'wthumb', n: 'Wrist — thumb side', risk: 'wrist', tip: 'After a fall: stop loading it and get it checked.' },
-  { id: 'elbow', n: 'Elbow', risk: 'elbow', tip: 'Cut negatives 30–50% for 2 weeks, add forearm extensor work, use neutral grips.' },
-  { id: 'lshoulder', n: 'Left shoulder', risk: 'lshoulder', tip: 'Shallower dips, skip arm-behind-you skills, add external rotation work.' },
-  { id: 'biceps', n: 'Front of elbow / biceps', risk: 'biceps', tip: 'Pause back lever and planche. Lower slowly, never drop into the bottom.' },
-  { id: 'neck', n: 'Neck', risk: 'neck', tip: 'Only tap the head in HSPU. Weight on shoulders in dragon flags.' },
+  { id: 'wback', n: 'Wrist · back', s: 'Back', risk: 'wrist', fix: 'wrist_strength', tip: 'Handles or fists, hands turned out, shorter handstands.' },
+  { id: 'wpinky', n: 'Wrist · pinky side', s: 'Pinky side', risk: 'wrist', fix: 'wrist_strength', tip: 'Less twisting and grip work. Physio if it lasts.' },
+  { id: 'wthumb', n: 'Wrist · thumb side', s: 'Thumb side', risk: 'wrist', tip: 'Hurt after a fall? Stop and get it checked.' },
+  { id: 'elbow', n: 'Elbow', s: 'Outside', risk: 'elbow', fix: 'wrist_strength', tip: 'Halve negatives for 2 weeks. Use neutral grips.' },
+  { id: 'lshoulder', n: 'Left shoulder', s: 'Left', risk: 'lshoulder', fix: 'shoulder_care', tip: 'Shallower dips, no arm-behind skills, add external rotations.' },
+  { id: 'biceps', n: 'Biceps / front of elbow', s: 'Front (biceps)', risk: 'biceps', tip: 'Pause back lever and planche. Never drop into the bottom.' },
+  { id: 'neck', n: 'Neck', s: 'Neck', risk: 'neck', tip: 'HSPU: tap the head only. Dragon flag: weight on shoulders.' },
 ];
 
 const RED_FLAGS = [
   'Pain at rest or at night',
-  'A fall with a "pop" or tearing feeling',
-  'Visible swelling or deformity',
-  'Numbness or tingling in the hand',
-  'Cannot bear weight on it',
+  'A "pop" or tearing in a fall',
+  'Swelling or a lump',
+  'Numb or tingling hand',
+  "Can't take weight on it",
   'Lost range of motion',
-  'Pain not better after ~2 weeks, or getting worse',
-  'Left shoulder catches, feels unstable, or keeps flaring',
+  'No better after 2 weeks',
+  'Left shoulder catches or slips',
 ];
+
+// Me › Tests. g = group header, pair rows render L | R side by side.
+const TESTS = [
+  { id: 'pullups', n: 'Pull-ups', u: 'reps', g: 'Max reps' },
+  { id: 'c2b', n: 'Chest-to-bar', u: 'reps', g: 'Max reps' },
+  { id: 'dips', n: 'Bar dips', u: 'reps', g: 'Max reps' },
+  { id: 'pushups', n: 'Push-ups', k: 'handles', u: 'reps', g: 'Max reps' },
+  { id: 'pike', n: 'Pike push-ups', u: 'reps', g: 'Max reps' },
+  { id: 'hollowt', n: 'Hollow hold', u: 's', g: 'Holds' },
+  { id: 'tucklsit', n: 'Tuck L-sit', k: 'handles', u: 's', g: 'Holds' },
+  { id: 'ctw', n: 'Wall handstand', u: 's', g: 'Holds' },
+  { id: 'proneY_L', n: 'Prone Y', k: '1 kg · 1 min', u: 'reps', pair: 'proneY', side: 'L', g: 'Shoulder L / R' },
+  { id: 'proneY_R', n: 'Prone Y', k: '1 kg · 1 min', u: 'reps', pair: 'proneY', side: 'R', g: 'Shoulder L / R' },
+  { id: 'er_L', n: 'External rotation', k: '~3.6 kg', u: 'reps', pair: 'er', side: 'L', g: 'Shoulder L / R' },
+  { id: 'er_R', n: 'External rotation', k: '~3.6 kg', u: 'reps', pair: 'er', side: 'R', g: 'Shoulder L / R' },
+  { id: 'bu_L', n: 'Bottoms-up hold', k: 'overhead', u: 's', pair: 'bu', side: 'L', g: 'Shoulder L / R' },
+  { id: 'bu_R', n: 'Bottoms-up hold', k: 'overhead', u: 's', pair: 'bu', side: 'R', g: 'Shoulder L / R' },
+];
+
+// ===== Text trims. Paste after the STEP lookup in data.js (or fold the values into SKILLS directly). =====
+const INTRO_TRIM = {
+  hollow: 'Low back glued down. The base of everything.',
+  arch: 'The opposite of hollow. Back line for levers and handstands.',
+  hang: 'Shoulder control under the bar. Base for all pulling.',
+  support: 'Locked-arm pushing. D-handles keep wrists straight.',
+  frontlever: 'Best first big skill. Easy on wrists and shoulders.',
+  muscleup: 'Fastest big win. Strict, sets of 1–3, never to failure.',
+  oap: 'A months-long tendon project. Negatives max 2–3× a week.',
+  backlever: 'Stretches the biceps. Late for your left shoulder. Never drop in.',
+  handstand: 'Chest to wall first. Learn the bail. 5–10 min, never to fatigue.',
+  hspu: 'Overhead pressing. Needs balanced shoulders. Tap the head, never bounce.',
+  lsit: 'Compression strength. On handles or dip bars, not the floor.',
+  dips: 'Cap the depth for your left shoulder.',
+  oapush: 'Narrow → archer → one arm. On handles or fists.',
+  planche: 'Hardest on wrists, so it comes last. Max 3 days a week.',
+  flag: 'Heavy on one shoulder. A late skill; cap the left side.',
+  hangcore: 'Knees → legs → toes to bar.',
+  dragon: 'Weight on shoulders, not neck. 3×5 clean to move up.',
+  legs: 'Optional. 3×8 Bulgarian unlocks pistol and shrimp.',
+};
+const NAME_TRIM = {
+  hollow2: 'Hollow hold, arms down', hollow3: 'Hollow hold, arms up', arch1: 'Arch hold',
+  sup1: 'Plank', sup3: 'Support hold', fl0: 'Strict pull-ups', mu3: 'Low-bar transitions', mu4: 'Jumping muscle-ups',
+  oa0: 'Strict pull-ups', oa1: 'Assisted 1-arm hang', oa3: 'One-arm negatives', oa4: 'Banded one-arm pull-ups',
+  bl0: 'Strict pull-ups', bl1: 'German hang', bl3: 'Adv. tuck back lever', fl2: 'Adv. tuck front lever',
+  hs1: 'Wall walk-up', hs3: 'Cartwheel bail', hs4: 'Kick-ups to wall', hs5: 'First free hold', hs6: 'Free handstand',
+  hp1: 'Box pike push-ups', hp2: 'One-leg box pike', hp3: 'Wall HSPU negatives', hp4: 'First wall HSPU',
+  ls1: 'Tuck L-sit', ls5: 'V-sit', dp2: 'Dip negatives', dp4: 'Ring support', pl0: 'Strict push-ups', pl4: 'Adv. tuck planche',
+  op5: 'One-arm push-up', op6: 'Adv. one-arm push-up', hf2: 'Tuck flag negatives', df1: 'Tuck dragon negatives',
+  df2: 'Adv. tuck dragon flag', lg1: 'Bulgarian split squat', lg2: 'Pistol squat', lg4: 'Nordic curl',
+};
+// Detail that was in brackets moves to a small chip under the name (st.note).
+const NOTE_TRIM = {
+  sup1: 'handles or forearms', sup3: 'handles or dip bars', oa3: '5–10 s down', hp3: '3 s down', dp2: '10 s down',
+  dp4: 'rings turned out', hf2: '3 s down', lg2: 'box → full', lg4: 'banded → full', ls5: 'high tuck → full', ls1: 'on handles',
+  op6: 'heels together', op5: 'feet wide',
+};
+// Max 3 cues, max ~5 words each.
+const CUE_TRIM = {
+  hollow1: ['Low back glued down', 'Chin tucked', 'Knees over hips'],
+  hollow2: ['Low back stays down', 'Lower legs only if flat'],
+  hollow3: ['Arms by ears', 'Towel under back stays put'],
+  hollow4: ['Rock as one piece', 'Back never arches'],
+  arch1: ['Squeeze glutes', 'Chest and legs up', 'Look at the floor'],
+  hang1: ['Arms straight', 'Shoulders away from ears'],
+  hang2: ['Arms straight', 'Only blades move'],
+  hang3: ['Arms straight', 'Pull bar to hips, chest up'],
+  sup1: ['Glutes tight, ribs down', 'Head to heels straight'],
+  sup2: ['Arms straight', 'Sink, then push floor away'],
+  sup3: ['Arms locked', 'Shoulders down', 'Slight hollow'],
+  fl1: ['Elbows locked', 'Knees to chest', 'Hips at shoulder height'],
+  fl2: ['Flat back', 'Thighs at 90°', 'Hips at shoulder height'],
+  fl3: ['Torso level', 'Straight leg in line'],
+  fl4: ['Wider = easier', 'Glutes tight', 'One straight line'],
+  fl5: ['Legs together', 'Level with the floor'],
+  mu1: ['Chest over the bar', 'Full lockout'],
+  mu2: ['Bar to lower chest', 'Elbows drive to hips'],
+  mu3: ['Elbows over together', 'Lean over the bar'],
+  mu4: ['Small jump only', 'Lower slowly'],
+  mu5: ['From a still hang', 'Elbows over together', 'Press to lockout'],
+  oa2: ['Less help each week'],
+  oa3: ['Max 2–3× a week', 'Slow the first few cm'],
+  oa5: ['Right side first', 'Left: only pain-free'],
+  bl1: ['Pain-free stretch only', 'Lower slowly'],
+  bl2: ['Arms locked', 'Hips at shoulder height'],
+  bl4: ['Wider = easier', 'No bent hips'],
+  hs1: ['Walk hands in under hips'],
+  hs2: ['Push the floor away', 'Shoulders to ears', 'Ribs in, no arch'],
+  hs3: ['Turn a hand, step out'],
+  hs5: ['Steer with fingers', 'Falling back? Press fingertips'],
+  hs6: ['70% wall, 30% free'],
+  hp0: ['Head ahead of hands', 'Elbows track back'],
+  hp1: ['Hips over shoulders'],
+  hp3: ['Slow down, soft tap'],
+  hp5: ['Cut other overhead work'],
+  ls1: ['Elbows locked', 'Shoulders down', 'Knees chest-high'],
+  ls2: ['Straight leg level'],
+  ls3: ['Legs straight, level', 'Toes pointed'],
+  ls4: ['Legs wide, hands between'],
+  ls5: ['Needs fingertips past ankles'],
+  dp1: ['Arms locked', 'Shoulders down'],
+  dp2: ['Stop before shoulders roll'],
+  dp3: ['Controlled depth', 'Lock out at top'],
+  op3: ['Straight arm barely helps'],
+  pl1: ['Arms locked', 'Shoulders past wrists', 'Hands out, on handles'],
+  pl2: ['Knees on backs of arms'],
+  pl3: ['Arms straight', 'Round upper back', 'Push floor away'],
+  pl4: ['Flat back', 'Shoulders further forward'],
+  hf1: ['Hands at head and hip', 'Both arms locked'],
+  hf2: ['Start vertical, no kick'],
+  df1: ['5–8 s lowers'],
+  df4: ['Shoulders to toes, one line'],
+  lg1: ['Back foot on a bench'],
+  lg2: ['Hip below knee', 'Counterweight if ankles limit'],
+  lg3: ['L1: knee + toes touch', 'L2: knee only'],
+  lg4: ['Hips straight', 'Slow lower'],
+};
+SKILLS.forEach(s => { if (INTRO_TRIM[s.id]) s.intro = INTRO_TRIM[s.id]; });
+Object.entries(NAME_TRIM).forEach(([id, n]) => { if (STEP[id]) STEP[id].name = n; });
+Object.entries(NOTE_TRIM).forEach(([id, n]) => { if (STEP[id]) STEP[id].note = n; });
+Object.entries(CUE_TRIM).forEach(([id, c]) => { if (STEP[id]) STEP[id].cue = c; });
+
+// Today notes: one short line each.
+Object.assign(WEEK_PLAN[1], { note: 'Push skills on push day.' });
+Object.assign(WEEK_PLAN[2], { note: 'Pull day. Drop a pulldown set for muscle-ups.' });
+Object.assign(WEEK_PLAN[3], { note: 'Easy upper body. Add a few jumps.' });
+Object.assign(WEEK_PLAN[4], { note: 'Second push day.' });
+Object.assign(WEEK_PLAN[5], { note: 'Second pull day.' });
+Object.assign(WEEK_PLAN[6], { note: 'Prehab day. Shoulder tests every 3 weeks.' });
+Object.assign(WEEK_PLAN[0], { note: 'Rest. Tendons adapt today.' });
+
 
 // ===== UI helpers: icons, rings, XP & ranks =====
 const ICONS = {
@@ -455,9 +572,9 @@ function skillGate(skill) {
   return why;
 }
 function startSkill(id) { S.prog[id] = { cur: 0, since: today(), started: today() }; save(); }
-function curStep(skill) { const p = S.prog[skill.id]; return p ? skill.steps[p.cur] : null; }
+function curStep(skill) { const p = S.prog[skill.id]; return p && !p.done ? skill.steps[p.cur] : null; }
 function minDays(skill) { return STRAIGHT_ARM.has(skill.id) ? 28 : 21; }
-function inPlacement(skill) { const p = S.prog[skill.id]; return p && daysBetween(p.started, today()) <= 7; }
+function inPlacement(skill) { const p = S.prog[skill.id]; return p && daysBetween(p.started, today()) < 7; }
 
 // The three locks for moving past the current step
 function locks(skill) {
@@ -478,6 +595,33 @@ function advance(skill) {
   if (p.cur < skill.steps.length - 1) { p.cur++; p.since = today(); } else { p.done = today(); }
   save();
 }
+
+// What to show on Today: planned items, with locked skills replaced by the step that unlocks them
+const FOUND = ['hollow', 'arch', 'hang', 'support'];
+function todayPlan() {
+  const dow = new Date().getDay(); const plan = WEEK_PLAN[dow]; const left = rebuildDaysLeft();
+  let ids = plan.items.slice();
+  const foundOpen = FOUND.filter(id => { const p = S.prog[id]; return !p || (!p.done && !SKILLS.find(s => s.id === id).steps.some(st => S.passed[st.id])); });
+  if (dow !== 0) { if (left > 0) ids = [...FOUND, ...ids.filter(i => ROUTINES[i])]; else ids = [...foundOpen, ...ids]; }
+  const out = [], seen = new Set();
+  const push = (o, key) => { if (!seen.has(key)) { seen.add(key); out.push(o); } };
+  ids.forEach(id => {
+    if (ROUTINES[id]) return push({ kind: 'routine', id, r: ROUTINES[id] }, id);
+    const sk = SKILLS.find(s => s.id === id); if (!sk) return;
+    const p = S.prog[id];
+    if (p && p.done) return;
+    const gate = skillGate(sk);
+    if (p || !gate.length) return push({ kind: 'skill', sk, st: curStep(sk), gate: p ? [] : gate }, id);
+    // locked: offer the started prerequisite that unlocks it
+    const reqs = (sk.requires || []).filter(r => !S.passed[r]).map(r => STEP_SKILL[r]).filter(rs => S.prog[rs.id] && !S.prog[rs.id].done);
+    if (reqs.length) reqs.forEach(rs => push({ kind: 'skill', sk: rs, st: curStep(rs), gate: [], unlocks: sk.name }, rs.id));
+    else push({ kind: 'skill', sk, st: null, gate }, id);
+  });
+  return { plan, items: out };
+}
+const fmtDay = d => new Date(d + 'T12:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
+const REST = st => !st || st.kind === 'check' ? 0 : STEP_SKILL[st.id].cluster === 'found' ? 60 : st.kind === 'hold' ? 120 : 150;
+function lastPainBefore(d) { return S.pain.filter(p => p.d < d && p.score > 0).slice(-1)[0] || null; }
 
 // ---------- Sessions ----------
 function todaySession() {
@@ -603,18 +747,11 @@ const stepIcon = st => st.det ? 'cam' : st.kind === 'hold' ? 'timer' : 'plus';
 const nodes = sk => { const p = S.prog[sk.id]; return `<span class="nodes">${sk.steps.map((st, i) => `<i class="${p ? (p.done || i < p.cur ? 'd' : i === p.cur ? 'c' : '') : ''}"></i>`).join('')}</span>`; };
 const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function todayItems() {
-  const dow = new Date().getDay(); const plan = WEEK_PLAN[dow];
-  let items = plan.items.slice();
-  if (rebuildDaysLeft() > 0 && dow !== 0) items = ['hollow', 'arch', 'hang', 'support', ...items.filter(i => ROUTINES[i])];
-  return { plan, items };
-}
-function itemState(id) {
-  const sess = S.sessions.find(x => x.d === today()) || { items: [] };
-  if (ROUTINES[id]) return { kind: 'routine', r: ROUTINES[id], done: S.routines.some(x => x.d === today() && x.id === id) };
-  const sk = SKILLS.find(s => s.id === id); if (!sk) return null;
-  const st = curStep(sk); const gate = skillGate(sk);
-  return { kind: 'skill', sk, st, gate, did: st && sess.items.find(i => i.step === st.id) };
+function todayItems() { const t = todayPlan(); return { plan: t.plan, items: t.items }; }
+function itemState(x) {
+  const sess = S.sessions.find(y => y.d === today()) || { items: [] };
+  if (x.kind === 'routine') return { kind: 'routine', r: x.r, done: S.routines.some(y => y.d === today() && y.id === x.id) };
+  return { kind: 'skill', sk: x.sk, st: x.st, gate: x.gate, unlocks: x.unlocks, did: x.st && sess.items.find(i => i.step === x.st.id) };
 }
 
 function vCali() {
@@ -627,7 +764,7 @@ function vCali() {
   const passed = Object.keys(S.passed).length;
   let h = `<div class="cali"><div class="top"><div class="date">${e(new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short' }))}</div></div>`;
   const dial = left > 0 ? { p: (REBUILD_DAYS - left) / REBUILD_DAYS, b: REBUILD_DAYS - left, s: `of ${REBUILD_DAYS} days` } : { p: items.length ? done / items.length : 1, b: `${done}/${items.length}`, s: 'done today' };
-  h += `<div class="clh"><div><h1>Cali</h1><div class="muted small">${left > 0 ? `Rebuild phase · ${left} day${left > 1 ? 's' : ''} to the big skills` : `${e(plan.gym)} day · ${e(R.name)}`}</div></div><div class="cring">${ringC(dial.p)}<div class="in"><b>${dial.b}</b><span>${dial.s}</span></div></div></div>`;
+  h += `<div class="clh"><div><h1>Cali</h1><div class="muted small">${left > 0 ? `Rebuild · ${left} day${left > 1 ? 's' : ''} left` : `${e(plan.gym)} day · ${e(R.name)}`}</div></div><div class="cring">${ringC(dial.p)}<div class="in"><b>${dial.b}</b><span>${dial.s}</span></div></div></div>`;
   if (!hasCali()) {
     h += `<div class="ccard cempty"><span class="wood">${sv('skills')}</span><b>Start calisthenics</b><p class="muted small">Front lever, handstand, muscle-up and more. Wrists and shoulder first, then a skill tree that unlocks as your tendons catch up. The camera checks your form.</p>
       <a class="cbig" href="${COACH}#tab/today" style="justify-content:center;margin-top:12px"><b>Open the Cali coach</b></a></div>`;
@@ -635,7 +772,7 @@ function vCali() {
   }
   h += `<div class="cst"><div><b>${R.x}</b><span>XP</span></div><div><b>${stk}</b><span>streak</span></div><div><b>${passed}</b><span>rings</span></div></div>`;
   const paused = pausedSkills();
-  if (paused.length) h += `<div class="cwarn"><b>Paused for pain:</b> ${paused.map(x => `${e(x.sk.name)} (until ${x.until.slice(5)})`).join(', ')}.</div>`;
+  if (paused.length) h += `<div class="cwarn"><b>Paused for pain:</b> ${paused.map(x => `${e(x.sk.name)} (until ${fmtDay(x.until)})`).join(', ')}.</div>`;
   const next = states.find(x => !(x.kind === 'routine' ? x.done : x.did) && (x.kind === 'routine' || x.st));
   if (S.flags.active) h += `<div class="cbad"><b>Red flag logged.</b> Skills that load that area are locked until a physio clears you.</div>`;
   if (needsMorningCheck()) h += `<a class="cbig" href="${COACH}#pain/morning"><span class="sp"><b>Morning joint check</b><span>5 seconds. Better, same or worse than yesterday?</span></span>${sv('chev')}</a>`;
@@ -647,7 +784,7 @@ function vCali() {
   if (!states.length) h += `<div class="crow"><span class="ico">${sv('flame')}</span><span class="sp"><b>Rest day</b><span class="s">Tendons catch up with your muscles today.</span></span></div>`;
   states.forEach(x => {
     if (x.kind === 'routine') h += `<a class="crow ${x.done ? 'done' : ''}" href="${COACH}#routine/${Object.keys(ROUTINES).find(k => ROUTINES[k] === x.r)}"><span class="ico">${sv(x.done ? 'check' : 'prehab')}</span><span class="sp"><b>${e(x.r.name)}</b><span class="s">${x.done ? 'Done today' : e(x.r.when)}</span></span>${sv('chev')}</a>`;
-    else if (x.st) h += `<a class="crow ${x.did ? 'done' : ''}" href="${COACH}#train/${x.st.id}">${x.did ? `<span class="ico">${sv('check')}</span>` : mini(pctOf(x.st), stepIcon(x.st))}<span class="sp"><b>${e(x.st.name)}</b><span class="s">${paused.some(p => p.sk === x.sk) ? 'Paused for pain · ' : ''}${x.did ? `${x.did.sets.length} set${x.did.sets.length > 1 ? 's' : ''} done · ` : ''}target ${fmtVal(x.st, x.st.target)}${x.st.side ? ' per side' : ''}</span></span>${sv('chev')}</a>`;
+    else if (x.st) h += `<a class="crow ${x.did ? 'done' : ''}" href="${COACH}#train/${x.st.id}">${x.did ? `<span class="ico">${sv('check')}</span>` : mini(pctOf(x.st), stepIcon(x.st))}<span class="sp"><b>${e(x.st.name)}</b><span class="s">${paused.some(p => p.sk === x.sk) ? 'Paused for pain · ' : x.unlocks ? `Unlocks ${e(x.unlocks)} · ` : ''}${x.did ? `${x.did.sets.length} set${x.did.sets.length > 1 ? 's' : ''} done · ` : ''}target ${fmtVal(x.st, x.st.target)}${x.st.side ? ' per side' : ''}</span></span>${sv('chev')}</a>`;
     else if (!x.gate.length) h += `<a class="crow" href="${COACH}#skill/${x.sk.id}"><span class="ico">${sv('plus')}</span><span class="sp"><b>${e(x.sk.name)}</b><span class="s">Not started. Tap to start.</span></span>${sv('chev')}</a>`;
     else h += `<a class="crow lock" href="${COACH}#skill/${x.sk.id}"><span class="ico">${sv('lock')}</span><span class="sp"><b>${e(x.sk.name)}</b><span class="s">${e(x.gate[0])}</span></span>${sv('chev')}</a>`;
   });
@@ -678,14 +815,14 @@ function todayBanner() {
   reload(); const { items } = todayItems(); if (!items.length) return '';
   const states = items.map(itemState).filter(Boolean); const done = states.filter(x => x.kind === 'routine' ? x.done : x.did).length;
   const next = states.find(x => !(x.kind === 'routine' ? x.done : x.did) && (x.kind === 'routine' || x.st));
-  return `<a class="calitoday" href="#cali" onclick="event.preventDefault();document.querySelector('nav.tabs [data-v=cali]').click()"><span class="mr">${ringC(items.length ? done / items.length : 0, 'var(--cw)', 40, 4)}${done}/${items.length}</span><span class="sp"><b>Cali today</b><span>${next ? 'Next: ' + e(next.kind === 'routine' ? next.r.name : next.st.name) : 'All done today'}</span></span>${sv('chev')}</a>`;
+  return `<a class="calitoday" href="#cali" data-a="tab" data-v="cali"><span class="mr">${ringC(items.length ? done / items.length : 0, 'var(--cw)', 40, 4)}${done}/${items.length}</span><span class="sp"><b>Cali today</b><span>${next ? 'Next: ' + e(next.kind === 'routine' ? next.r.name : next.st.name) : 'All done today'}</span></span>${sv('chev')}</a>`;
 }
 
 // FIT-OS calls window.CaliView() for its 'cali' tab and window.CaliBanner() on the Gym tab.
 const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 W.CaliView = vCali;
 W.CaliBanner = todayBanner;
-const refresh = () => { const v = curView(); if (v === 'cali' || v === 'today') { const b = document.querySelector(`nav.tabs [data-v=${v}]`); if (b) b.click(); } };
+const refresh = () => { const v = curView(); if (v === 'cali' || v === 'today') { const b = document.createElement('button'); b.dataset.a = 'tab'; b.dataset.v = v; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); } };
 W.addEventListener('pageshow', ev => { if (ev.persisted) refresh(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && curView() === 'cali') refresh(); });
 W.addEventListener('storage', ev => { if (ev.key === KEY && curView() === 'cali') refresh(); });
