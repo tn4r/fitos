@@ -1,0 +1,17 @@
+{
+ "name": "FIT-OS",
+ "short_name": "FIT-OS",
+ "start_url": "IronLog.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0d0e10",
+ "theme_color": "#0d0e10",
+ "icons": [
+  {
+   "src": "apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
