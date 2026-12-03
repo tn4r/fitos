@@ -751,7 +751,7 @@ function todayItems() { const t = todayPlan(); return { plan: t.plan, items: t.i
 function itemState(x) {
   const sess = S.sessions.find(y => y.d === today()) || { items: [] };
   if (x.kind === 'routine') return { kind: 'routine', r: x.r, done: S.routines.some(y => y.d === today() && y.id === x.id) };
-  return { kind: 'skill', sk: x.sk, st: x.st, gate: x.gate, unlocks: x.unlocks, did: x.st && sess.items.find(i => i.step === x.st.id) };
+  return { kind: 'skill', sk: x.sk, st: x.st, gate: x.gate, unlocks: x.unlocks, did: x.st && (sess.items.find(i => i.step === x.st.id) || { sets: [] }).sets.length >= 3 ? sess.items.find(i => i.step === x.st.id) : null };
 }
 
 function vCali() {
@@ -763,8 +763,8 @@ function vCali() {
   const active = SKILLS.filter(s => S.prog[s.id] && !S.prog[s.id].done);
   const passed = Object.keys(S.passed).length;
   let h = `<div class="cali"><div class="top"><div class="date">${e(new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short' }))}</div></div>`;
-  const dial = left > 0 ? { p: (REBUILD_DAYS - left) / REBUILD_DAYS, b: REBUILD_DAYS - left, s: `of ${REBUILD_DAYS} days` } : { p: items.length ? done / items.length : 1, b: `${done}/${items.length}`, s: 'done today' };
-  h += `<div class="clh"><div><h1>Cali</h1><div class="muted small">${left > 0 ? `Rebuild · ${left} day${left > 1 ? 's' : ''} left` : `${e(plan.gym)} day · ${e(R.name)}`}</div></div><div class="cring">${ringC(dial.p)}<div class="in"><b>${dial.b}</b><span>${dial.s}</span></div></div></div>`;
+  const dial = left > 0 ? { p: (REBUILD_DAYS - left) / REBUILD_DAYS, b: Math.min(REBUILD_DAYS, REBUILD_DAYS - left + 1), s: `day of ${REBUILD_DAYS}` } : { p: items.length ? done / items.length : 1, b: `${done}/${items.length}`, s: 'done today' };
+  h += `<div class="clh"><div><h1>Cali</h1><div class="muted small">${left > 0 ? `Rebuild phase · skills open in ${left} day${left > 1 ? 's' : ''}` : `${e(plan.gym)} day · ${e(R.name)}`}</div></div><div class="cring">${ringC(dial.p)}<div class="in"><b>${dial.b}</b><span>${dial.s}</span></div></div></div>`;
   if (!hasCali()) {
     h += `<div class="ccard cempty"><span class="wood">${sv('skills')}</span><b>Start calisthenics</b><p class="muted small">Front lever, handstand, muscle-up and more. Wrists and shoulder first, then a skill tree that unlocks as your tendons catch up. The camera checks your form.</p>
       <a class="cbig" href="${COACH}#tab/today" style="justify-content:center;margin-top:12px"><b>Open the Cali coach</b></a></div>`;
@@ -800,11 +800,11 @@ function vCali() {
   h += `</div>`;
   // Prehab
   h += `<div class="ccard"><h2>Prehab <a href="${COACH}#tab/prehab">All</a></h2><div class="pgrid">${Object.entries(ROUTINES).map(([id, r]) => { const n = S.routines.filter(x => x.id === id && x.d >= addDays(today(), -6)).length; const d = S.routines.some(x => x.d === today() && x.id === id);
-    const goal = id === 'wrist_warmup' ? 5 : id === 'mobility' ? 4 : 3;
+    const goal = r.goal || 3;
     return `<a class="${d ? 'done' : ''}" href="${COACH}#routine/${id}"><b>${e(r.name)}</b><span>${d ? 'Done today' : `${n} of ${goal} this week`}</span><span class="wk">${[...Array(goal)].map((_, i) => `<b class="${i < n ? 'on' : ''}"></b>`).join('')}</span></a>`; }).join('')}</div></div>`;
   // Joints
   const lastPain = S.pain.slice(-3).reverse();
-  h += `<div class="ccard"><h2>Joints <a href="${COACH}#pain/post">Log a check</a></h2>${lastPain.length ? lastPain.map(p => `<div class="crow"><span class="ico" style="${p.score >= 4 ? 'color:var(--red)' : ''}">${p.score}</span><span class="sp"><b>${p.score ? `${p.score}/10 · ${e(p.areas.map(a => (PAIN_AREAS.find(x => x.id === a) || { n: a }).n).join(', ') || 'no area')}` : 'No pain'}</b><span class="s">${e(p.d)} · ${p.when === 'morning' ? 'morning check' : 'after session'}</span></span></div>`).join('') : `<a class="crow" href="${COACH}#pain/post"><span class="ico">${sv('plus')}</span><span class="sp"><b>No checks yet</b><span class="s">Log one after each session.</span></span>${sv('chev')}</a>`}
+  h += `<div class="ccard"><h2>Joints <a href="${COACH}#pain/post">Log a check</a></h2>${lastPain.length ? lastPain.map(p => `<div class="crow"><span class="ico" style="${p.score >= 4 ? 'color:var(--red)' : p.score ? '' : 'color:var(--grn)'}">${p.score ? p.score : sv('check')}</span><span class="sp"><b>${p.score ? `${p.score}/10 · ${e(p.areas.map(a => (PAIN_AREAS.find(x => x.id === a) || { n: a }).n).join(', ') || 'no area')}` : 'No pain'}</b><span class="s">${e(p.d)} · ${p.when === 'morning' ? 'morning check' : 'after session'}</span></span></div>`).join('') : `<a class="crow" href="${COACH}#pain/post"><span class="ico">${sv('plus')}</span><span class="sp"><b>No checks yet</b><span class="s">Log one after each session.</span></span>${sv('chev')}</a>`}
     ${['proneY', 'er', 'bu'].map(lrGap).some(g => g != null) ? `<div class="crow"><span class="ico">${sv('target')}</span><span class="sp"><b>Shoulder balance</b><span class="s">Left/right gap ${Math.max(...['proneY', 'er', 'bu'].map(lrGap).filter(g => g != null))}% ${shoulderOK().ok ? '· balanced' : '· keep overhead skills on hold'}</span></span></div>` : ''}</div>`;
   h += `<div class="ccard"><a class="crow" href="${COACH}#tab/coach"><span class="ico" style="background:#3a2614;color:var(--cw)">${sv('cam')}</span><span class="sp"><b>Camera coach</b><span class="s">Form check, rep counter and hold timer</span></span>${sv('chev')}</a><a class="crow" href="${COACH}#tab/me"><span class="ico">${sv('target')}</span><span class="sp"><b>Tests, history and settings</b><span class="s">Retest every 3 weeks</span></span>${sv('chev')}</a></div>`;
   return h + '</div>';
@@ -812,9 +812,10 @@ function vCali() {
 
 function todayBanner() {
   if (!hasCali()) return '';
-  reload(); const { items } = todayItems(); if (!items.length) return '';
-  const states = items.map(itemState).filter(Boolean); const done = states.filter(x => x.kind === 'routine' ? x.done : x.did).length;
-  const next = states.find(x => !(x.kind === 'routine' ? x.done : x.did) && (x.kind === 'routine' || x.st));
+  reload(); const { items: it0 } = todayItems(); if (!it0.length) return '';
+  const wDone = S.routines.some(r => r.d === today() && r.id === 'wrist_warmup');
+  const states = it0.map(itemState).filter(Boolean); const items = [null, ...it0]; const done = states.filter(x => x.kind === 'routine' ? x.done : x.did).length + (wDone ? 1 : 0);
+  const next = !wDone ? { kind: 'routine', r: ROUTINES.wrist_warmup } : states.find(x => !(x.kind === 'routine' ? x.done : x.did) && (x.kind === 'routine' || x.st));
   return `<a class="calitoday" href="#cali" data-a="tab" data-v="cali"><span class="mr">${ringC(items.length ? done / items.length : 0, 'var(--cw)', 40, 4)}${done}/${items.length}</span><span class="sp"><b>Cali today</b><span>${next ? 'Next: ' + e(next.kind === 'routine' ? next.r.name : next.st.name) : 'All done today'}</span></span>${sv('chev')}</a>`;
 }
 
