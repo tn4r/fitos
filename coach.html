@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0d0e10;--s1:#16181b;--s2:#1e2125;--s3:#2a2e34;--line:#2c3036;--ink:#f3f1ea;--mute:#8d929a;--dim:#5c6168;
+:root{color-scheme:dark;--bg:#0d0e10;--s1:#16181b;--s2:#1e2125;--s3:#2a2e34;--line:#2c3036;--ink:#f3f1ea;--mute:#8d929a;--dim:#767b83;
 --wood:#d39a5c;--wood2:#3a2614;--red:#ff3b2f;--red2:#3a1512;--grn:#2fd27a;--grn2:#0e2a1a;--yel:#ffc21a;--yel2:#33280a;--blue:#3d7dff;
 --cond:"Barlow Condensed","Arial Narrow",sans-serif;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -124,9 +124,69 @@ nav button svg.i{width:23px;height:23px}nav button.on{color:var(--ink);backgroun
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 #toast{position:fixed;left:50%;bottom:calc(96px + var(--sb));transform:translate(-50%,20px);background:var(--ink);color:#000;font-weight:600;padding:11px 18px;border-radius:14px;opacity:0;transition:.25s;z-index:20;pointer-events:none;max-width:90vw}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") fixed}
+#glow{position:fixed;inset:0 0 auto 0;height:420px;pointer-events:none;z-index:0;background:radial-gradient(90% 70% at 50% -20%,#3a2614 0%,#1a120b 35%,transparent 70%)}
+main{position:relative;z-index:1}
+h1{font:800 clamp(52px,15vw,72px)/.95 var(--cond);background:linear-gradient(180deg,#fff 30%,#bdb8ae);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
+h2.sh{font-size:28px;margin:0}
+.card,.item,.hero{background:linear-gradient(180deg,#1b1d21,#141619);border:1px solid #ffffff12;box-shadow:inset 0 1px 0 #ffffff0d,0 10px 30px -12px #000a}
+button{background:linear-gradient(180deg,#272a30,#1d2024);border:1px solid #ffffff14;box-shadow:inset 0 1px 0 #ffffff14,0 4px 12px -6px #000c}
+.go,.primary,.item.big{background:linear-gradient(180deg,#ff5b49,#e5291b);color:#fff;border:0;box-shadow:inset 0 1px 0 #ffffff55,0 10px 26px -8px #ff3b2fb0;text-shadow:0 1px 0 #0003}
+.item.big .sub,.item.big .go-ic{color:#ffffffcc}
+.woodbtn{background:linear-gradient(180deg,#e6b378,#c2854a);border:0;box-shadow:inset 0 1px 0 #ffffff55,0 10px 26px -10px #d39a5c90}
+.stop{background:linear-gradient(180deg,#fff,#dcd8ce);color:#111}
+.ghost,nav button,.route,.chip:not(.on){box-shadow:none}
+.ghost,nav button,.route{background:none;border-color:transparent}
+button:disabled{opacity:1;background:var(--s2);color:var(--dim);box-shadow:none}
+.dial .ring{filter:drop-shadow(0 6px 14px #d39a5c33)}
+.nodes i.d,.ladder li.done:before{background:radial-gradient(circle at 35% 30%,#f2c48e,#b77a40);border-color:#c98d50}
+.item.locked{opacity:1}.item.locked b{color:var(--mute)}.item.locked .sub{color:var(--dim)}
+.item{grid-template-columns:44px 1fr auto;column-gap:14px}
+.item .badge{grid-row:1/3;grid-column:1;position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.item .badge svg.ring{position:absolute;inset:0;width:44px;height:44px;filter:none}
+.item .badge .bi{position:relative;color:var(--wood)}.item .badge .bi svg{width:18px;height:18px}
+.item .badge.plain{background:#ffffff0a}.item .badge.plain .bi{color:var(--mute)}
+.item.big .badge.plain{background:#ffffff26}.item.big .badge .bi{color:#fff}
+.item.done .badge.plain{background:var(--grn2)}.item.done .badge .bi{color:var(--grn)}
+.item b,.item .sub{grid-column:2}.item .go-ic{grid-column:3}
+.rules .lock{color:var(--ink)}.rules .lock svg{color:var(--wood)}
+.route .st{padding:3px 10px;border-radius:999px;background:var(--s2)}
+.route.ready .st{background:var(--red2);color:var(--red)}.route.active .st{background:var(--wood2);color:var(--wood)}.route.mastered .st{background:#f3f1ea;color:#111}
+.route.locked .tags{display:none}.route.locked .nodes i{width:9px;height:9px;border-width:2px}
+.cl{background:none!important;border:2.5px solid currentColor;border-radius:50%;width:10px;height:10px}
+.ladder:before{background:linear-gradient(var(--wood) var(--done,0%),var(--s3) 0)}
+.ladder li.cur{background:linear-gradient(90deg,#3a261440,transparent);border-radius:14px;margin-left:-8px;padding-left:54px}
+.ladder li.cur:before{left:13px}
+.cues{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.cues li{background:none;border:0;padding:2px 0 2px 18px;position:relative;color:var(--ink)}
+.cues li:before{content:'';position:absolute;left:0;top:8px;width:8px;height:8px;border:2px solid var(--wood);border-radius:50%}
+.cue{top:12px;left:12px;right:12px;transform:none;max-width:none;font:700 18px/1.15 var(--cond);padding:8px 12px;display:none;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;box-shadow:0 8px 24px -8px #ff3b2f}
+.hud.cueon .hudtop{visibility:hidden}
+.hudring{width:92px;height:92px}.hudring .ring{width:100%;height:100%}.hudbig{font-size:32px}
+.hudsub{position:absolute;left:114px;bottom:16px;line-height:1.3;font-size:12px;right:12px}
+#mVal{flex:1;width:auto}
+.testrow{display:grid;grid-template-columns:1fr 92px 44px;gap:10px;align-items:center}.testrow input,.testrow select{width:100%}
+#pvn{font-size:44px;min-width:60px}
+.routine .rring{position:relative;width:200px;height:200px;margin:14px auto}.routine .rring svg{position:absolute;inset:0;width:200px;height:200px}
+.routine .rring .bigtime{position:absolute;inset:0;display:grid;place-items:center;margin:0}
+.bigbtns .full{grid-column:1/-1}
+nav button.on{background:none}nav button .ico{display:grid;place-items:center;width:46px;height:30px;border-radius:15px}nav button.on .ico{background:#ffffff14}
+nav{background:color-mix(in srgb,#16181b 86%,transparent);box-shadow:0 10px 30px #0008}
+.burst:before{content:'';position:absolute;inset:-30px;background:radial-gradient(circle,#d39a5c55,transparent 65%);animation:pop .8s}
+.celebrate .xp{font:800 56px/1 var(--cond);color:var(--wood);margin:4px 0}
+.celebrate .lab{font:700 13px Barlow,sans-serif;letter-spacing:.14em;color:var(--wood);text-transform:uppercase}
+.puff{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#f3f1ea;animation:puff .9s ease-out forwards}
+@keyframes puff{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.tools{grid-template-columns:repeat(5,1fr)}
+.stage:fullscreen,.stage.fs{position:fixed;inset:0;z-index:50;border-radius:0;aspect-ratio:auto;margin:0;width:100vw;height:100vh}
+.stage:fullscreen .hudring,.stage.fs .hudring{width:min(40vh,240px);height:min(40vh,240px)}.stage:fullscreen .hudbig,.stage.fs .hudbig{font-size:min(14vh,96px)}
+.stage:fullscreen .cue,.stage.fs .cue{font-size:34px}.stage:fullscreen .hudsub,.stage.fs .hudsub{left:calc(min(40vh,240px) + 30px);font-size:20px}
+@media(max-width:380px){.hero{gap:14px;padding:16px}.dial{width:104px;height:104px}.dial .ring{width:100%;height:100%}.dial b{font-size:38px}}
 </style>
 </head>
 <body>
+<div id="glow"></div>
 <main>
   <section class="view" id="view-today"></section>
   <section class="view hidden" id="view-skills"></section>
@@ -154,7 +214,7 @@ const SKILLS = [
     intro: 'The most important position in calisthenics. Lower back pressed into the floor the whole time.',
     steps: [
       { id: 'hollow1', name: 'Tuck hollow hold', kind: 'hold', target: 30, det: null, cue: ['Low back glued to the floor', 'Chin tucked, shoulders lifted', 'Knees bent over hips'] },
-      { id: 'hollow2', name: 'Hollow hold (arms by sides)', kind: 'hold', target: 30, det: null, cue: ['Push feet away, keep low back down', 'Legs only as low as you can keep the back flat'] },
+      { id: 'hollow2', name: 'Hollow hold (arms by sides)', kind: 'hold', target: 30, det: null, test: 'hollowt', cue: ['Push feet away, keep low back down', 'Legs only as low as you can keep the back flat'] },
       { id: 'hollow3', name: 'Full hollow hold (arms overhead)', kind: 'hold', target: 60, det: null, cue: ['Arms by ears', 'A towel under your low back should not slide out'] },
       { id: 'hollow4', name: 'Hollow rocks', kind: 'reps', target: 20, det: null, cue: ['Rock as one solid piece', 'Never let the back arch'] },
     ] },
@@ -231,7 +291,7 @@ const SKILLS = [
     steps: [
       { id: 'hs0', name: 'Plank base', kind: 'hold', target: 30, det: 'plank', cue: ['Glutes squeezed, ribs down'] },
       { id: 'hs1', name: 'Wall walk-up into chest-to-wall', kind: 'hold', target: 10, det: 'hs_wall', cue: ['Walk hands in until under hips'] },
-      { id: 'hs2', name: 'Chest-to-wall handstand', kind: 'hold', target: 30, det: 'hs_wall', cue: ['Push the floor away', 'Shoulders up to ears', 'Ribs in, no arch'] },
+      { id: 'hs2', name: 'Chest-to-wall handstand', kind: 'hold', target: 30, det: 'hs_wall', test: 'ctw', cue: ['Push the floor away', 'Shoulders up to ears', 'Ribs in, no arch'] },
       { id: 'hs3', name: 'Cartwheel bail, both sides', kind: 'check', target: 1, det: null, cue: ['Turn a hand and step out to the side'] },
       { id: 'hs4', name: 'Controlled kick-ups (heels tap wall)', kind: 'reps', target: 5, det: null, cue: ['Soft taps, not crashes'] },
       { id: 'hs5', name: 'First freestanding hold', kind: 'hold', target: 10, det: 'hs_free', cue: ['Steer with fingers', 'Press fingertips when falling toward your back'] },
@@ -252,7 +312,7 @@ const SKILLS = [
     requires: ['sup3', 'hollow2'],
     intro: 'Compression strength. On D-handles, parallettes or dip bars — not the floor.',
     steps: [
-      { id: 'ls1', name: 'Tuck L-sit on handles', kind: 'hold', target: 30, det: 'ls_tuck', cue: ['Elbows locked', 'Shoulders pushed down', 'Knees up to chest height'] },
+      { id: 'ls1', name: 'Tuck L-sit on handles', kind: 'hold', target: 30, det: 'ls_tuck', test: 'tucklsit', cue: ['Elbows locked', 'Shoulders pushed down', 'Knees up to chest height'] },
       { id: 'ls2', name: 'One-leg L-sit', kind: 'hold', target: 30, side: true, det: 'ls_tuck', cue: ['Straight leg level'] },
       { id: 'ls3', name: 'Full L-sit', kind: 'hold', target: 30, det: 'ls_full', cue: ['Legs straight and level', 'Toes pointed'] },
       { id: 'ls4', name: 'Straddle L-sit', kind: 'hold', target: 30, det: 'ls_full', cue: ['Legs wide, hands between'] },
@@ -726,13 +786,22 @@ const ICONS = {
 const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
 // A gymnastic ring as a progress dial. pct 0..1
+let _rid = 0;
 function ringSVG(pct, size = 132, stroke = 12, color = 'var(--wood)') {
-  const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(1, pct)));
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(1, pct))), id = 'wg' + (++_rid), h = size / 2;
+  const wood = color === 'var(--wood)';
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="var(--s3)" stroke-width="${stroke}" fill="none"/>
-    <circle class="ringfill" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="${color}" stroke-width="${stroke}" fill="none" stroke-linecap="round"
-      stroke-dasharray="${c}" stroke-dashoffset="${off}" style="--c:${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+    ${wood ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c48e"/><stop offset=".45" stop-color="#d39a5c"/><stop offset="1" stop-color="#94602f"/></linearGradient></defs>` : ''}
+    <circle cx="${h}" cy="${h}" r="${r}" stroke="#1b1e22" stroke-width="${stroke}" fill="none"/>
+    <circle class="ringfill" cx="${h}" cy="${h}" r="${r}" stroke="${wood ? `url(#${id})` : color}" stroke-width="${stroke}" fill="none" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${off}" style="--c:${c}" transform="rotate(-90 ${h} ${h})"/>
+    ${wood && pct > 0 ? `<circle class="ringfill" cx="${h}" cy="${h}" r="${r - stroke * 0.22}" stroke="#ffffff2e" stroke-width="${Math.max(1, stroke * 0.14)}" fill="none" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * (r - stroke * 0.22)}" stroke-dashoffset="${2 * Math.PI * (r - stroke * 0.22) * (1 - Math.min(1, pct))}" style="--c:${2 * Math.PI * (r - stroke * 0.22)}" transform="rotate(-90 ${h} ${h})"/>` : ''}</svg>`;
 }
+// 44px row badge: a mini wood ring with an icon inside, or a plain icon disc
+function badge(icon, pct) {
+  return pct == null ? `<span class="badge plain"><span class="bi">${ic(icon)}</span></span>` : `<span class="badge">${ringSVG(pct, 44, 5)}<span class="bi">${ic(icon)}</span></span>`;
+}
+const stepPct = st => st ? Math.min(1, (st.side ? Math.min(best(st.id, 'L'), best(st.id, 'R')) : best(st.id)) / st.target) : 0;
 // Ladder of ring nodes for a skill (done / current / ahead)
 function nodesHTML(skill) {
   const p = S.prog[skill.id];
@@ -766,11 +835,13 @@ function streak() {
   }
   return n;
 }
-function celebrate(title, sub) {
+function celebrate(title, sub, label = 'Unlocked', xpGain = 100) {
   beep(880, 0.1); setTimeout(() => beep(1175, 0.1), 120); setTimeout(() => beep(1568, 0.25), 240);
-  modal(`<div class="celebrate"><div class="burst">${ringSVG(1, 150, 14)}<span>${ic('unlock')}</span></div>
-    <h2>${title}</h2><p class="muted">${sub}</p><button class="btn go wide" onclick="closeModal()">Let's go</button></div>`);
-  say(title, true);
+  try { navigator.vibrate && navigator.vibrate([30, 40, 60]); } catch (e) {}
+  const puffs = [...Array(12)].map((_, i) => { const a = i / 12 * 2 * Math.PI, d = 90 + (i % 3) * 18; return `<i class="puff" style="--x:${Math.round(Math.cos(a) * d)}px;--y:${Math.round(Math.sin(a) * d)}px;animation-delay:${(i % 4) * 0.03}s"></i>`; }).join('');
+  modal(`<div class="celebrate"><div class="burst">${ringSVG(1, 150, 14)}<span>${ic('unlock')}</span>${puffs}</div>
+    <div class="lab">${label}</div><h2 style="font-size:36px">${title}</h2><div class="xp">+${xpGain} XP</div><p class="muted">${sub}</p><button class="go wide" onclick="closeModal()">Let's go</button></div>`);
+  say(label + '. ' + title, true);
 }
 
 // ===== STATE: storage, progress logic, the three unlock locks =====
@@ -792,12 +863,12 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 function T() { return Object.assign({}, DEFAULT_T, S.T); }
 
 // ---------- Phase 0 ----------
-const REBUILD_DAYS = 21;
-function rebuildDaysLeft() { return S.skipRebuild ? 0 : Math.max(0, REBUILD_DAYS - daysBetween(S.start, today())); }
+let REBUILD_DAYS = 21;
+function rebuildDaysLeft() { REBUILD_DAYS = S.rebuildDays || 21; return S.skipRebuild ? 0 : Math.max(0, REBUILD_DAYS - daysBetween(S.start, today())); }
 
 // ---------- Results ----------
-function addResult(stepId, val, side, src) {
-  (S.results[stepId] = S.results[stepId] || []).push({ d: today(), val, side: side || null, src });
+function addResult(stepId, val, side, src, t) {
+  (S.results[stepId] = S.results[stepId] || []).push({ d: today(), val, side: side || null, src, t: t || Date.now() });
   save();
 }
 function best(stepId, side) {
@@ -882,8 +953,25 @@ function todaySession() {
 function logSet(stepId, val, side, extra = {}) {
   const s = todaySession(); let it = s.items.find(i => i.step === stepId);
   if (!it) { it = { step: stepId, sets: [] }; s.items.push(it); }
-  it.sets.push(Object.assign({ val, side: side || null }, extra));
-  addResult(stepId, val, side, extra.src || 'manual');
+  const t = Date.now();
+  it.sets.push(Object.assign({ val, side: side || null, t }, extra));
+  addResult(stepId, val, side, extra.src || 'manual', t);
+}
+function deleteSet(stepId, t) {
+  const s = S.sessions.find(x => x.d === today()); const it = s && s.items.find(i => i.step === stepId);
+  if (it) { it.sets = it.sets.filter(x => x.t !== t); if (!it.sets.length) s.items = s.items.filter(i => i !== it); }
+  if (S.results[stepId]) S.results[stepId] = S.results[stepId].filter(x => x.t !== t);
+  save();
+}
+// Skills paused by recent pain (score >= 4 in the last 7 days)
+function pausedSkills() {
+  const out = []; SKILLS.forEach(sk => { if (!S.prog[sk.id] || S.prog[sk.id].done) return; const hits = recentPain(sk.risks, 7);
+    if (hits.length) { const last = hits.map(h => h.d).sort().pop(); out.push({ sk, until: addDays(last, 7) }); } });
+  return out;
+}
+function placeAt(skill, idx) { // test-in: mark earlier rings as passed and start at idx
+  const p = S.prog[skill.id]; skill.steps.slice(0, idx).forEach(st => { if (!S.passed[st.id]) S.passed[st.id] = today(); });
+  p.cur = idx; p.since = today(); save();
 }
 
 // ---------- Weekly load warnings ----------
@@ -944,8 +1032,8 @@ const Coach = {
   timer: null, counter: null, lastDetect: 0, lastVideoTime: -1, rec: false, recorder: null, chunks: [], calib: null,
   manualStart: null, manualReps: 0, restEnd: 0, wake: null, lastEval: null, targetHit: false,
 
-  open(stepId) {
-    this.step = STEP[stepId]; this.skill = STEP_SKILL[stepId]; this.side = 'L';
+  open(stepId, free) {
+    this.step = STEP[stepId]; this.skill = STEP_SKILL[stepId]; this.side = 'L'; this.free = !!free;
     showTab('coach'); this.render();
   },
   render() {
@@ -956,7 +1044,7 @@ const Coach = {
     root.innerHTML = `
       <div class="row between"><button class="ghost" onclick="Coach.close()">${ic('back')} Skills</button>${nodesHTML(sk)}</div>
       <h2>${st.name}</h2>
-      <div class="row"><span class="pill">Target ${fmtVal(st, st.target)}${st.side ? ' per side' : ''}</span><span class="pill">Best ${bestTxt}</span>${sk.risks.includes('wrist') ? '<span class="pill mid">Use D-handles</span>' : ''}</div>
+      ${this.free ? '<div class="note">Free practice. Sets here don\'t count toward your skill tree.</div>' : ''}<div class="row"><span class="pill">Target ${fmtVal(st, st.target)}${st.side ? ' per side' : ''}</span>${(st.side ? best(st.id, 'L') + best(st.id, 'R') : best(st.id)) ? `<span class="pill">Best ${bestTxt}</span>` : '<span class="pill">Not tried yet</span>'}${sk.risks.includes('wrist') ? '<span class="pill mid">Use D-handles</span>' : ''}</div>
       <ul class="cues">${st.cue.map(c => `<li>${c}</li>`).join('')}</ul>
       ${hasDet ? `
       <div class="stage" id="stage">
@@ -968,14 +1056,15 @@ const Coach = {
           <span>Landscape and fixed in place. Lens at hip height, 2–4 m away, ${sk.view === 'front' ? 'facing you' : 'side-on to you'}. Whole body${sk.cluster === 'pull' ? ' and the bar' : ''} in frame, light in front of you.</span></div>
       </div>
       <div class="bigbtns">
-        <button id="bCam" class="woodbtn" onclick="Coach.startCam()">${ic('cam')} Start camera</button>
-        <button id="bSet" class="go" onclick="Coach.toggleSet()" disabled>${ic('play')} Start set</button>
+        <button id="bCam" class="go full" onclick="Coach.startCam()">${ic('cam')} Start camera</button>
+        <button id="bSet" class="go hidden" onclick="Coach.toggleSet()" disabled>${ic('play')} Start set</button>
       </div>
       <div class="tools">
         <button onclick="Coach.flipCam()">${ic('flip')}Flip</button>
         <button id="bRec" onclick="Coach.toggleRec()">${ic('rec')}Record</button>
         <button onclick="Coach.calibrate()">${ic('arm')}Calibrate</button>
         <button id="bTune" class="${S.settings.tuning ? 'on' : ''}" onclick="Coach.toggleTune()">${ic('angle')}Angles</button>
+        <button onclick="Coach.fullscreen()">${ic('target')}Big view</button>
       </div>
       ${st.side ? `<button id="bSide" class="wide" onclick="Coach.flipSide()">Training side: Left</button>` : ''}` : `<div class="note">The camera can't check this one yet. Use the timer or counter.</div>`}
       <div id="restBox" class="rest hidden"></div>
@@ -983,7 +1072,7 @@ const Coach = {
       <h3>Log by hand <small>${hasDet ? 'if the camera struggles' : ''}</small></h3>
       <div class="card">
         ${st.kind === 'hold' ? `<div class="row between"><button id="mT" class="woodbtn" onclick="Coach.manualTimer()">${ic('timer')} Start timer</button><span class="big2" id="mTv">0.0s</span></div>
-          <div class="row between"><input id="mVal" type="number" inputmode="decimal" placeholder="or type secs"><button class="go" onclick="Coach.saveManual()">Save set</button></div>`
+          <div class="row between"><input id="mVal" type="number" inputmode="decimal" placeholder="secs"><button class="go" onclick="Coach.saveManual()">Save set</button></div>`
         : st.kind === 'check' ? `<button class="go wide" onclick="Coach.saveManual(1)">${ic('check')} I can do this cleanly</button>`
         : `<div class="row between"><button onclick="Coach.bump(-1)" aria-label="Minus one">${ic('minus')}</button><span class="big2" id="mR">0</span><button onclick="Coach.bump(1)" aria-label="Plus one">${ic('plus')}</button><button class="go" onclick="Coach.saveManual()">Save set</button></div>`}
         ${st.side && !hasDet ? `<button id="bSide" class="wide" onclick="Coach.flipSide()">Training side: Left</button>` : ''}
@@ -994,13 +1083,13 @@ const Coach = {
   pickerHTML() {
     const active = SKILLS.filter(s => S.prog[s.id] && !S.prog[s.id].done);
     return `<h1>Coach</h1><p class="muted">Pick what you're training. The camera checks your form, counts reps and times holds.</p>
-      ${active.length ? active.map(s => { const st = curStep(s); return `<button class="item" onclick="Coach.open('${st.id}')"><b>${st.name}</b><span class="sub">${s.name} · target ${fmtVal(st, st.target)}<br>${nodesHTML(s)}</span><span class="go-ic">${ic(st.det ? 'cam' : 'chev')}</span></button>`; }).join('') : '<div class="note">No skills started yet. Start one in Skills.</div>'}
-      <h3>Free practice</h3>${[['pullup', 'Pull-ups'], ['pushup', 'Push-ups'], ['dip', 'Dips'], ['squat', 'Squats']].map(([id, n]) => { const st = Object.values(STEP).find(x => x.det === id); return st ? `<button class="item" onclick="Coach.open('${st.id}')"><b>${n}</b><span class="sub">Rep counter with form check</span><span class="go-ic">${ic('cam')}</span></button>` : ''; }).join('')}`;
+      ${active.length ? active.map(s => { const st = curStep(s); return `<button class="item" onclick="Coach.open('${st.id}')">${badge(st.det ? 'cam' : st.kind === 'hold' ? 'timer' : 'plus', stepPct(st))}<b>${st.name}</b><span class="sub">${s.name} · target ${fmtVal(st, st.target)}</span><span class="go-ic">${ic('chev')}</span></button>`; }).join('') : '<div class="note">No skills started yet. Start one in Skills.</div>'}
+      <h3>Free practice</h3>${[['pullup', 'Pull-ups'], ['pushup', 'Push-ups'], ['dip', 'Dips'], ['squat', 'Squats']].map(([id, n]) => { const st = Object.values(STEP).find(x => x.det === id); return st ? `<button class="item" onclick="Coach.open('${st.id}',true)">${badge('cam')}<b>${n}</b><span class="sub">Rep counter with form check. Doesn't touch your skill tree.</span><span class="go-ic">${ic('chev')}</span></button>` : ''; }).join('')}`;
   },
   setsHTML() {
     const s = S.sessions.find(x => x.d === today()); const it = s && s.items.find(i => i.step === this.step.id);
     if (!it || !it.sets.length) return '<div class="muted small">None yet.</div>';
-    return it.sets.map((x, i) => `<div class="setrow"><span>Set ${i + 1}${x.side ? ' · ' + x.side : ''}</span><b>${fmtVal(this.step, x.val)}</b>${x.score != null ? `<span class="pill ${x.score >= 80 ? 'ok' : x.score >= 60 ? 'mid' : 'bad'}">${x.score}</span>` : ''}${x.partial ? `<span class="muted small">+${x.partial} partial</span>` : ''}</div>`).join('');
+    return it.sets.map((x, i) => `<div class="setrow"><span>Set ${i + 1}${x.side ? ' · ' + x.side : ''}</span><b>${fmtVal(this.step, x.val)}</b>${x.score != null ? `<span class="pill ${x.score >= 80 ? 'ok' : x.score >= 60 ? 'mid' : 'bad'}">form ${x.score}</span>` : ''}${x.partial ? `<span class="muted small">+${x.partial} partial</span>` : ''}${x.t ? `<button class="ghost small" aria-label="Delete set" onclick="if(confirm('Delete this set?')){deleteSet('${this.step.id}',${x.t});Coach.render()}">${ic('close')}</button>` : ''}</div>`).join('');
   },
   close() { this.stop(); this.step = null; showTab('skills'); },
 
@@ -1025,14 +1114,14 @@ const Coach = {
     this.loading = false;
   },
   async startCam() {
-    if (this.stream) { this.stop(); $('#bCam').innerHTML = ic('cam') + ' Start camera'; $('#hud').classList.add('hidden'); return; }
+    if (this.stream) { this.stop(); const bc = $('#bCam'); bc.innerHTML = ic('cam') + ' Start camera'; bc.className = 'go full'; $('#bSet').classList.add('hidden'); $('#hud').classList.add('hidden'); return; }
     beep(660, 0.05, 0.01); // unlock audio on first tap
     $('#hud').classList.remove('hidden'); $('#setupTips').classList.add('hidden');
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: S.settings.cam, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
     } catch (e) { this.status('Camera blocked. Allow camera access for this site in your browser settings.', true); toast('Camera blocked'); return; }
     const vid = $('#vid'); vid.srcObject = this.stream; await vid.play().catch(() => {});
-    $('#bCam').innerHTML = ic('stop') + ' Stop camera'; $('#setupTips').classList.add('hidden'); $('#hud').classList.remove('hidden');
+    { const bc = $('#bCam'); bc.innerHTML = ic('stop') + ' Stop camera'; bc.className = ''; $('#bSet').classList.remove('hidden'); } $('#setupTips').classList.add('hidden'); $('#hud').classList.remove('hidden');
     try { this.wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
     this.smoother = new PoseSmoother(T());
     this.loop();
@@ -1074,24 +1163,30 @@ const Coach = {
     };
     frame();
   },
-  onNoPose(t) { this.status('Step into view'); if (this.setOn && this.timer) this.timer.update(false, t); this.lastEval = null; },
+  onNoPose(t) { this.status('Step into view'); if (this.setOn && this.timer) this.timer.update(false, t); this.lastEval = null; this.autoEnd(t); },
+  autoEnd(t) { // hands-free: end the set after 5 s out of position, once something was counted
+    if (!this.setOn) return; const got = (this.timer && (this.timer.best > 0 || this.timer.cur > 0)) || (this.counter && (this.counter.full + this.counter.partial) > 0);
+    if (!got) { this._outSince = null; return; }
+    if (this._outSince == null) this._outSince = t; else if (t - this._outSince > 5000) { this._outSince = null; this.endSet(); }
+  },
   onPose(pts, t) {
     const st = this.step, Tt = T(); const ev = evaluate(st.det, pts, Tt); this.lastEval = ev;
     if (this.calib) { this.calib.max = Math.max(this.calib.max, ev.P.a.elbow); }
     if (!ev.visible) { this.status('Move fully into frame / more light', true); if (this.setOn && this.timer) this.timer.update(false, t); return; }
-    if (!ev.inPos) { this.status(ev.faults[0] || 'Get into position'); if (this.setOn && this.timer) this.timer.update(false, t); this.cue(''); return; }
+    if (!ev.inPos) { this.status(ev.faults[0] || 'Get into position'); if (this.setOn && this.timer) this.timer.update(false, t); this.cue(''); this.autoEnd(t); return; }
+    this._outSince = null;
     this.status(this.setOn ? 'Tracking' : 'Ready. Start your set.');
     if (!this.setOn) { this.cue(ev.faults && ev.faults[0] || ''); return; }
     if (ev.mode === 'hold') {
       const cur = this.timer.update(ev.good, t);
       if (this.timer.lastEvent === 'start') beep(990, 0.08);
-      if (this.timer.lastEvent && this.timer.lastEvent.secs) { beep(440, 0.2); this.status(`Hold ended: ${this.timer.lastEvent.secs}s`); }
-      $('#hudBig').textContent = fmtSec(cur); this.setRing(cur / st.target);
+      if (this.timer.lastEvent && this.timer.lastEvent.secs) { beep(440, 0.2); this.status(`Hold ${this.timer.holds.length}: ${this.timer.lastEvent.secs}s`); this._showUntil = t + 2000; this._shown = this.timer.lastEvent.secs; }
+      if (cur === 0 && this._showUntil > t) { $('#hudBig').textContent = fmtSec(this._shown); } else { $('#hudBig').textContent = fmtSec(cur); this.setRing(cur / st.target); }
       const tgt = st.target; const prevS = this._prevSec || 0, s = Math.floor(cur);
       if (s !== prevS && cur > 0) { if (s >= tgt - 3 && s < tgt) beep(700, 0.05); if (s >= tgt && !this.targetHit) { this.targetHit = true; beep(1320, 0.3); say('Target!', true); } }
       this._prevSec = s;
       $('#hudSub').textContent = `best ${fmtSec(this.timer.best)} · target ${tgt}s`;
-      if (ev.faults.length) { this.cue(ev.faults[0]); say(ev.faults[0]); } else this.cue('');
+      if (ev.faults.length) { this.cue(ev.faults[0]); say(ev.faults[0]); const c = $('#hudRing .ringfill'); if (c && cur < tgt) c.setAttribute('stroke', 'var(--yel)'); } else this.cue('');
     } else if (ev.mode === 'reps') {
       this.counter.update(ev.P, t); const r = this.counter.lastEvent;
       if (r) {
@@ -1104,7 +1199,8 @@ const Coach = {
     }
   },
   setRing(pct) { const c = $('#hudRing .ringfill'); if (!c) return; const C = +c.getAttribute('stroke-dasharray'); c.setAttribute('stroke-dashoffset', C * (1 - Math.max(0, Math.min(1, pct)))); c.setAttribute('stroke', pct >= 1 ? 'var(--wood)' : 'var(--grn)'); },
-  cue(t) { const el = $('#hudCue'); if (el) { el.textContent = t; el.style.display = t ? 'block' : 'none'; } },
+  cue(t) { const el = $('#hudCue'); if (el) { el.textContent = t; el.style.display = t ? '-webkit-box' : 'none'; } const h = $('#hud'); if (h) h.classList.toggle('cueon', !!t); },
+  fullscreen() { const s = $('#stage'); if (!s) return; if (document.fullscreenElement) document.exitFullscreen(); else (s.requestFullscreen || s.webkitRequestFullscreen || (() => s.classList.toggle('fs'))).call(s); },
   draw(ctx, pts, W, mirror) {
     const ev = this.lastEval; const good = ev && ev.visible && ev.inPos && (ev.mode === 'reps' || ev.good);
     const X = p => mirror ? W - p.x : p.x; const side = ev && ev.P ? ev.P.side : 'L';
@@ -1126,10 +1222,10 @@ const Coach = {
   // ---------- sets ----------
   toggleSet() { this.setOn ? this.endSet() : this.startSet(); },
   startSet() {
-    const b = $('#bSet'); b.disabled = true; let n = 3; this.cue('');
+    const b = $('#bSet'); b.disabled = true; let n = S.settings.countdown || 10; this.cue(''); this._outSince = null; say(`Get set. ${n} seconds.`, true);
     $('#summary').innerHTML = ''; clearInterval(this.restIv); $('#restBox').classList.add('hidden');
     const tick = () => {
-      if (n > 0) { $('#hudBig').textContent = n; beep(600, 0.1); say(String(n), true); n--; setTimeout(tick, 900); return; }
+      if (n > 0) { $('#hudBig').textContent = n; beep(600, 0.1); if (n <= 5) say(String(n), true); n--; setTimeout(tick, 1000); return; }
       beep(1100, 0.15); this.setOn = true; this.targetHit = false; this._prevSec = 0;
       const Tt = T(); this.timer = new HoldTimer(Tt); this.counter = REPS[this.step.det] ? new RepCounter(REPS[this.step.det], Tt) : null;
       $('#hudBig').textContent = this.step.kind === 'hold' ? '0.0s' : '0'; this.setRing(0);
@@ -1139,7 +1235,7 @@ const Coach = {
     tick();
   },
   endSet() {
-    this.setOn = false; const b = $('#bSet'); if (b) { b.innerHTML = ic('play') + ' Start set'; b.className = 'go'; }
+    this.setOn = false; this.cue(''); const b = $('#bSet'); if (b) { b.innerHTML = ic('play') + ' Start set'; b.className = 'go'; }
     const st = this.step; let val = 0, score = null, faults = [], partial = 0;
     if (st.kind === 'hold' && this.timer) {
       this.timer.end(); val = Math.round(this.timer.best * 10) / 10;
@@ -1151,14 +1247,19 @@ const Coach = {
     }
     if (this.recorder) this.stopRec();
     if (val > 0) {
-      logSet(st.id, val, st.side ? this.side : null, { src: 'cam', score, partial: partial || undefined });
+      if (!this.free) logSet(st.id, val, st.side ? this.side : null, { src: 'cam', score, partial: partial || undefined });
       const hit = val >= st.target;
       $('#summary').innerHTML = `<div class="card ${hit ? 'okcard' : ''}"><b>${hit ? 'Target hit' : 'Set saved'}</b> — ${fmtVal(st, val)}${score != null ? ` · form ${score}/100` : ''}${partial ? ` · ${partial} partial` : ''}
         ${faults.length ? `<div class="small" style="margin-top:6px">Fix first: <b>${faults[0]}</b></div>` : ''}<div id="replay"></div></div>`;
-      say(hit ? 'Target hit. Nice.' : `Saved, ${st.kind === 'hold' ? val + ' seconds' : val + ' reps'}`, true);
+      say(`${st.kind === 'hold' ? val + ' seconds' : val + ' reps'}${hit ? '. Target hit.' : ''}${score != null ? ` Form ${score}.` : ''}${faults[0] ? ' Fix first: ' + faults[0] : ''}`, true);
+      this.offerUnlock();
       this.startRest();
     } else $('#summary').innerHTML = `<div class="card">Nothing counted. Check the status line and camera angle, or use the manual log.</div>`;
     $('#setsToday').innerHTML = this.setsHTML();
+  },
+  offerUnlock() {
+    if (this.free) return; const sk = this.skill; const L = locks(sk); if (!L || !(L.pass && L.time && L.pain)) return;
+    const el = $('#summary'); if (el) el.insertAdjacentHTML('beforeend', `<div class="card okcard"><b>All 3 locks are open on ${sk.name}.</b><p class="small muted">Pass mark hit, enough time on this ring, no recent pain.</p><button class="woodbtn wide" onclick="doAdvance('${sk.id}')">${ic('unlock')} ${L.last ? 'Mark as mastered' : 'Unlock next ring'}</button></div>`);
   },
   startRest() {
     this.restEnd = Date.now() + S.settings.restSec * 1000; const box = $('#restBox'); box.classList.remove('hidden');
@@ -1209,9 +1310,9 @@ const Coach = {
     const st = this.step; let val = v != null ? v : parseFloat(($('#mVal') || {}).value);
     if (isNaN(val) || val <= 0) val = st.kind === 'reps' ? this.manualReps : 0;
     if (!val) { toast('Enter a value first'); return; }
-    logSet(st.id, val, st.side ? this.side : null, { src: 'manual' });
+    if (!this.free) logSet(st.id, val, st.side ? this.side : null, { src: 'manual' });
     this.manualReps = 0; if ($('#mR')) $('#mR').textContent = 0; if ($('#mVal')) $('#mVal').value = '';
-    toast(val >= st.target ? 'Target hit. Saved.' : 'Set saved'); $('#setsToday').innerHTML = this.setsHTML(); this.startRest();
+    toast(val >= st.target ? 'Target hit. Saved.' : 'Set saved'); $('#setsToday').innerHTML = this.setsHTML(); $('#summary').innerHTML = ''; this.offerUnlock(); this.startRest();
     if (st.kind === 'check') this.render();
   },
   finish() { this.stop(); openPain('post'); },
@@ -1243,30 +1344,33 @@ function renderToday() {
   const dial = left > 0
     ? { pct: (REBUILD_DAYS - left) / REBUILD_DAYS, big: REBUILD_DAYS - left, small: `of ${REBUILD_DAYS} days`, title: 'Rebuild phase', sub: `Wrists and shoulder first. ${left} day${left > 1 ? 's' : ''} until the big skills open.` }
     : { pct: items.length ? doneIds.length / items.length : 1, big: `${doneIds.length}/${items.length}`, small: 'done today', title: dow === 0 ? 'Rest day' : `${plan.gym} day`, sub: plan.note };
-  let html = `<div class="row between"><a class="back" href="./">${ic('back')} FIT-OS</a><span class="muted small">${days[dow]}</span></div>
+  let html = `<div class="row between"><a class="back" href="IronLog.html#cali">${ic('back')} FIT-OS</a><span class="muted small">${days[dow]}</span></div>
   <div class="hero"><div class="dial">${ringSVG(dial.pct)}<div class="in"><b>${dial.big}</b><span>${dial.small}</span></div></div>
     <div><h2>${dial.title}</h2><p>${dial.sub}</p>
       <div class="stats"><span class="pill">${R.name}</span><span class="pill"><span class="flame">${ic('flame')}</span>${stk} day${stk === 1 ? '' : 's'}</span></div>
       <div class="xpbar"><i style="width:${Math.round(R.pct * 100)}%"></i></div>
       <div class="muted small" style="margin-top:4px">${R.x} XP${R.next ? ` · ${R.next - R.x} to ${R.nextName}` : ' · max rank'}</div></div></div>`;
   if (S.flags.active) html += `<div class="card badcard"><b>Red flag logged.</b> Skills that load that area are locked. See a physio before training it again.<button class="ghost small" onclick="clearFlags()">A physio cleared me</button></div>`;
-  if (needsMorningCheck()) html += `<button class="item big" onclick="openPain('morning')"><b>Morning joint check</b><span class="sub">10 seconds. Is anything worse than yesterday?</span><span class="go-ic">${ic('chev')}</span></button>`;
+  if (needsMorningCheck()) html += `<button class="item big" onclick="openPain('morning')">${badge('check')}<b>Morning joint check</b><span class="sub">5 seconds. Better, same or worse than yesterday?</span><span class="go-ic">${ic('chev')}</span></button>`;
+  const paused = pausedSkills();
+  if (paused.length) html += `<div class="warn">${ic('warn')}<span><b>Paused for pain:</b> ${paused.map(x => `${x.sk.name} (until ${x.until.slice(5)})`).join(', ')}. Do prehab and the other skills instead. Use D-handles or fists if wrists are sore.</span></div>`;
   warnings().forEach(w => html += `<div class="warn">${ic('warn')}<span>${w}</span></div>`);
   const wDone = S.routines.some(r => r.d === today() && r.id === 'wrist_warmup');
-  html += `<button class="item ${wDone ? 'done' : 'big'}" onclick="Routine.start('wrist_warmup')"><b>Wrist warm-up</b><span class="sub">${wDone ? 'Done today' : '5 minutes · before any upper-body work'}</span><span class="go-ic">${ic(wDone ? 'check' : 'chev')}</span></button>`;
+  html += `<button class="item ${wDone ? 'done' : needsMorningCheck() ? '' : 'big'}" onclick="Routine.start('wrist_warmup')">${badge(wDone ? 'check' : 'prehab')}<b>Wrist warm-up</b><span class="sub">${wDone ? 'Done today' : '5 minutes · before any upper-body work'}</span><span class="go-ic">${ic(wDone ? 'check' : 'chev')}</span></button>`;
   html += `<h3>Today's block</h3>`;
   if (!items.length) html += `<div class="note">Rest. This is when tendons catch up with your muscles.</div>`;
   items.forEach(id => {
     if (ROUTINES[id]) { const r = ROUTINES[id]; const done = doneIds.includes(id);
-      html += `<button class="item ${done ? 'done' : ''}" onclick="Routine.start('${id}')"><b>${r.name}</b><span class="sub">${done ? 'Done today' : r.when}</span><span class="go-ic">${ic(done ? 'check' : 'chev')}</span></button>`; return; }
+      html += `<button class="item ${done ? 'done' : ''}" onclick="Routine.start('${id}')">${badge(done ? 'check' : 'prehab')}<b>${r.name}</b><span class="sub">${done ? 'Done today' : r.when}</span><span class="go-ic">${ic(done ? 'check' : 'chev')}</span></button>`; return; }
     const sk = SKILLS.find(s => s.id === id); if (!sk) return;
     const st = curStep(sk); const gate = skillGate(sk);
     if (st) { const did = sess.items.find(i => i.step === st.id);
-      html += `<button class="item ${did ? 'done' : ''}" onclick="Coach.open('${st.id}')"><b>${st.name}</b>
-        <span class="sub">${did ? `${did.sets.length} set${did.sets.length > 1 ? 's' : ''} done · ` : ''}target ${fmtVal(st, st.target)}${st.side ? ' per side' : ''} ${st.det ? '· camera' : ''}<br>${nodesHTML(sk)}</span>
-        <span class="go-ic">${ic(did ? 'check' : st.det ? 'cam' : 'chev')}</span></button>`; }
-    else if (!gate.length) html += `<button class="item" onclick="openSkill('${sk.id}')"><b>${sk.name}</b><span class="sub">Not started yet. Tap to start.</span><span class="go-ic">${ic('plus')}</span></button>`;
-    else html += `<div class="item locked"><b>${sk.name}</b><span class="sub">${gate[0]}</span><span class="go-ic">${ic('lock')}</span></div>`;
+      const pz = paused.some(x => x.sk === sk);
+      html += `<button class="item ${did ? 'done' : ''} ${pz ? 'locked' : ''}" onclick="Coach.open('${st.id}')">${badge(did ? 'check' : st.det ? 'cam' : st.kind === 'hold' ? 'timer' : 'plus', did ? null : stepPct(st))}<b>${st.name}</b>
+        <span class="sub">${pz ? 'Paused for pain · ' : ''}${did ? `${did.sets.length} set${did.sets.length > 1 ? 's' : ''} done · ` : ''}target ${fmtVal(st, st.target)}${st.side ? ' per side' : ''}${st.det ? ' · camera' : ''}</span>
+        <span class="go-ic">${ic('chev')}</span></button>`; }
+    else if (!gate.length) html += `<button class="item" onclick="openSkill('${sk.id}')">${badge('plus')}<b>${sk.name}</b><span class="sub">Not started yet. Tap to start.</span><span class="go-ic">${ic('plus')}</span></button>`;
+    else html += `<button class="item locked" onclick="openSkill('${sk.id}')">${badge('lock')}<b>${sk.name}</b><span class="sub">${gate[0]}</span><span class="go-ic">${ic('chev')}</span></button>`;
   });
   if (items.length) html += `<button class="wide" onclick="openPain('post')">Finish session</button>
     <p class="muted small center">Stop 1–3 reps short of failure. Never hold to fatigue. These sessions replace some gym sets, they don't add to them.</p>`;
@@ -1278,13 +1382,13 @@ function renderSkills() {
   const groups = {}; SKILLS.forEach(s => (groups[s.cluster] = groups[s.cluster] || []).push(s));
   const total = SKILLS.reduce((a, s) => a + s.steps.length, 0), passed = Object.keys(S.passed).length;
   let html = `<h1>Skills</h1><div class="hero"><div class="dial">${ringSVG(passed / total)}<div class="in"><b>${passed}</b><span>of ${total} steps</span></div></div>
-    <div><p>Every skill is a ladder of rings. A ring unlocks when you have:</p><div class="lock ok">${ic('target')}Hit the pass mark</div><div class="lock ok">${ic('timer')}Spent 3 weeks on it (4 for straight-arm)</div><div class="lock ok">${ic('check')}Had no pain the next day</div></div></div>`;
+    <div class="rules"><p>Every skill is a ladder of rings. A ring unlocks when you have:</p><div class="lock">${ic('target')}Hit the pass mark</div><div class="lock">${ic('timer')}Spent 3 weeks on it (4 for straight-arm)</div><div class="lock">${ic('check')}Had no pain the next day</div></div></div>`;
   Object.entries(groups).forEach(([c, list]) => {
-    html += `<h3><span class="cl" style="background:${CL_COLOR[c]}"></span>${CLUSTER_LABEL[c]}</h3>`;
+    html += `<h3><span class="cl" style="color:${CL_COLOR[c]}"></span>${CLUSTER_LABEL[c]} <small>${list.filter(s => S.prog[s.id]).length}/${list.length} started</small></h3>`;
     list.forEach(s => {
       const p = S.prog[s.id]; const gate = skillGate(s); const done = p && p.done;
-      const status = done ? 'Mastered' : p ? `Ring ${p.cur + 1} of ${s.steps.length}` : gate.length ? 'Locked' : 'Ready';
-      html += `<button class="route ${p ? 'active' : gate.length ? 'locked' : ''}" onclick="openSkill('${s.id}')">
+      const status = done ? 'Mastered' : p ? `Ring ${p.cur + 1}/${s.steps.length}` : gate.length ? 'Locked' : 'Start';
+      html += `<button class="route ${done ? 'mastered' : p ? 'active' : gate.length ? 'locked' : 'ready'}" onclick="openSkill('${s.id}')">
         <div class="top"><b>${s.name}</b><span class="st">${gate.length && !p ? ic('lock') : ''} ${status}</span></div>${nodesHTML(s)}
         ${s.risks.length ? `<div class="tags">${s.risks.map(r => `<i>${RISK_LABEL[r]}</i>`).join('')}</div>` : ''}</button>`;
     });
@@ -1299,13 +1403,16 @@ function openSkill(id) {
     if (gate.length) html += `<div class="card"><b>Locked until:</b>${gate.map(g => `<div class="lock">${ic('lock')}${g}</div>`).join('')}</div>`;
     else html += `<button class="wide go" onclick="startSkill('${id}');closeModal();openSkill('${id}');renderCurrent()">${ic('play')} Start ${s.name}</button>`;
   }
-  html += `<ol class="ladder">`;
+  const place = p && !p.done && inPlacement(s);
+  if (place) html += `<div class="note">First week on this skill: tap <b>Start here</b> on any ring you can already do cleanly. Earlier rings count as passed.</div>`;
+  html += `<ol class="ladder" style="--done:${p ? Math.round(100 * (p.done ? 1 : p.cur / Math.max(1, s.steps.length - 1))) : 0}%">`;
   s.steps.forEach((st, i) => {
     const state = p ? (p.done || i < p.cur ? 'done' : i === p.cur ? 'cur' : 'next') : 'next';
     const b = st.side ? `L ${best(st.id, 'L')} / R ${best(st.id, 'R')}` : best(st.id);
     html += `<li class="${state}"><div class="row between" style="margin:0"><b>${st.name}</b><span class="tg">${fmtVal(st, st.target)}${st.side ? '/side' : ''}</span></div>
-      <div class="small muted">${state === 'done' ? 'Passed ' + (S.passed[st.id] || '') : `Best ${b}`}${st.det ? ' · camera checks form' : ''}</div>
-      ${state === 'cur' ? `<button class="go" style="margin-top:8px" onclick="closeModal();Coach.open('${st.id}')">${ic('cam')} Train this</button>` : ''}</li>`;
+      <div class="small muted">${state === 'done' ? 'Passed ' + (S.passed[st.id] || '') : (st.side ? best(st.id, 'L') + best(st.id, 'R') : best(st.id)) ? `Best ${b}` : 'Not tried yet'}${st.det ? ' · camera checks form' : ''}</div>
+      ${state === 'cur' ? `<button class="go" style="margin-top:8px" onclick="closeModal();Coach.open('${st.id}')">${ic('cam')} Train this</button>` : ''}
+      ${state === 'next' && place ? `<button class="small" style="margin-top:8px" onclick="if(confirm('Start ${s.name} at ${st.name.replace(/'/g, '')}? Earlier rings will count as passed.')){placeAt(SKILLS.find(x=>x.id==='${s.id}'),${i});openSkill('${s.id}');renderCurrent()}">Start here</button>` : ''}</li>`;
   });
   html += `</ol>`;
   if (L) {
@@ -1322,7 +1429,8 @@ function openSkill(id) {
 function doAdvance(id) {
   const s = SKILLS.find(x => x.id === id); const was = curStep(s); advance(s); renderCurrent();
   const p = S.prog[id];
-  celebrate(p.done ? `${s.name} mastered` : `Unlocked: ${s.steps[p.cur].name}`, p.done ? 'Every ring on this ladder is yours.' : `You passed ${was.name}. +100 XP`);
+  if (Coach.step && !p.done && $('#view-coach') && !$('#view-coach').classList.contains('hidden')) Coach.open(s.steps[p.cur].id);
+  celebrate(p.done ? s.name : s.steps[p.cur].name, p.done ? 'Every ring on this ladder is yours.' : `You passed ${was.name}. Next ring: 3+ weeks of steady work.`, p.done ? 'Mastered' : 'Unlocked');
 }
 
 // ---------- PREHAB ----------
@@ -1345,16 +1453,17 @@ const Routine = {
     modal(`<div class="routine"><div class="row between"><b class="num" style="font-size:20px">${this.r.name}</b><button class="ghost" onclick="Routine.stop()" aria-label="Close">${ic('close')}</button></div>
       <div class="nodes">${this.r.items.map((x, k) => `<i class="${k < this.i ? 'd' : k === this.i ? 'c' : ''}"></i>`).join('')}</div>
       <h2 class="center" style="margin-top:22px">${it.n}</h2>
-      <div class="bigtime" id="rtv">${timed ? it.secs : (it.reps || '')}</div><div class="center muted">${timed ? 'seconds' : typeof it.reps === 'number' ? 'reps' : 'sets × reps'}</div>
+      ${timed ? `<div class="rring" id="rring">${ringSVG(1, 200, 14)}<div class="bigtime" id="rtv">${it.secs}</div></div>` : `<div class="bigtime" id="rtv">${it.reps || ''}</div>`}<div class="center muted">${timed ? 'seconds' : typeof it.reps === 'number' ? 'reps' : 'sets × reps'}</div>
       ${it.cue ? `<p class="center">${it.cue}</p>` : it.hold ? `<p class="center">Hold ${it.hold} s on the 5th rep</p>` : ''}
-      <div class="bigbtns" style="margin-top:18px">${this.i > 0 ? `<button onclick="Routine.go(-1)">${ic('back')} Back</button>` : '<span></span>'}
-      ${timed ? `<button class="go" id="rtb" onclick="Routine.timer(${it.secs})">${ic('play')} Start</button>` : `<button class="go" onclick="Routine.go(1)">${this.i === n - 1 ? 'Finish' : 'Next'}</button>`}</div>
+      <div class="bigbtns" style="margin-top:18px">${this.i > 0 ? `<button onclick="Routine.go(-1)">${ic('back')} Back</button>` : ''}
+      ${timed ? `<button class="go ${this.i ? '' : 'full'}" id="rtb" onclick="Routine.timer(${it.secs})">${ic('play')} Start</button>` : `<button class="go ${this.i ? '' : 'full'}" onclick="Routine.go(1)">${this.i === n - 1 ? 'Finish' : 'Next'}</button>`}</div>
       ${timed ? `<button class="ghost wide" onclick="Routine.go(1)">Skip</button>` : ''}</div>`);
     say(it.n, true);
   },
   timer(s) {
     let left = s; $('#rtb').disabled = true; beep(990, 0.08);
-    this.iv = setInterval(() => { left--; $('#rtv').textContent = left; if (left <= 3 && left > 0) beep(700, 0.05);
+    const c = $('#rring .ringfill'), C = c ? +c.getAttribute('stroke-dasharray') : 0; if (c) { c.style.animation = 'none'; c.style.transition = 'stroke-dashoffset 1s linear'; }
+    this.iv = setInterval(() => { left--; $('#rtv').textContent = left; if (c) c.setAttribute('stroke-dashoffset', C * (1 - left / s)); if (left <= 3 && left > 0) beep(700, 0.05);
       if (left <= 0) { clearInterval(this.iv); beep(1320, 0.3); setTimeout(() => this.go(1), 600); } }, 1000);
   },
   go(n) {
@@ -1368,27 +1477,44 @@ function renderCurrent() { const on = $('nav button.on'); if (on) showTab(on.dat
 
 // ---------- PAIN + RED FLAGS ----------
 function openPain(when) {
-  const sel = new Set();
-  modal(`<div class="row between"><b class="num" style="font-size:24px">${when === 'morning' ? 'Morning joint check' : 'How did your joints feel?'}</b><button class="ghost" onclick="closeModal()" aria-label="Close">${ic('close')}</button></div>
-    <p class="small muted">${when === 'morning' ? 'Is anything worse than yesterday?' : 'Any pain during the session?'} 0 = nothing, 10 = worst.</p>
-    <div class="row"><input type="range" min="0" max="10" value="0" id="pv" oninput="document.getElementById('pvn').textContent=this.value"><b id="pvn" class="big2">0</b></div>
+  const sel = new Set(); let morningPick = null;
+  const scoreCol = v => v >= 7 ? 'var(--red)' : v >= 4 ? 'var(--yel)' : 'var(--grn)';
+  const morning = when === 'morning';
+  modal(`<div class="row between"><h2 class="sh">${morning ? 'Morning joint check' : 'How did your joints feel?'}</h2><button class="ghost" onclick="closeModal()" aria-label="Close">${ic('close')}</button></div>
+    ${morning ? `<p class="small muted">Compared with yesterday, how do your wrists, elbows and shoulders feel?</p>
+      <div class="bigbtns" style="grid-template-columns:1fr 1fr 1fr"><button data-m="better">Better</button><button data-m="same">Same</button><button data-m="worse">Worse</button></div>` : ''}
+    <div id="painDetail" class="${morning ? 'hidden' : ''}">
+    <p class="small muted">${morning ? 'Where is it worse, and how bad?' : 'Any pain during the session? 0 = nothing, 10 = worst.'}</p>
+    <div class="row"><input type="range" min="0" max="10" value="0" id="pv"><b id="pvn" class="big2" style="color:var(--grn)">0</b></div>
     <div class="chips">${PAIN_AREAS.map(a => `<button class="chip" data-a="${a.id}">${a.n}</button>`).join('')}</div>
-    <button class="wide go" id="painSave">Save check</button>
+    <div id="painErr" class="warn hidden">Pick where it hurts, so the right skills pause.</div>
+    <button class="wide go" id="painSave">Save check</button></div>
     <button class="ghost small" onclick="openFlags()">${ic('flag')} Something serious? Check the red flags</button>`);
+  const pv = $('#pv'), pvn = $('#pvn');
+  pv.oninput = () => { pvn.textContent = pv.value; pvn.style.color = scoreCol(+pv.value); };
   $$('.chip').forEach(c => c.onclick = () => { c.classList.toggle('on'); sel.has(c.dataset.a) ? sel.delete(c.dataset.a) : sel.add(c.dataset.a); });
-  $('#painSave').onclick = () => {
-    const score = +$('#pv').value; const areas = [...sel];
+  const finish = (score, areas) => {
     S.pain.push({ d: today(), when, score, areas }); save(); closeModal();
     if (score >= 4 && areas.length) {
       const tips = areas.map(a => PAIN_AREAS.find(x => x.id === a)).map(a => `<li><b>${a.n}:</b> ${a.tip}</li>`).join('');
-      modal(`<b class="num" style="font-size:22px">Logged. Those skills stay on their ring for 7 days.</b><p class="small">Mild pain that isn't worse 24 h later is usually OK. This was ${score}/10, so ease off:</p><ul class="small">${tips}</ul>
-        <p class="small">If it isn't better in ~2 weeks, see a physio.</p><button class="wide" onclick="closeModal()">OK</button>`);
+      const paused = pausedSkills();
+      modal(`<h2 class="sh">Logged. Easing off for a week.</h2>
+        ${paused.length ? `<p class="small"><b>Paused until ${paused[0].until}:</b> ${paused.map(x => x.sk.name).join(', ')}. They stay on their current ring.</p>` : ''}
+        <p class="small">Mild pain that isn't worse 24 h later is usually OK. This was ${score}/10, so:</p><ul class="small">${tips}</ul>
+        <p class="small">If it isn't better in about 2 weeks, see a physio.</p><button class="wide" onclick="closeModal()">OK</button>`);
     } else toast(score ? 'Logged. Keep an eye on it. +5 XP' : 'Logged. All good. +5 XP');
     renderCurrent();
   };
+  $$('[data-m]').forEach(b => b.onclick = () => { morningPick = b.dataset.m;
+    if (morningPick === 'worse') { $('#painDetail').classList.remove('hidden'); pv.value = 4; pv.oninput(); } else finish(morningPick === 'same' ? 1 : 0, []); });
+  $('#painSave').onclick = () => {
+    const score = +pv.value; const areas = [...sel];
+    if (score > 0 && !areas.length) { $('#painErr').classList.remove('hidden'); return; }
+    finish(score, areas);
+  };
 }
 function openFlags() {
-  modal(`<div class="row between"><b class="num" style="font-size:24px">Red flags</b><button class="ghost" onclick="closeModal()" aria-label="Close">${ic('close')}</button></div>
+  modal(`<div class="row between"><h2 class="sh">Red flags</h2><button class="ghost" onclick="closeModal()" aria-label="Close">${ic('close')}</button></div>
     <p class="small">Tick any that apply. The affected skills lock until a physio clears you.</p>
     ${RED_FLAGS.map((f, i) => `<label class="check"><input type="checkbox" value="${i}"> ${f}</label>`).join('')}
     <div class="small muted">Which area?</div><div class="chips">${Object.entries(RISK_LABEL).map(([k, v]) => `<button class="chip" data-r="${k}">${v}</button>`).join('')}</div>
@@ -1398,7 +1524,7 @@ function openFlags() {
     const items = $$('label.check input:checked').map(x => RED_FLAGS[+x.value]);
     if (!items.length) { closeModal(); return; }
     S.flags = { active: true, items, risks: rs.size ? [...rs] : Object.keys(RISK_LABEL), d: today() }; save(); closeModal();
-    modal(`<b class="num" style="font-size:22px">Please see a physio.</b><p class="small">You logged: ${items.join(', ')}. Skills that load ${S.flags.risks.map(r => RISK_LABEL[r]).join(', ')} are locked. Don't train through this.</p><button class="wide" onclick="closeModal();renderCurrent()">OK</button>`);
+    modal(`<h2 class="sh">Please see a physio.</h2><p class="small">You logged: ${items.join(', ')}. Skills that load ${S.flags.risks.map(r => RISK_LABEL[r]).join(', ')} are locked. Don't train through this.</p><button class="wide" onclick="closeModal();renderCurrent()">OK</button>`);
   };
 }
 function clearFlags() { if (confirm('Has a physio or doctor cleared you to train?')) { S.flags = { active: false, items: [], d: null }; save(); renderCurrent(); } }
@@ -1419,12 +1545,13 @@ function renderMe() {
     <label class="check"><input type="checkbox" ${S.settings.beep ? 'checked' : ''} onchange="S.settings.beep=this.checked;save()"> Beeps</label>
     <label class="check"><input type="checkbox" ${S.settings.tuning ? 'checked' : ''} onchange="S.settings.tuning=this.checked;save()"> Tuning mode (show live angles)</label>
     <div class="testrow"><span class="small">AI model</span><select onchange="S.settings.model=this.value;save();Coach.lm=null;toast('Model changes next camera start')">
-      <option value="lite" ${S.settings.model === 'lite' ? 'selected' : ''}>Lite (fast, phones)</option><option value="full" ${S.settings.model === 'full' ? 'selected' : ''}>Full (more accurate)</option></select></div>
-    <div class="testrow"><span class="small">Rest between sets (s)</span><input class="num" type="number" value="${S.settings.restSec}" onchange="S.settings.restSec=+this.value||180;save()"></div>
+      <option value="lite" ${S.settings.model === 'lite' ? 'selected' : ''}>Lite (fast, phones)</option><option value="full" ${S.settings.model === 'full' ? 'selected' : ''}>Full (more accurate)</option></select><span></span></div>
+    <div class="testrow"><span class="small">Countdown before a set (s)</span><input class="num" type="number" value="${S.settings.countdown || 10}" onchange="S.settings.countdown=+this.value||10;save()"><span></span></div>
+    <div class="testrow"><span class="small">Rest between sets (s)</span><input class="num" type="number" value="${S.settings.restSec}" onchange="S.settings.restSec=+this.value||180;save()"><span></span></div>
     </div>
     <h3>Camera thresholds <small>starting guesses, tune on your own videos</small></h3><div class="card">
     ${[['elbowLock', 'Elbow lock (°)'], ['lineTol', 'Body line tolerance (°)'], ['stackTol', 'Handstand stack tolerance (°)'], ['tuckMax', 'Tuck: max hip angle (°)'], ['advMin', 'Adv tuck: min hip (°)'], ['advMax', 'Adv tuck: max hip (°)'], ['fullMin', 'Straight body min (°)'], ['shoulderOpen', 'Handstand open shoulder (°)'], ['leanMin', 'Planche lean (× arm length)'], ['pushBottom', 'Push-up bottom elbow (°)'], ['dipBottom', 'Dip bottom elbow (°) — raise for left shoulder'], ['pullBottom', 'Pull-up bottom elbow (°)'], ['visMin', 'Visibility gate (0–1)']]
-      .map(([k, n]) => `<div class="testrow"><span class="small">${n}</span><input class="num" type="number" step="any" value="${Tt[k]}" onchange="S.T['${k}']=+this.value;save()"></div>`).join('')}
+      .map(([k, n]) => `<div class="testrow"><span class="small">${n}</span><input class="num" type="number" step="any" value="${Tt[k]}" onchange="S.T['${k}']=+this.value;save()"><span></span></div>`).join('')}
     <button class="ghost small" onclick="S.T={};save();renderMe();toast('Thresholds reset')">Reset thresholds</button></div>
     <h3>Data</h3><div class="card">
     <button class="wide" onclick="copySummary()">${ic('copy')} Copy weekly summary for Claude</button>
@@ -1469,8 +1596,29 @@ function boot() {
   $('#nav').innerHTML = [['today', 'Today'], ['skills', 'Skills'], ['coach', 'Coach'], ['prehab', 'Prehab'], ['me', 'Me']].map(([t, n]) => `<button data-t="${t}">${ic(t)}${n}</button>`).join('');
   $$('nav button').forEach(b => b.onclick = () => { if (b.dataset.t === 'coach') Coach.step = Coach.step || null; showTab(b.dataset.t); });
   $('#modal').onclick = e => { if (e.target.id === 'modal') { clearInterval(Routine.iv); closeModal(); } };
-  if (!localStorage.getItem(KEY)) save();
+  const fresh = !localStorage.getItem(KEY);
+  if (fresh) save();
   showTab('today');
+  if (fresh && !location.hash) chooseRebuild();
+  route();
+  window.addEventListener('hashchange', route);
+}
+function chooseRebuild() {
+  modal(`<h2 class="sh">Welcome to Cali</h2><p class="small">You start with a <b>rebuild phase</b>: wrist and shoulder work plus the foundations, while your tendons catch up with your strength. Big skills open after it.</p>
+    <button class="wide go" onclick="S.rebuildDays=21;save();closeModal();renderCurrent()">21 days (recommended)</button>
+    <button class="wide" onclick="S.rebuildDays=7;save();closeModal();renderCurrent()">7 days. My wrists and shoulder feel fine.</button>
+    <p class="small muted">Sore wrists or a cranky shoulder? Pick 21.</p>`);
+}
+// Deep links from FIT-OS: #train/<step> #routine/<id> #tab/<name> #skill/<id> #pain/<when>
+function route() {
+  const [k, v] = decodeURIComponent(location.hash.slice(1)).split('/');
+  if (!k) return;
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  if (k === 'train' && STEP[v]) Coach.open(v);
+  else if (k === 'routine' && ROUTINES[v]) { showTab('prehab'); Routine.start(v); }
+  else if (k === 'tab' && ['today', 'skills', 'coach', 'prehab', 'me'].includes(v)) { if (v === 'coach') Coach.step = null; showTab(v); }
+  else if (k === 'skill' && SKILLS.some(s => s.id === v)) { showTab('skills'); openSkill(v); }
+  else if (k === 'pain') { openPain(v === 'morning' ? 'morning' : 'post'); }
 }
 document.addEventListener('DOMContentLoaded', boot);
 
