@@ -27,7 +27,7 @@
 html,body{height:100%;margin:0;background:var(--bg);overflow-x:hidden;width:100%}
 body{color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;-webkit-appearance:none;appearance:none}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:transparent}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -378,7 +378,7 @@ nav.tabs button{height:58px;font-size:11px}
 nav.tabs .ctab{color:var(--mute)}
 .cfab{display:none!important}
 .app{padding-bottom:calc(84px + var(--sb))}
-.rest{bottom:calc(70px + var(--sb)}
+.rest{bottom:calc(70px + var(--sb))}
 
 .comp .cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .comp .ct{position:relative;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:10px 10px 8px;overflow:hidden;min-height:86px}
@@ -827,7 +827,7 @@ function compCard(){const E=Object.entries(S.body.e).filter(([d,o])=>o&&o.bf!=nu
   const tiles=M.map(([lab,k,u,dp,good])=>{const v=val(L,k);if(v==null)return '';const pv=R?val(R,k):null;const d=pv!=null?v-pv:null;
     const cl=d==null||Math.abs(d)<(dp?.05:.5)?'muted':good===0?'muted':(d>0)===(good>0)?'up':'dn';
     const pts=E.slice(-12).map(([,o])=>val(o,k)).filter(x=>x!=null);let sp='';if(pts.length>2){const lo=Math.min(...pts),hi=Math.max(...pts),rg=hi-lo||1;sp=`<svg class="csp" viewBox="0 0 60 18" preserveAspectRatio="none"><polyline points="${pts.map((y,i)=>(i/(pts.length-1)*60).toFixed(1)+','+(16-(y-lo)/rg*14).toFixed(1)).join(' ')}"/></svg>`}
-    return `<button class="ct" data-a="cmet" data-v="${k}" data-go="1"><span class="cl">${lab}</span><b>${dp?v.toFixed(1):Math.round(v)}<small>${u?' '+u:''}</small></b><span class="cd ${cl}">${d==null||Math.abs(d)<(dp?.05:.5)?'–':(d>0?'▲ ':'▼ ')+(dp?Math.abs(d).toFixed(1):Math.round(Math.abs(d)))}</span>${sp}</button>`}).join('');
+    return `<div class="ct" role="button" data-a="cmet" data-v="${k}" data-go="1"><span class="cl">${lab}</span><b>${dp?v.toFixed(1):Math.round(v)}<small>${u?' '+u:''}</small></b><span class="cd ${cl}">${d==null||Math.abs(d)<(dp?.05:.5)?'–':(d>0?'▲ ':'▼ ')+(dp?Math.abs(d).toFixed(1):Math.round(Math.abs(d)))}</span>${sp}</div>`}).join('');
   const pd=parseYmd(ld);return `<div class="card comp"><div class="row" style="margin-bottom:10px"><h2 class="sp" style="margin:0">Body composition</h2><span class="tiny muted">${pd.getDate()} ${MON[pd.getMonth()]}${R?' · vs 4 weeks before':''}</span></div><div class="cgrid">${tiles}</div></div>`}
 function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-bottom:12px">Body</h1>';
   h+=`<div class="grid2" style="margin-bottom:12px"><button class="btn red" data-a="scan">${ic('cam')} Scan Renpho</button><button class="btn" data-a="manual">${ic('plus')} Add by hand</button></div>`;
@@ -1265,6 +1265,11 @@ let seeding=false;async function seedOnce(){if(seeding||S.config.seeded||Object.
 }
 
 
+
+/* Safari ignores var() inside SVG fill/stroke attributes: swap in real colours */
+(function(){const cs=getComputedStyle(document.documentElement);const A=['fill','stroke','stop-color'];const sel=A.map(a=>'['+a+'*="var("]').join(',');
+const fix=r=>{if(!r.querySelectorAll)return;const els=r.matches&&r.matches(sel)?[r,...r.querySelectorAll(sel)]:r.querySelectorAll(sel);for(const el of els)for(const a of A){const v=el.getAttribute(a);if(v&&v.includes('var('))el.setAttribute(a,v.replace(/var\((--[\w-]+)[^)]*\)/g,(m,n)=>cs.getPropertyValue(n).trim()||m))}};
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)fix(n)}).observe(document.documentElement,{childList:true,subtree:true});fix(document.documentElement)})();
 </script>
 </body>
 </html>
