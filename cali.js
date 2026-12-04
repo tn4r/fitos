@@ -235,7 +235,7 @@ const ROUTINES = {
     { n: 'Iso press sideways', cue: 'Press sideways, stay still', secs: 40, effort: '6–8/10', kit: 'none', pic: 'iso' },
     { n: 'Elevated plank', cue: 'Lower the surface over weeks', secs: 25, kit: 'bench', pic: 'plank' },
   ] },
-  shoulder_care: { name: 'Shoulder care', short: 'Shoulder', when: '2–3× a week', mins: 12, goal: 2, days: [6], items: [
+  shoulder_care: { name: 'Shoulder care', short: 'Shoulder', when: 'Tue · Sat', mins: 12, goal: 2, days: [2, 6], items: [
     { n: 'External rotations', cue: 'Elbow pinned, rotate out', sets: 3, reps: 12, side: true, kit: 'band', pic: 'band' },
     { n: 'Face pulls', cue: 'Pull to eyes, thumbs back', sets: 3, reps: 15, kit: 'band', pic: 'band' },
     { n: 'Y-T-W raises', cue: 'Face down, thumbs up', sets: 2, reps: 8, per: 'each letter', kit: 'none', pic: 'prone' },
@@ -243,7 +243,7 @@ const ROUTINES = {
     { n: 'Scapular pull-ups', cue: 'Arms straight, blades only', sets: 2, reps: 10, kit: 'bar', pic: 'hang' },
     { n: 'Band dislocates', cue: 'Wide grip, straight arms', sets: 2, reps: 10, kit: 'band', pic: 'band' },
   ] },
-  mobility: { name: 'Mobility', short: 'Mobility', when: '2–4× a week', mins: 10, goal: 3, days: [3], items: [
+  mobility: { name: 'Mobility', short: 'Mobility', when: 'Mon · Wed · Fri', mins: 10, goal: 3, days: [1, 3, 5], items: [
     { n: 'Pike stretch', cue: 'Goal: fingertips past ankles', secs: 60, kit: 'none', pic: 'pike' },
     { n: 'Pancake stretch', cue: 'Legs wide, chest forward', secs: 60, kit: 'none', pic: 'pike' },
     { n: 'T-spine extension', cue: 'Arch back over the roller', secs: 60, kit: 'roll', pic: 'arch' },
@@ -398,6 +398,7 @@ Object.entries(CUE_TRIM).forEach(([id, c]) => { if (STEP[id]) STEP[id].cue = c; 
 // Today notes: one short line each.
 Object.assign(WEEK_PLAN[1], { note: 'Push skills on push day.' });
 Object.assign(WEEK_PLAN[2], { note: 'Pull day. Drop a pulldown set for muscle-ups.' });
+[[2, 'shoulder_care'], [1, 'mobility'], [5, 'mobility']].forEach(([d, id]) => { if (!WEEK_PLAN[d].items.includes(id)) WEEK_PLAN[d].items.push(id); });
 Object.assign(WEEK_PLAN[3], { note: 'Easy upper body. Add a few jumps.' });
 Object.assign(WEEK_PLAN[4], { note: 'Second push day.' });
 Object.assign(WEEK_PLAN[5], { note: 'Second pull day.' });
@@ -577,6 +578,8 @@ function minDays(skill) { return STRAIGHT_ARM.has(skill.id) ? 28 : 21; }
 function inPlacement(skill) { const p = S.prog[skill.id]; return p && daysBetween(p.started, today()) < 7; }
 
 // The three locks for moving past the current step
+function passedBefore(st, d) { const r = (S.results[st.id] || []).filter(x => x.d < d); const b = side => { const q = r.filter(x => !side || x.side === side || x.side == null); return q.length ? Math.max(...q.map(x => +x.val)) : 0; };
+  return st.kind === 'check' ? b() >= 1 : st.side ? b('L') >= st.target && b('R') >= st.target : b() >= st.target; }
 function locks(skill) {
   const p = S.prog[skill.id]; const st = curStep(skill);
   if (!st) return null;
@@ -585,7 +588,7 @@ function locks(skill) {
   return {
     pass: passHit(st),
     time: place || days >= minDays(skill), daysLeft: place ? 0 : Math.max(0, minDays(skill) - days), placement: place,
-    pain: painOK(skill),
+    pain: painOK(skill) && passedBefore(st, today()),
     last: p.cur >= skill.steps.length - 1,
   };
 }
@@ -751,7 +754,7 @@ function todayItems() { const t = todayPlan(); return { plan: t.plan, items: t.i
 function itemState(x) {
   const sess = S.sessions.find(y => y.d === today()) || { items: [] };
   if (x.kind === 'routine') return { kind: 'routine', r: x.r, done: S.routines.some(y => y.d === today() && y.id === x.id) };
-  return { kind: 'skill', sk: x.sk, st: x.st, gate: x.gate, unlocks: x.unlocks, did: x.st && (sess.items.find(i => i.step === x.st.id) || { sets: [] }).sets.length >= 3 ? sess.items.find(i => i.step === x.st.id) : null };
+  return { kind: 'skill', sk: x.sk, st: x.st, gate: x.gate, unlocks: x.unlocks, did: x.st && (sess.items.find(i => i.step === x.st.id) || { sets: [] }).sets.length >= 3 ? sess.items.find(i => i.step === x.st.id) : null, part: x.st && sess.items.find(i => i.step === x.st.id) };
 }
 
 function vCali() {
@@ -784,7 +787,7 @@ function vCali() {
   if (!states.length) h += `<div class="crow"><span class="ico">${sv('flame')}</span><span class="sp"><b>Rest day</b><span class="s">Tendons catch up with your muscles today.</span></span></div>`;
   states.forEach(x => {
     if (x.kind === 'routine') h += `<a class="crow ${x.done ? 'done' : ''}" href="${COACH}#routine/${Object.keys(ROUTINES).find(k => ROUTINES[k] === x.r)}"><span class="ico">${sv(x.done ? 'check' : 'prehab')}</span><span class="sp"><b>${e(x.r.name)}</b><span class="s">${x.done ? 'Done today' : e(x.r.when)}</span></span>${sv('chev')}</a>`;
-    else if (x.st) h += `<a class="crow ${x.did ? 'done' : ''}" href="${COACH}#train/${x.st.id}">${x.did ? `<span class="ico">${sv('check')}</span>` : mini(pctOf(x.st), stepIcon(x.st))}<span class="sp"><b>${e(x.st.name)}</b><span class="s">${paused.some(p => p.sk === x.sk) ? 'Paused for pain · ' : x.unlocks ? `Unlocks ${e(x.unlocks)} · ` : ''}${x.did ? `${x.did.sets.length} set${x.did.sets.length > 1 ? 's' : ''} done · ` : ''}target ${fmtVal(x.st, x.st.target)}${x.st.side ? ' per side' : ''}</span></span>${sv('chev')}</a>`;
+    else if (x.st) h += `<a class="crow ${x.did ? 'done' : ''}" href="${COACH}#train/${x.st.id}">${x.did ? `<span class="ico">${sv('check')}</span>` : mini(pctOf(x.st), stepIcon(x.st))}<span class="sp"><b>${e(x.st.name)}</b><span class="s">${paused.some(p => p.sk === x.sk) ? 'Paused for pain · ' : x.unlocks ? `Unlocks ${e(x.unlocks)} · ` : ''}${x.part ? `${Math.min(3, x.part.sets.length)}/3 sets · ` : ''}target ${fmtVal(x.st, x.st.target)}${x.st.side ? ' per side' : ''}</span></span>${sv('chev')}</a>`;
     else if (!x.gate.length) h += `<a class="crow" href="${COACH}#skill/${x.sk.id}"><span class="ico">${sv('plus')}</span><span class="sp"><b>${e(x.sk.name)}</b><span class="s">Not started. Tap to start.</span></span>${sv('chev')}</a>`;
     else h += `<a class="crow lock" href="${COACH}#skill/${x.sk.id}"><span class="ico">${sv('lock')}</span><span class="sp"><b>${e(x.sk.name)}</b><span class="s">${e(x.gate[0])}</span></span>${sv('chev')}</a>`;
   });
@@ -814,7 +817,7 @@ function todayBanner() {
   if (!hasCali()) return '';
   reload(); const { items: it0 } = todayItems(); if (!it0.length) return '';
   const wDone = S.routines.some(r => r.d === today() && r.id === 'wrist_warmup');
-  const states = it0.map(itemState).filter(Boolean); const items = [null, ...it0]; const done = states.filter(x => x.kind === 'routine' ? x.done : x.did).length + (wDone ? 1 : 0);
+  const states = it0.map(itemState).filter(Boolean); const items = it0; const done = states.filter(x => x.kind === 'routine' ? x.done : x.did).length;
   const next = !wDone ? { kind: 'routine', r: ROUTINES.wrist_warmup } : states.find(x => !(x.kind === 'routine' ? x.done : x.did) && (x.kind === 'routine' || x.st));
   return `<a class="calitoday" href="#cali" data-a="tab" data-v="cali"><span class="mr">${ringC(items.length ? done / items.length : 0, 'var(--cw)', 40, 4)}${done}/${items.length}</span><span class="sp"><b>Cali today</b><span>${next ? 'Next: ' + e(next.kind === 'routine' ? next.r.name : next.st.name) : 'All done today'}</span></span>${sv('chev')}</a>`;
 }
