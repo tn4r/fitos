@@ -443,7 +443,7 @@ function ringSVG(pct, size = 132, stroke = 12, color = 'var(--wood)') {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(1, pct))), id = 'wg' + (++_rid), h = size / 2;
   const wood = color === 'var(--wood)';
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-    ${wood ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c48e"/><stop offset=".45" stop-color="#d39a5c"/><stop offset="1" stop-color="#94602f"/></linearGradient></defs>` : ''}
+    ${wood ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset=".45" stop-color="#ff3b2f"/><stop offset="1" stop-color="#b8231a"/></linearGradient></defs>` : ''}
     <circle cx="${h}" cy="${h}" r="${r}" stroke="#1b1e22" stroke-width="${stroke}" fill="none"/>
     <circle class="ringfill" cx="${h}" cy="${h}" r="${r}" stroke="${wood ? `url(#${id})` : color}" stroke-width="${stroke}" fill="none" stroke-linecap="round"
       stroke-dasharray="${c}" stroke-dashoffset="${off}" style="--c:${c}" transform="rotate(-90 ${h} ${h})"/>
