@@ -16,14 +16,14 @@ const CSS = `
 .cali .cempty .wood svg{width:40px;height:40px}
 .cali .cring{position:relative;width:104px;height:104px;flex:none}.cali .cring svg{width:100%;height:100%}
 .cali .cring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
-.cali .cring b{font:700 28px var(--cond)}.cali .cring span{font-size:11.5px;color:var(--mute);margin-top:3px}
+.cali .cring b{font:700 28px var(--cond)}.cali .cring span{font-size:11.5px;color:var(--mute);margin-top:4px}
 .cali .cst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .cali .cst div{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px}
 .cali .cst b{display:block;font:700 26px/1 var(--cond)}.cali .cst span{font-size:12.5px;color:var(--mute)}
 .cali .cbig{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border-radius:18px;background:var(--cw);color:#fff;text-decoration:none;margin-bottom:12px}
 .cali .cbig b{font:700 24px/1 var(--cond);display:block}.cali .cbig span{font-size:13.5px;opacity:.8}.cali .cbig .sp{flex:1}
-.cali .ccard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:6px 16px 10px;margin-bottom:12px}
-.cali .ccard h2{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 4px}
+.cali .ccard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:8px 16px 12px;margin-bottom:12px}
+.cali .ccard h2{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 4px}
 .cali .ccard h2 a{font:600 14px Barlow,system-ui,sans-serif;color:var(--cw);text-decoration:none}
 .cali .crow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;min-height:56px}
 .cali .crow:first-of-type{border-top:0}
@@ -32,17 +32,17 @@ const CSS = `
 .cali .crow .ico{width:36px;height:36px;border-radius:8px;background:var(--s2);display:grid;place-items:center;flex:none;color:var(--mute)}
 .cali .crow.done .ico{background:#0e2a1a;color:var(--grn)}.cali .crow.lock{opacity:.5}
 .cali .crow svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cali .nodes{display:flex;gap:4px;margin-top:6px}.cali .nodes i{width:11px;height:11px;border-radius:50%;border:2.5px solid var(--s3)}
+.cali .nodes{display:flex;gap:4px;margin-top:8px}.cali .nodes i{width:11px;height:11px;border-radius:50%;border:2.5px solid var(--s3)}
 .cali .nodes i.d{background:var(--cw);border-color:var(--cw)}.cali .nodes i.c{border-color:var(--cw);box-shadow:0 0 0 3px var(--red2)}
-.cali .lk{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px}.cali .lk i{width:7px;height:7px;border-radius:50%;background:var(--s3)}.cali .lk i.ok{background:var(--grn)}
-.cali .cwarn{background:#33280a;color:var(--yel,#ffc21a);border-radius:14px;padding:11px 14px;margin-bottom:12px;font-size:14px}
-.cali .cbad{background:#3a1512;border:1px solid var(--red);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px}
-.cali .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0 6px}
+.cali .lk{display:inline-flex;gap:4px;margin-left:8px;vertical-align:1px}.cali .lk i{width:7px;height:7px;border-radius:50%;background:var(--s3)}.cali .lk i.ok{background:var(--grn)}
+.cali .cwarn{background:#33280a;color:var(--yel,#ffc21a);border-radius:14px;padding:12px 16px;margin-bottom:12px;font-size:14px}
+.cali .cbad{background:#3a1512;border:1px solid var(--red);border-radius:14px;padding:12px 16px;margin-bottom:12px;font-size:14px}
+.cali .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 8px}
 .cali .pgrid a{background:var(--s2);border-radius:14px;padding:12px;color:inherit;text-decoration:none;min-height:72px;display:flex;flex-direction:column;justify-content:space-between}
 .cali .pgrid a b{font:600 17px/1.1 var(--cond)}.cali .pgrid a span{font-size:12px;color:var(--mute)}.cali .pgrid a.done{box-shadow:inset 0 0 0 1.5px #2fd27a66}
-.cali .cempty{text-align:center;padding:26px 12px}.cali .cempty b{font:700 26px var(--cond);display:block;margin:10px 0 6px}
+.cali .cempty{text-align:center;padding:24px 12px}.cali .cempty b{font:700 26px var(--cond);display:block;margin:12px 0 8px}
 nav.tabs button.on[data-v=cali] svg{stroke:var(--cw)}
-.calitoday{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:12px;border-radius:20px;text-align:left;background:var(--s1);border:1px solid var(--line);color:inherit;text-decoration:none}
+.calitoday{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;margin-bottom:12px;border-radius:20px;text-align:left;background:var(--s1);border:1px solid var(--line);color:inherit;text-decoration:none}
 .calitoday .e{width:34px;height:34px;border-radius:8px;background:var(--red2);color:var(--cw);display:grid;place-items:center;flex:none}
 .calitoday .sp{flex:1;min-width:0}.calitoday b{display:block;font-weight:700}.calitoday span{font-size:13px;color:var(--mute)}
 .calitoday svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -56,8 +56,8 @@ nav.tabs button.on[data-v=cali] svg{stroke:var(--cw)}
 .cali .cst span{white-space:nowrap}
 .cali .crow .mr{position:relative;width:36px;height:36px;flex:none;display:grid;place-items:center;color:var(--cw)}
 .cali .crow .mr svg.r{position:absolute;inset:0;width:36px;height:36px}.cali .crow .mr svg.i2{width:15px;height:15px;position:relative}
-.cali .chk{display:flex;gap:10px;margin-top:6px;font-size:12px;color:var(--dim)}.cali .chk span.ok{color:var(--grn)}
-.cali .wk{display:flex;gap:3px;margin-top:8px}.cali .wk b{flex:1;height:4px;border-radius:2px;background:var(--s3)}.cali .wk b.on{background:var(--cw)}
+.cali .chk{display:flex;gap:12px;margin-top:8px;font-size:12px;color:var(--dim)}.cali .chk span.ok{color:var(--grn)}
+.cali .wk{display:flex;gap:4px;margin-top:8px}.cali .wk b{flex:1;height:4px;border-radius:2px;background:var(--s3)}.cali .wk b.on{background:var(--cw)}
 .calitoday .mr{position:relative;width:40px;height:40px;flex:none;display:grid;place-items:center;font:700 13px var(--cond);color:var(--cw)}.calitoday .mr svg{position:absolute;inset:0;width:40px;height:40px}`;
 const sv = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 const ringC = (pct, col = 'var(--cw)', size = 104, sw = 11) => { const r = (size - sw) / 2, c = 2 * Math.PI * r; return `<svg viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--s3)" stroke-width="${sw}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.max(0, Math.min(1, pct)))}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`; };
