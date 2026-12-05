@@ -209,10 +209,11 @@ a.btn{color:inherit;text-decoration:none;display:flex;align-items:center;justify
 .tip b{font:700 20px var(--cond);display:block}
 .tip.on{opacity:1}
 .hint{font-size:14px;color:var(--mute);margin:6px 0 0}
-.lrow{display:grid;align-items:center;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--line);grid-template-columns:48px minmax(0,1fr) 72px 52px;gap:10px}
+.lrow{display:grid;align-items:center;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--line);grid-template-columns:48px minmax(0,1fr) 64px;gap:12px}
+.lrow .lr{display:grid;justify-items:end;gap:2px}
 .card h2+.lrow{border-top:0}
 .lrow .ln2{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lrow>svg{height:30px;width:72px}
+.lrow .lr>svg{height:26px;width:64px}
 .lrow .chg{font:700 16px var(--cond);text-align:right;white-space:nowrap}
 .trend{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:3px}
 .trend i{display:block;min-width:0}
@@ -766,7 +767,7 @@ function liftInfo(n,g){const p=series(n,g);const l=p[p.length-1];const o=p.find(
   return{n,g,p,l,ch,st,since}}
 function lrow(f){const tip=f.st==='flat'?(f.since>=3?`No new best in ${f.since} sessions · add 1 rep or ${fmtW(+S.config.inc||2.5)} kg`:'Holding steady'):f.st==='down'?'Check sleep, food and pain':f.st==='new'?'Not enough sessions yet':'Last '+setTxt(f.l.s);
   const col=f.st==='up'?'var(--grn)':f.st==='down'?'var(--yel)':'var(--dim)';
-  return `<button class="lrow" data-a="lift" data-v="${esc(f.n)}" data-g="${f.g||''}">${exIcon(f.n)}<span><span class="ln2">${esc(short(f.n))}</span><span class="tiny muted">${f.g?`<b class="gtag">${GYMS[f.g]}</b>`:''}${esc(tip)}</span></span>${spark((()=>{const w=f.p.filter(x=>x.x>=Date.now()-56*864e5);return w.length>=2?w:f.p.slice(-10)})(),col)}<span class="chg ${f.st==='up'?'up':f.st==='down'?'dn':'muted'}">${f.ch==null?'–':sgn(f.ch,0)+'%'}</span></button>`}
+  return `<button class="lrow" data-a="lift" data-v="${esc(f.n)}" data-g="${f.g||''}">${exIcon(f.n)}<span><span class="ln2">${esc(short(f.n))}</span><span class="tiny muted">${f.g?`<b class="gtag">${GYMS[f.g]}</b>`:''}${esc(tip)}</span></span><span class="lr">${spark((()=>{const w=f.p.filter(x=>x.x>=Date.now()-56*864e5);return w.length>=2?w:f.p.slice(-10)})(),col)}<span class="chg ${f.st==='up'?'up':f.st==='down'?'dn':'muted'}">${f.ch==null?'–':sgn(f.ch,0)+'%'}</span></span></button>`}
 function liftKeys(sinceDays){const ws=allW();const m=new Map();for(const w of ws){if(sinceDays&&w.t<Date.now()-sinceDays*864e5)break;for(const e of w.ex){if(!m.has(e.n))m.set(e.n,new Set());for(const s of e.s){const g=effG(s,w);if(g)m.get(e.n).add(g)}}}
   return [...m].flatMap(([n,gs])=>gs.size>1?[...gs].map(g=>[n,g]):[[n,null]])}
 function weekData(mon){const t0=mon.getTime(),t1=t0+7*864e5,now=Date.now();const ws=allW().filter(w=>w.t>=t0&&w.t<t1);let plan=0;for(let i=0;i<7;i++)if(typeFor(new Date(t0+i*864e5))!=='rest')plan++;
