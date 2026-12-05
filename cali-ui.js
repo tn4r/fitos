@@ -20,7 +20,7 @@ const CSS = `
 .cali .cst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .cali .cst div{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px}
 .cali .cst b{display:block;font:700 26px/1 var(--cond)}.cali .cst span{font-size:12.5px;color:var(--mute)}
-.cali .cbig{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border-radius:18px;background:var(--cw);color:#1a0f05;text-decoration:none;margin-bottom:12px}
+.cali .cbig{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border-radius:18px;background:var(--cw);color:#fff;text-decoration:none;margin-bottom:12px}
 .cali .cbig b{font:700 24px/1 var(--cond);display:block}.cali .cbig span{font-size:13.5px;opacity:.8}.cali .cbig .sp{flex:1}
 .cali .ccard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:6px 16px 10px;margin-bottom:12px}
 .cali .ccard h2{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 4px}
@@ -29,11 +29,11 @@ const CSS = `
 .cali .crow:first-of-type{border-top:0}
 .cali .crow .sp{flex:1;min-width:0}.cali .crow b{display:block;font:600 19px/1.15 var(--cond)}
 .cali .crow .s{font-size:13px;color:var(--mute)}
-.cali .crow .ico{width:36px;height:36px;border-radius:11px;background:var(--s2);display:grid;place-items:center;flex:none;color:var(--mute)}
+.cali .crow .ico{width:36px;height:36px;border-radius:8px;background:var(--s2);display:grid;place-items:center;flex:none;color:var(--mute)}
 .cali .crow.done .ico{background:#0e2a1a;color:var(--grn)}.cali .crow.lock{opacity:.5}
 .cali .crow svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cali .nodes{display:flex;gap:4px;margin-top:6px}.cali .nodes i{width:11px;height:11px;border-radius:50%;border:2.5px solid var(--s3)}
-.cali .nodes i.d{background:var(--cw);border-color:var(--cw)}.cali .nodes i.c{border-color:var(--cw);box-shadow:0 0 0 3px #3a2614}
+.cali .nodes i.d{background:var(--cw);border-color:var(--cw)}.cali .nodes i.c{border-color:var(--cw);box-shadow:0 0 0 3px var(--red2)}
 .cali .lk{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px}.cali .lk i{width:7px;height:7px;border-radius:50%;background:var(--s3)}.cali .lk i.ok{background:var(--grn)}
 .cali .cwarn{background:#33280a;color:var(--yel,#ffc21a);border-radius:14px;padding:11px 14px;margin-bottom:12px;font-size:14px}
 .cali .cbad{background:#3a1512;border:1px solid var(--red);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px}
@@ -42,16 +42,16 @@ const CSS = `
 .cali .pgrid a b{font:600 17px/1.1 var(--cond)}.cali .pgrid a span{font-size:12px;color:var(--mute)}.cali .pgrid a.done{box-shadow:inset 0 0 0 1.5px #2fd27a66}
 .cali .cempty{text-align:center;padding:26px 12px}.cali .cempty b{font:700 26px var(--cond);display:block;margin:10px 0 6px}
 nav.tabs button.on[data-v=cali] svg{stroke:var(--cw)}
-.calitoday{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:12px;border-radius:16px;background:var(--s1);border:1px solid var(--line);color:inherit;text-decoration:none}
-.calitoday .e{width:34px;height:34px;border-radius:11px;background:#3a2614;color:var(--cw);display:grid;place-items:center;flex:none}
+.calitoday{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:12px;border-radius:20px;text-align:left;background:var(--s1);border:1px solid var(--line);color:inherit;text-decoration:none}
+.calitoday .e{width:34px;height:34px;border-radius:8px;background:var(--red2);color:var(--cw);display:grid;place-items:center;flex:none}
 .calitoday .sp{flex:1;min-width:0}.calitoday b{display:block;font-weight:700}.calitoday span{font-size:13px;color:var(--mute)}
 .calitoday svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-:root{--cw:#d39a5c}
-.cali h1{background:linear-gradient(180deg,#fff 30%,#bdb8ae);-webkit-background-clip:text;background-clip:text;color:transparent}
-.cali .ccard,.cali .cst div{background:linear-gradient(180deg,#1b1d21,#141619);border:1px solid #ffffff12;box-shadow:inset 0 1px 0 #ffffff0d,0 10px 30px -12px #000a;border-radius:22px}
-.cali .pgrid a{background:linear-gradient(180deg,#24272c,#1c1f23);border:1px solid #ffffff10;box-shadow:inset 0 1px 0 #ffffff10}
-.cali .pgrid a.done{box-shadow:inset 0 0 0 1.5px #2fd27a66;background:linear-gradient(180deg,#12301f,#0e2a1a)}
-.cali .cbig{background:linear-gradient(180deg,#ff5b49,#e5291b);color:#fff;box-shadow:inset 0 1px 0 #ffffff55,0 10px 26px -8px #ff3b2fb0}
+:root{--cw:var(--red)}
+.cali h1{color:var(--ink)}
+.cali .ccard,.cali .cst div{background:var(--s1);border:1px solid var(--line);box-shadow:none;border-radius:20px}
+.cali .pgrid a{background:var(--s2);border:1px solid var(--line);box-shadow:none}
+.cali .pgrid a.done{box-shadow:inset 0 0 0 1.5px #2fd27a66;background:var(--grn2)}
+.cali .cbig{background:var(--red);color:#fff;border:0;box-shadow:0 8px 24px -12px #ff3b2fcc}
 .cali .cbig span{opacity:.88}
 .cali .cst span{white-space:nowrap}
 .cali .crow .mr{position:relative;width:36px;height:36px;flex:none;display:grid;place-items:center;color:var(--cw)}
@@ -116,7 +116,7 @@ function vCali() {
     const lk = L ? `<span class="chk"><span class="${L.pass ? 'ok' : ''}">${L.pass ? '✓' : '○'} Pass</span><span class="${L.time ? 'ok' : ''}">${L.time ? '✓' : '○'} Time${L.time ? '' : ' · ' + L.daysLeft + 'd'}</span><span class="${L.pain ? 'ok' : ''}">${L.pain ? '✓' : '○'} No pain</span></span>` : '';
     const bst = st.side ? best(st.id, 'L') + best(st.id, 'R') : best(st.id);
     const ready = L && L.pass && L.time && L.pain;
-    h += `<a class="crow" href="${COACH}#${ready ? 'skill/' + sk.id : 'train/' + st.id}">${ready ? `<span class="ico" style="background:#3a2614;color:var(--cw)">${sv('unlock')}</span>` : mini(pctOf(st), stepIcon(st))}<span class="sp"><b>${e(sk.name)}</b><span class="s">${ready ? 'Next ring ready to unlock!' : `${e(st.name)} · ${bst ? `best ${st.side ? `L ${best(st.id, 'L')} / R ${best(st.id, 'R')}` : fmtVal(st, best(st.id))} of ${fmtVal(st, st.target)}` : `not tried yet · target ${fmtVal(st, st.target)}`}`}</span>${nodes(sk)}${lk}</span>${sv('chev')}</a>`; });
+    h += `<a class="crow" href="${COACH}#${ready ? 'skill/' + sk.id : 'train/' + st.id}">${ready ? `<span class="ico" style="background:var(--red2);color:var(--cw)">${sv('unlock')}</span>` : mini(pctOf(st), stepIcon(st))}<span class="sp"><b>${e(sk.name)}</b><span class="s">${ready ? 'Next ring ready to unlock!' : `${e(st.name)} · ${bst ? `best ${st.side ? `L ${best(st.id, 'L')} / R ${best(st.id, 'R')}` : fmtVal(st, best(st.id))} of ${fmtVal(st, st.target)}` : `not tried yet · target ${fmtVal(st, st.target)}`}`}</span>${nodes(sk)}${lk}</span>${sv('chev')}</a>`; });
   h += `</div>`;
   // Prehab
   h += `<div class="ccard"><h2>Prehab <a href="${COACH}#tab/prehab">All</a></h2><div class="pgrid">${Object.entries(ROUTINES).map(([id, r]) => { const n = S.routines.filter(x => x.id === id && x.d >= addDays(today(), -6)).length; const d = S.routines.some(x => x.d === today() && x.id === id);
@@ -126,7 +126,7 @@ function vCali() {
   const lastPain = S.pain.slice(-3).reverse();
   h += `<div class="ccard"><h2>Joints <a href="${COACH}#pain/post">Log a check</a></h2>${lastPain.length ? lastPain.map(p => `<div class="crow"><span class="ico" style="${p.score >= 4 ? 'color:var(--red)' : p.score ? '' : 'color:var(--grn)'}">${p.score ? p.score : sv('check')}</span><span class="sp"><b>${p.score ? `${p.score}/10 · ${e(p.areas.map(a => (PAIN_AREAS.find(x => x.id === a) || { n: a }).n).join(', ') || 'no area')}` : 'No pain'}</b><span class="s">${e(p.d)} · ${p.when === 'morning' ? 'morning check' : 'after session'}</span></span></div>`).join('') : `<a class="crow" href="${COACH}#pain/post"><span class="ico">${sv('plus')}</span><span class="sp"><b>No checks yet</b><span class="s">Log one after each session.</span></span>${sv('chev')}</a>`}
     ${['proneY', 'er', 'bu'].map(lrGap).some(g => g != null) ? `<div class="crow"><span class="ico">${sv('target')}</span><span class="sp"><b>Shoulder balance</b><span class="s">Left/right gap ${Math.max(...['proneY', 'er', 'bu'].map(lrGap).filter(g => g != null))}% ${shoulderOK().ok ? '· balanced' : '· keep overhead skills on hold'}</span></span></div>` : ''}</div>`;
-  h += `<div class="ccard"><a class="crow" href="${COACH}#tab/coach"><span class="ico" style="background:#3a2614;color:var(--cw)">${sv('cam')}</span><span class="sp"><b>Camera coach</b><span class="s">Form check, rep counter and hold timer</span></span>${sv('chev')}</a><a class="crow" href="${COACH}#tab/me"><span class="ico">${sv('target')}</span><span class="sp"><b>Tests, history and settings</b><span class="s">Retest every 3 weeks</span></span>${sv('chev')}</a></div>`;
+  h += `<div class="ccard"><a class="crow" href="${COACH}#tab/coach"><span class="ico" style="background:var(--red2);color:var(--cw)">${sv('cam')}</span><span class="sp"><b>Camera coach</b><span class="s">Form check, rep counter and hold timer</span></span>${sv('chev')}</a><a class="crow" href="${COACH}#tab/me"><span class="ico">${sv('target')}</span><span class="sp"><b>Tests, history and settings</b><span class="s">Retest every 3 weeks</span></span>${sv('chev')}</a></div>`;
   return h + '</div>';
 }
 
