@@ -833,7 +833,8 @@ function bodyStats(){const es=Object.entries(S.body.e||{}).map(([k,v])=>Object.a
   const goal=+S.config.goalW;const toGo=goal-(avg??last.w);const weeks=(parseYmd(S.config.goalDate).getTime()-Date.now())/(7*864e5);const need=weeks>0?toGo/weeks:null;const pr=+S.config.paceT||.25;const eta=toGo>0?new Date(Date.now()+toGo/pr*7*864e5):null;
   return{es,last,avg,avgAt,rate,toGo,need,weeks,pr,eta}}
 
-const CM=[['bf','Body fat','%',1,-1],['lean','Lean mass','kg',1,1],['mm','Muscle','kg',1,1],['sm','Skeletal','%',1,1],['bw','Body water','%',1,1],['vf','Visceral fat','',0,-1],['pr','Protein','%',1,1],['bone','Bone','kg',2,0],['bmr','BMR','kcal',0,0],['bmi','BMI','',1,0]];
+/* last field: 1 = going up is progress for the bulk (green when up, yellow when down), 0 = neutral grey */
+const CM=[['bf','Body fat','%',1,0],['lean','Lean mass','kg',1,1],['mm','Muscle','kg',1,1],['sm','Skeletal','%',1,1],['bw','Body water','%',1,0],['vf','Visceral fat','',0,0],['pr','Protein','%',1,0],['bone','Bone','kg',2,0],['bmr','BMR','kcal',0,0],['bmi','BMI','',1,0]];
 let compMet='bf',compRange='3m';
 const cmVal=(o,k)=>k==='lean'?(o.w&&o.bf!=null?o.w*(1-o.bf/100):null):(o[k]!=null?+o[k]:null);
 function compHist(){const b=bodyStats();const has=CM.filter(([k])=>b.es.some(x=>cmVal(x,k)!=null));if(!has.length)return '';if(!has.some(m=>m[0]===compMet))compMet=has[0][0];
@@ -844,7 +845,7 @@ function compHist(){const b=bodyStats();const has=CM.filter(([k])=>b.es.some(x=>
 function compCard(){const E=Object.entries(S.body.e).filter(([d,o])=>o&&o.bf!=null).sort((a,b)=>a[0]<b[0]?-1:1);if(!E.length)return '';
   const [ld,L]=E[E.length-1];const t0=parseYmd(ld).getTime();const ref=[...E].reverse().find(([d])=>parseYmd(d).getTime()<=t0-25*864e5);const R=ref?ref[1]:null;
   const lean=o=>o.w&&o.bf!=null?o.w*(1-o.bf/100):null;
-  const M=[['Body fat','bf','%',1,0],['Lean mass','lean','kg',1,1],['Muscle','mm','kg',1,1],['Skeletal','sm','%',1,1],['Visceral fat','vf','',0,-1],['BMR','bmr','kcal',0,0]];
+  const M=[['Body fat','bf','%',1,0],['Lean mass','lean','kg',1,1],['Muscle','mm','kg',1,1],['Skeletal','sm','%',1,1],['Visceral fat','vf','',0,0],['BMR','bmr','kcal',0,0]];
   const val=(o,k)=>k==='lean'?lean(o):o[k];
   const tiles=M.map(([lab,k,u,dp,good])=>{const v=val(L,k);if(v==null)return '';const pv=R?val(R,k):null;const d=pv!=null?v-pv:null;
     const cl=d==null||Math.abs(d)<(dp?.05:.5)?'muted':good===0?'muted':(d>0)===(good>0)?'up':'dn';
@@ -866,7 +867,7 @@ function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-botto
   const wkmap=new Map();for(const x of b.es){const d=new Date(x.t);const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));const k=ymd(m);if(!wkmap.has(k))wkmap.set(k,[]);wkmap.get(k).push(x)}
   const weeks=[...wkmap].map(([k,a])=>({k,t:parseYmd(k).getTime(),avg:a.reduce((s,x)=>s+x.w,0)/a.length,n:a.length,lo:Math.min(...a.map(x=>x.w)),hi:Math.max(...a.map(x=>x.w))})).sort((a,c)=>c.t-a.t);
   h+=`<div class="card"><h2 style="margin-bottom:4px">Weight history</h2><p class="tiny muted" style="margin:0 0 6px">Weekly average and change from the week before.</p>${weeks.slice(0,16).map((w,i)=>{const p=weeks[i+1];const d=p?w.avg-p.avg:null;return `<div class="wk"><span><span style="font-weight:600">Week of ${dshort(w.t)}</span><br><span class="tiny muted">${w.n} weigh-in${w.n>1?'s':''}${w.n>1?` · ${fmtW(+w.lo.toFixed(1))}–${fmtW(+w.hi.toFixed(1))} kg`:''}</span></span><b>${w.avg.toFixed(1)} kg</b><span class="dl ${d>=.05?'up':d<=-.05?'dn':'muted'}">${d==null||Math.abs(d)<.05?'–':(d>0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)}</span></div>`}).join('')}</div>`;
-  const comp=[['bf','Body fat','%'],['mm','Muscle mass','kg'],['sm','Skeletal muscle','%'],['bw','Body water','%'],['vf','Visceral fat',''],['bmi','BMI','']].map(([k,l,u])=>{const r=b.es.filter(x=>x[k]!=null);if(!r.length)return'';const L=r[r.length-1];const o=r.find(x=>x.t>=L.t-30*864e5);const d=o&&o!==L?L[k]-o[k]:null;const good=k==='mm'||k==='sm'?d>0:k==='bf'||k==='vf'?d<0:null;
+  const comp=[['bf','Body fat','%'],['mm','Muscle mass','kg'],['sm','Skeletal muscle','%'],['bw','Body water','%'],['vf','Visceral fat',''],['bmi','BMI','']].map(([k,l,u])=>{const r=b.es.filter(x=>x[k]!=null);if(!r.length)return'';const L=r[r.length-1];const o=r.find(x=>x.t>=L.t-30*864e5);const d=o&&o!==L?L[k]-o[k]:null;const good=k==='mm'||k==='sm'?d>0:null;
     return `<div class="stat"><b>${fmtW(L[k])}<small> ${u}</small></b><span>${l}${d!=null&&Math.abs(d)>=.05?` · <span class="${good===true?'up':good===false?'dn':''}">${sgn(d)}${u?' '+u:''} in 30d</span>`:''}</span></div>`}).join('');
 
   h+=`<details class="card"><summary style="font:600 22px var(--cond);cursor:pointer">All weigh-ins (${b.es.length})</summary><div style="margin-top:8px">${b.es.slice(-60).reverse().map(x=>`<button class="pr" data-a="editw" data-v="${x.k}"><span>${dlong(x.t)}</span><b>${fmtW(x.w)} kg</b>${x.bf!=null||x.mm!=null?`<small>${x.bf!=null?'fat '+fmtW(x.bf)+'%':''}${x.bf!=null&&x.mm!=null?' · ':''}${x.mm!=null?'muscle '+fmtW(x.mm)+' kg':''}</small>`:''}</button>`).join('')}</div></details>`;
