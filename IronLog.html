@@ -327,7 +327,7 @@ nav.tabs button.on .ico{background:#ffffff14}
 
 nav.tabs button.on[data-v=progress] svg,nav.tabs button.on[data-v=body] svg{stroke:var(--red)}
 
-.btn.fin{height:44px;padding:0 18px;background:var(--s2);border:1px solid var(--line);box-shadow:none;color:var(--ink)}
+.btn.fin{height:44px;padding:0 14px 0 12px;gap:6px;background:var(--s2);border:1px solid var(--line);box-shadow:none;color:var(--ink)}.btn.fin svg{stroke:var(--red)}.btn.fin.logbtn{height:64px}
 .resting .slide>.in{padding-bottom:calc(200px + var(--sb))}
 .pains button,.exfoot button{height:44px}
 
@@ -886,7 +886,7 @@ function vPlan(){const c=S.config;let h=head('Plan')+'<h1 style="margin-bottom:1
   h+=`<div class="card"><h2 style="margin-bottom:12px">Settings</h2><div class="grid2"><div class="field"><label for="sRest">Rest timer (sec)</label><input id="sRest" inputmode="numeric" data-a="cfg" data-v="rest" value="${esc(c.rest)}"></div><div class="field"><label for="sInc">Weight jump (kg)</label><input id="sInc" inputmode="decimal" data-a="cfg" data-v="inc" value="${esc(c.inc)}"></div><div class="field"><label for="sGoal">Goal weight (kg)</label><input id="sGoal" inputmode="decimal" data-a="cfg" data-v="goalW" value="${esc(c.goalW)}"></div><div class="field"><label for="sPace">Gain per week (kg)</label><input id="sPace" inputmode="decimal" data-a="cfg" data-v="paceT" value="${esc(c.paceT||.25)}"></div></div>
   <div class="field" style="margin-top:4px"><label for="sAlert">Rest alert</label><select id="sAlert" data-a="cfgs" data-v="alert">${[['on','Sound + vibrate'],['lock','Also when phone is locked'],['off','Vibrate only']].map(([k,l])=>`<option value="${k}" ${(c.alert||'on')===k?'selected':''}>${l}</option>`).join('')}</select></div>
   <p class="tiny muted" style="margin:6px 0 0">${(c.alert||'on')==='lock'?'Plays a silent track while you rest so the beep still goes off with the screen locked. On iPhone this pauses your music during rest.':'Beeps over your music when the app is open. Pick "Also when phone is locked" if you lock your phone between sets.'}</p></div>`;
-  h+=`<div class="card"><h2 style="margin-bottom:6px">Your data</h2><p class="small muted" style="margin:0 0 12px">Saved in this browser on this device. Tap Backup now and then to keep a copy.</p><div class="grid2"><button class="btn sm" data-a="exp">${ic('dl')} Backup</button><button class="btn sm" data-a="imp">${ic('up2')} Restore</button><button class="btn sm" data-a="csv" style="grid-column:1/-1">Import Strong CSV</button></div></div>`;
+  h+=`<div class="card"><h2 style="margin-bottom:6px">Your data</h2><p class="small muted" style="margin:0 0 12px">Saved in this browser on this device. Tap Backup now and then to keep a copy.</p><div class="grid2"><button class="btn sm" data-a="exp">${ic('dl')} Backup</button><button class="btn sm" data-a="imp">${ic('up2')} Restore</button><button class="btn sm" data-a="csv" style="grid-column:1/-1">${ic('up2')} Import Strong CSV</button></div></div>`;
   return h}
 
 /* ---------- interactive charts ---------- */
@@ -943,7 +943,7 @@ const curIdx=e=>{if(e.cur!=null&&e.s[e.cur])return e.cur;const i=e.s.findIndex(s
 function renderWo(){const A=S.active;if(!A)return;const wo=$('#wo');const n=A.ex.length;if(!(slide>=0))slide=0;slide=Math.max(0,Math.min(slide,n));
   const done=A.ex.reduce((a,e)=>a+e.s.filter(s=>s.done).length,0),tot=A.ex.reduce((a,e)=>a+e.s.length,0);
   const prevTop=wo.querySelector('.deck')?[...wo.querySelectorAll('.slide')].map(s=>s.scrollTop):[];
-  wo.innerHTML=`<div class="wo-head"><div class="in"><button class="ib" data-a="wo-min" aria-label="Minimise">${ic('down')}</button><div class="sp"><div class="t">${esc(A.type)} · ${esc(GYMS[A.gym])}</div><div class="el"><span class="el-live">${clock((Date.now()-A.t)/1000)}</span> · ${done}/${plu(tot,'set')}</div></div><button class="ib" data-a="wo-list" aria-label="All exercises">${ic('grid')}</button><button class="btn sm fin" data-a="wo-finish">Finish</button></div>
+  wo.innerHTML=`<div class="wo-head"><div class="in"><button class="ib" data-a="wo-min" aria-label="Minimise">${ic('down')}</button><div class="sp"><div class="t">${esc(A.type)} · ${esc(GYMS[A.gym])}</div><div class="el"><span class="el-live">${clock((Date.now()-A.t)/1000)}</span> · ${done}/${plu(tot,'set')}</div></div><button class="ib" data-a="wo-list" aria-label="All exercises">${ic('grid')}</button><button class="btn sm fin" data-a="wo-finish">${ic('check',18)}Finish</button></div>
   <div class="segs">${A.ex.map((e,i)=>{const d=e.s.filter(s=>s.done).length;const p=e.s.length?d/e.s.length:0;return `<button class="${p>=1?'done':p>0?'part':''} ${i===slide?'cur':''}" style="--p:${Math.round(p*100)}%" data-a="goslide" data-v="${i}" aria-label="${esc(e.n)}"></button>`}).join('')}<button class="${slide===n?'cur':''}" style="flex:.4" data-a="goslide" data-v="${n}" aria-label="Finish page"></button></div></div>
   <div class="deck" id="deck">${A.ex.map((e,i)=>slideHtml(e,i,n)).join('')}${endSlide()}</div>
   <div class="wo-nav"><div class="in" id="woBot">${botHtml()}</div></div>`;
@@ -951,7 +951,7 @@ function renderWo(){const A=S.active;if(!A)return;const wo=$('#wo');const n=A.ex
   clearTimeout(window._dkT);dk.addEventListener('scroll',()=>{clearTimeout(window._dkT);window._dkT=setTimeout(()=>{if(!dk.isConnected||!dk.clientWidth||!S.active)return;const i=Math.max(0,Math.min(Math.round(dk.scrollLeft/dk.clientWidth),S.active.ex.length));if(i!==slide){slide=i;if(S.active){S.active.slide=i;persist()}updSegs()}},90)},{passive:true})}
 function updSegs(){const A=S.active;if(!A)return;const n=A.ex.length;document.querySelectorAll('.segs button').forEach((b,i)=>b.classList.toggle('cur',i===slide));
   const bb=$('#woBot');if(bb)bb.innerHTML=botHtml()}
-function botHtml(){const A=S.active;if(!A)return '';const n=A.ex.length;if(slide>=n)return `<button class="btn red full logbtn" data-a="wo-finish">${ic('check',24)} Finish workout</button>`;
+function botHtml(){const A=S.active;if(!A)return '';const n=A.ex.length;if(slide>=n)return `<button class="btn fin full logbtn" data-a="wo-finish">${ic('check',24)} Finish workout</button>`;
   const e=A.ex[slide];const ci=curIdx(e);if(ci<0)return slide<n-1?`<button class="btn full logbtn" data-a="goslide" data-v="${slide+1}">Next exercise ${ic('right',22)}</button>`:`<button class="btn red full logbtn" data-a="goslide" data-v="${n}">Wrap up ${ic('right',22)}</button>`;
   const c=e.s[ci];return `<button class="btn red full logbtn" data-a="log" data-i="${slide}">${ic('check',24)} ${c.done?'Save set '+(ci+1):'Log set '+(ci+1)+' of '+e.s.length}</button>`}
 function goSlide(i){const A=S.active;if(!A)return;i=Math.max(0,Math.min(i,A.ex.length));slide=i;A.slide=i;persist();const dk=$('#deck');if(dk)dk.scrollTo({left:i*dk.clientWidth,behavior:RM?'auto':'smooth'});updSegs()}
