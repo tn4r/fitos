@@ -378,6 +378,17 @@ nav.tabs .ctab{color:var(--mute)}
 .seg .g-anytime.on{background:var(--s3);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .seg .g-anytime span{font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--cond)}
 .seg .g-anytime:not(.on){color:var(--mute)}
+/* Gym switch on the Gym tab: the only place the gyms' own colours appear (Revo red #DD2B32 from revofitness.com.au, Anytime purple) */
+.gtrack{position:relative;display:grid;grid-template-columns:1fr 1fr;height:56px;border-radius:999px;background:var(--s1);border:1px solid var(--line);padding:4px;margin-bottom:12px}
+.gthumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(150deg,#dd2b32,#ad212d);box-shadow:0 4px 14px -4px #dd2b32;transition:transform var(--t3) var(--ease),box-shadow var(--t3) var(--ease)}
+.gthumb::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(150deg,#8a4fc0,#5e2d8c);opacity:0;transition:opacity var(--t3) var(--ease)}
+.gtrack[data-g="anytime"] .gthumb{transform:translateX(100%);box-shadow:0 4px 14px -4px #8a4fc0}.gtrack[data-g="anytime"] .gthumb::after{opacity:1}
+.gtrack button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;font:700 18px var(--cond);text-transform:uppercase;letter-spacing:.08em;color:var(--mute);transition:color var(--t3) var(--ease)}
+.gtrack button:active{transform:scale(.97)}
+.gtrack i{width:8px;height:8px;border-radius:50%;transition:background var(--t3) var(--ease)}
+.gtrack .g-revo i{background:#dd2b32}.gtrack .g-anytime i{background:#8a4fc0}
+.gtrack[data-g="revo"] .g-revo{color:#fcf9f1}.gtrack[data-g="anytime"] .g-anytime{color:#fff}
+.gtrack[data-g="revo"] .g-revo i,.gtrack[data-g="anytime"] .g-anytime i{background:#fff}
 
 .xhead{gap:12px;margin:2px 0 4px}.xhead .xbox.big{width:56px;height:56px;border-radius:14px}
 .xhead h2.big{flex:1;min-width:0;font-size:24px;line-height:1.08;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -724,6 +735,7 @@ const caliDoor=()=>{const b=window.CaliBanner?window.CaliBanner():'';if(b)return
 const head=t=>{const n=new Date();return `<div class="top"><div class="date">${esc(DAYF[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()])}</div><div class="sync" id="sync"><i></i></div></div>`};
 function ringSvg(p,col,r=40,sw=9){const C=2*Math.PI*r;return `<svg viewBox="0 0 ${2*r+sw} ${2*r+sw}"><circle cx="${r+sw/2}" cy="${r+sw/2}" r="${r}" fill="none" stroke="var(--s3)" stroke-width="${sw}"/><circle cx="${r+sw/2}" cy="${r+sw/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.max(0,Math.min(1,p)))).toFixed(1)}"/></svg>`}
 
+let gymShown=null; /* last gym drawn, so the pill can slide from it */
 function vToday(){
   const now=new Date();const type=todayType||typeFor(now);const gym=S.config.gym;
   const plan=type==='rest'?[]:(S.config.plans[gym]?.[type]||[]);
@@ -741,7 +753,8 @@ function vToday(){
   {const tk=ymd(now);const te=S.body.e[tk];if(te&&te.w)h+=`<div class="qw done"><span class="ok">${ic('check',16)}</span><span class="sp">Weighed in today</span><b>${fmtW(te.w)} kg</b></div>`;else{const lw=b.last?b.last.w:'';const ago=b.last?Math.round((parseYmd(ymd(now))-b.last.t)/864e5):null;
     h+=`<div class="qp"><span class="sp"><b>Morning weigh-in</b><span class="tiny muted">${ago!=null?(ago===0?'last: today':ago===1?'last: yesterday':'last: '+ago+' days ago')+' · '+fmtW(lw)+' kg':'first weigh-in'}</span></span><button class="paste" data-a="rpaste">${ic('clip')}Paste Renpho report</button><button class="lnk" data-a="qtype" aria-expanded="false">Type weight instead</button><div class="qw" id="qwRow" hidden><input id="qw" inputmode="decimal" placeholder="${lw!==''?fmtW(lw):'kg'}" aria-label="Weight in kg"><span class="u">kg</span><button class="btn sm red" data-a="qweigh">Save</button></div></div>`}}
   h+=`<div class="chips" style="margin-bottom:12px">${[...TYPES,'rest'].map(t=>`<button class="chip ${t===type?'on':''}" data-a="ttype" data-v="${t}">${t}</button>`).join('')}</div>`;
-  h+=`<div class="seg" style="margin-bottom:12px">${Object.entries(GYMS).map(([k,l])=>`<button class="gb g-${k} ${gym===k?'on':''}" data-a="gym" data-v="${k}"><span>${l}</span></button>`).join('')}</div>`;
+  h+=`<div class="gtrack" id="gymTrack" data-g="${gymShown&&GYMS[gymShown]?gymShown:gym}" role="group" aria-label="Gym"><span class="gthumb" aria-hidden="true"></span>${Object.keys(GYMS).map(k=>`<button class="g-${k}" data-a="gym" data-v="${k}" aria-pressed="${gym===k}"><i></i>${GYMS[k]}</button>`).join('')}</div>`;
+  if(gymShown!==gym)setTimeout(()=>{const t=$('#gymTrack');if(t){t.offsetWidth;t.dataset.g=gym}gymShown=gym},20);
   if(type!=='rest'){
     const mm=muscleMap(plan);
     if(mm.count)h+=`<div class="card"><div class="mmap"><div>${mm.svg}</div><div><h2 style="margin-bottom:4px">Muscles today</h2><p class="tiny muted" style="margin:0 0 12px">${plu(plan.length,'exercise')} · ${plu(plan.length*2,'working set')}</p><div class="mlist">${mm.names}</div></div></div></div>`;
