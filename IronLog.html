@@ -896,7 +896,7 @@ function bodyStats(){const es=Object.entries(S.body.e||{}).map(([k,v])=>Object.a
   return{es,last,avg,avgAt,rate,toGo,need,weeks,pr,eta}}
 
 /* last field: 1 = going up is progress for the bulk (green when up, yellow when down), 0 = neutral grey */
-const CM=[['bf','Body fat','%',1,0],['lean','Lean mass','kg',1,1],['mm','Muscle','kg',1,1],['sm','Skeletal','%',1,1],['bw','Body water','%',1,0],['vf','Visceral fat','',0,0],['pr','Protein','%',1,0],['bone','Bone','kg',2,0],['bmr','BMR','kcal',0,0],['bmi','BMI','',1,0],['sf','Subcut. fat','%',1,0],['ma','Metabolic age','',0,0]];
+const CM=[['bf','Body fat','%',0,0],['lean','Lean mass','kg',0,1],['mm','Muscle','kg',0,1],['sm','Skeletal','%',0,1],['bw','Body water','%',0,0],['vf','Visceral fat','',0,0],['pr','Protein','%',0,0],['bone','Bone','kg',1,0],['bmr','BMR','kcal',0,0],['bmi','BMI','',1,0],['sf','Subcut. fat','%',0,0],['ma','Metabolic age','',0,0]];
 let compMet='bf',compRange='3m';
 const cmVal=(o,k)=>k==='lean'?(o.w&&o.bf!=null?o.w*(1-o.bf/100):null):(o[k]!=null?+o[k]:null);
 function compHist(){const b=bodyStats();const has=CM.filter(([k])=>b.es.some(x=>cmVal(x,k)!=null));if(!has.length)return '';if(!has.some(m=>m[0]===compMet))compMet=has[0][0];
@@ -907,13 +907,13 @@ function compHist(){const b=bodyStats();const has=CM.filter(([k])=>b.es.some(x=>
 function compCard(){const E=Object.entries(S.body.e).filter(([d,o])=>o&&o.bf!=null).sort((a,b)=>a[0]<b[0]?-1:1);if(!E.length)return '';
   const [ld,L]=E[E.length-1];const t0=parseYmd(ld).getTime();const ref=[...E].reverse().find(([d])=>parseYmd(d).getTime()<=t0-25*864e5);const R=ref?ref[1]:null;
   const lean=o=>o.w&&o.bf!=null?o.w*(1-o.bf/100):null;
-  const M=[['Body fat','bf','%',1,0],['Lean mass','lean','kg',1,1],['Muscle','mm','kg',1,1],['Skeletal','sm','%',1,1],['Visceral fat','vf','',0,0],['BMR','bmr','kcal',0,0],['Body water','bw','%',1,0],['Subcut. fat','sf','%',1,0],['Met. age','ma','',0,0]];
+  const M=[['Body fat','bf','%',0,0],['Lean mass','lean','kg',0,1],['Muscle','mm','kg',0,1],['Skeletal','sm','%',0,1],['Visceral fat','vf','',0,0],['BMR','bmr','kcal',0,0],['Body water','bw','%',0,0],['Subcut. fat','sf','%',0,0],['Met. age','ma','',0,0]];
   const val=(o,k)=>k==='lean'?lean(o):o[k];
   const tiles=M.map(([lab,k,u,dp,good])=>{const v=val(L,k);if(v==null)return '';const pv=R?val(R,k):null;const d=pv!=null?v-pv:null;
     const cl=d==null||Math.abs(d)<(dp?.05:.5)?'muted':good===0?'muted':(d>0)===(good>0)?'up':'dn';
     const pts=E.slice(-12).map(([,o])=>val(o,k)).filter(x=>x!=null);let sp='';if(pts.length>2){const lo=Math.min(...pts),hi=Math.max(...pts),rg=hi-lo||1;sp=`<svg class="csp" viewBox="0 0 60 18" preserveAspectRatio="none"><polyline points="${pts.map((y,i)=>(i/(pts.length-1)*60).toFixed(1)+','+(16-(y-lo)/rg*14).toFixed(1)).join(' ')}"/></svg>`}
     return `<div class="ct" role="button" data-a="cmet" data-v="${k}" data-go="1"><span class="cl">${lab}</span><b>${dp?v.toFixed(1):Math.round(v)}<small>${u?' '+u:''}</small></b><span class="cd ${cl}">${d==null||Math.abs(d)<(dp?.05:.5)?'–':(d>0?'▲ ':'▼ ')+(dp?Math.abs(d).toFixed(1):Math.round(Math.abs(d)))}</span>${sp}</div>`}).join('');
-  const pd=parseYmd(ld);return `<div class="card comp"><div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">Body composition</h2><span class="tiny muted">${pd.getDate()} ${MON[pd.getMonth()]}${R?' · vs 4 weeks before':''}</span></div><div class="cgrid">${tiles}</div><p class="tiny muted" style="margin:8px 0 0"><span class="up">Green</span>: muscle going up, good for your bulk. <span class="dn">Amber</span>: muscle going down. Grey: for info.</p></div>`}
+  const pd=parseYmd(ld);return `<div class="card comp"><div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">Body composition</h2><span class="tiny muted">${pd.getDate()} ${MON[pd.getMonth()]}${R?' · vs 4 weeks before':''}</span></div><div class="cgrid">${tiles}</div><p class="tiny muted" style="margin:8px 0 0"><span class="up">Green</span>: muscle going up, good for your bulk. <span class="dn">Amber</span>: muscle going down. Grey: for info. Scale readings are estimates (about ±2–3%), so they're rounded.</p></div>`}
 function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-bottom:12px">Body</h1>';
   h+=`<div class="grid2" style="margin-bottom:12px"><button class="btn red" data-a="scan">${ic('cam')} Scan Renpho</button><button class="btn" data-a="manual">${ic('plus')} Add by hand</button></div>`;
   if(!b.last)return h+`<div class="card empty">Screenshot your Renpho report, tap Scan Renpho and paste it. The app reads the numbers for you to check and save.</div><button class="btn sm full" data-a="rcsv">${ic('up2')} Import Renpho history (CSV)</button>`;
@@ -1184,7 +1184,7 @@ let holoLayer=0,holo=null,bodyBinP=null;
 const loadBody=()=>bodyBinP=bodyBinP||fetch('fitos-body.bin').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).catch(e=>{bodyBinP=null;throw e});
 function setsWeek(){const t0=Date.now()-7*864e5;const c={};let n=0;for(const w of allW()){if(w.t<t0)continue;for(const e of w.ex){const k=(e.s||[]).filter(x=>!x.d&&(+x.r>0||+x.w>0)).length;if(!k)continue;n+=k;const d=detailFor(e.n);for(const g of d.m)c[g]=(c[g]||0)+k;for(const g of d.h)c[g]=(c[g]||0)+k/2}}return{c,n}}
 /* key, label, unit, decimals, 1 = going up is bulk progress (green) */
-const HS=[['w','Weight','kg',2,1],['bf','Body fat','%',1,0],['mm','Muscle','kg',1,1],['bone','Bone','kg',2,0],['bw','Water','%',1,0],['bmr','BMR','kcal',0,0],['vf','Visceral fat','',0,0],['pr','Protein','%',1,0],['sm','Skeletal muscle','%',1,1],['sf','Subcut. fat','%',1,0],['ma','Metabolic age','',0,0]];
+const HS=[['w','Weight','kg',1,1],['bf','Body fat','%',0,0],['mm','Muscle','kg',0,1],['bone','Bone','kg',1,0],['bw','Water','%',0,0],['bmr','BMR','kcal',0,0],['vf','Visceral fat','',0,0],['pr','Protein','%',0,0],['sm','Skeletal muscle','%',0,1],['sf','Subcut. fat','%',0,0],['ma','Metabolic age','',0,0]];
 const HLEG=[s=>s.n?`<span class="hk"></span>Red: muscles trained in the last 7 days. Brighter means more sets (${plu(Math.round(s.n),'set')}).`:'No sets logged in the last 7 days, so no muscles are lit.',
   (s,L)=>`Skeleton for reference.${L.bone!=null?' Your bone mass: '+fmtW(L.bone)+' kg.':''}`,
   (s,L)=>L.bf!=null?`Haze strength follows your body fat, ${(+L.bf).toFixed(1)}%. Renpho does not measure where fat sits, so it is even.`:'No body fat reading yet.'];
