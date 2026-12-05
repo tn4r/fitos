@@ -255,6 +255,8 @@ a.btn{color:inherit;text-decoration:none;display:flex;align-items:center;justify
 .toast{position:fixed;left:50%;top:calc(var(--st) + 14px);transform:translate(-50%,-90px);z-index:70;background:var(--ink);color:var(--bg);font-weight:600;padding:10px 18px;border-radius:999px;transition:transform .25s;max-width:calc(100% - 32px);text-align:center}
 .toast.on{transform:translate(-50%,0)}
 .empty{text-align:center;color:var(--mute);padding:28px 10px}
+.empty .eic{width:48px;height:48px;border-radius:14px;margin:0 auto 12px;display:grid;place-items:center;background:var(--s2);color:var(--ink)}
+.empty b{display:block;color:var(--ink);font:700 24px/1.1 var(--cond)}.empty p{margin:4px 0 16px}
 .scan{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;display:grid;gap:8px;justify-items:center;width:100%}
 .prog{height:6px;border-radius:3px;background:var(--s2);overflow:hidden;margin-top:10px}
 .prog i{display:block;height:100%;background:var(--red)}
@@ -710,7 +712,7 @@ function vToday(){
   let ring;if(b.last){const cur=b.avg??b.last.w;const st=b.es[0].w;const p=goal>st?(cur-st)/(goal-st):1;ring=`<div class="ring" title="Progress to goal weight">${ringSvg(p,'var(--grn)')}<div class="in"><b>${cur.toFixed(1)}</b><span>of ${fmtW(goal)} kg</span></div></div>`}
   else ring=`<div class="ring">${ringSvg(planN?doneN/planN:0,'var(--red)')}<div class="in"><b>${doneN}/${planN}</b><span>this week</span></div></div>`;
   let h=head(DAYF[now.getDay()]+' '+now.getDate()+' '+MON[now.getMonth()]);const stk=wstreak();const wkN=new Set(ws.filter(w=>w.t>=mon.getTime()).map(w=>w.date)).size;
-  h+=`<div style="margin:-4px 0 4px;display:flex;gap:8px;flex-wrap:wrap"><span class="flame"><span class="fe">🔥</span>${stk} week streak</span><span class="flame" style="color:var(--mute)">${wkN} workout${wkN===1?'':'s'} this week</span></div>`;
+  h+=`<div style="margin:-4px 0 4px;display:flex;gap:8px;flex-wrap:wrap">${stk?`<span class="flame"><span class="fe">🔥</span>${stk} week streak</span>`:''}<span class="flame" style="color:var(--mute)">${wkN} workout${wkN===1?'':'s'} this week</span></div>`;
   if(S.active)h+=`<button class="banner" data-a="resume"><div class="sp"><div class="tiny" style="opacity:.85">Workout in progress</div><b style="text-transform:capitalize">${esc(S.active.type)} · ${esc(GYMS[S.active.gym]||'')} · <span class="el-live">${dur(Date.now()-S.active.t)}</span></b></div>${ic('right',22)}</button><button class="btn sm" data-a="wo-discard" style="margin:-4px 0 12px;color:#ff8a80">${ic('x',16)} Cancel workout</button>`;
   h+=`<div class="hero"><h1>${type==='rest'?'Rest day':esc(type)}</h1>${ring}</div>`;if(type!=='rest')h+=caliDoor();
   {const dw=now.getDay();if(dw===0||dw===1){const m=monOf(now);if(dw===1)m.setDate(m.getDate()-7);if(S.config.ckSeen!==ymd(m))h+=`<button class="ckban" data-a="ckopen" data-v="${ymd(m)}"><span class="e">${ic('list',17)}</span><span class="sp"><b>Weekly check-in ready</b><span>${dw===1?'How last week went':'How this week is going'}</span></span>${ic('right')}</button>`}}
@@ -788,7 +790,7 @@ function strengthIndex(){const ws=allW();if(!ws.length)return[];const keys=liftK
   return out}
 let progDay=null;
 function vProgress(){let h=head('Progress')+'<h1 style="margin-bottom:12px">Progress</h1>';const ws=allW();
-  if(!ws.length)return h+'<div class="empty">Log a workout to see your progress.</div>';
+  if(!ws.length)return h+`<div class="card empty"><span class="eic">${ic('chart',24)}</span><b>No workouts yet</b><p>Log your first workout. Your strength trend and PRs show up here.</p><button class="btn red" data-a="tab" data-v="today">${ic('dumb')} Go to today's workout</button></div>`;
   const si=strengthIndex();const sp=si.filter(p=>p.x>=Date.now()-RANGES[progRange]*864e5);const base=sp.length?sp[0].y:100;const lastV=si.length?si[si.length-1].y:100;
   const gain=sp.length?(lastV/base-1)*100:0;const gainAll=(lastV/100-1)*100;
   h+=`<div class="card"><div class="idx"><span class="tiny muted" style="font-weight:600">Overall strength</span><div class="row" style="align-items:baseline;gap:10px;margin-top:2px"><b class="up">${sgn(gain,0)}%</b><span class="muted small">in ${progRange==='all'?'total':'the last '+({'1m':'month','3m':'3 months','6m':'6 months','1y':'year'}[progRange])}</span></div><p class="tiny muted" style="margin:4px 0 0">Average change in estimated max across all your lifts. ${gainAll>0?`Up ${Math.round(gainAll)}% since you started.`:''}</p></div>
