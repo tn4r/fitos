@@ -389,7 +389,12 @@ nav.tabs .ctab{color:var(--mute)}
 .qw{display:flex;align-items:center;gap:12px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:12px 12px 12px 16px;margin-bottom:12px}
 .qw .sp{display:flex;flex-direction:column;line-height:1.2}.qw input{width:84px;height:44px;text-align:center;font:700 20px var(--cond);border-radius:8px;padding:0}
 .qw .u{color:var(--mute);font-weight:600;margin-left:-4px}.qw .btn.sm{height:44px;padding:0 16px}
-.qw.done{padding:12px 16px;color:var(--mute)}.qw.done .ok{color:var(--grn);display:grid}.qw.done b{color:var(--ink)}
+.qw.done{padding:12px 16px;color:var(--mute)}
+.qp{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}.qp .sp{display:flex;flex-direction:column;line-height:1.2;margin-bottom:12px}
+.qp .paste{width:100%;height:64px;border-radius:14px;border:1px dashed #4a5058;background:var(--s2);display:flex;align-items:center;justify-content:center;gap:8px;font:700 20px var(--cond);text-transform:uppercase;letter-spacing:.04em;transition:transform var(--t1) var(--ease)}.qp .paste:active{transform:scale(.98)}.qp .paste .i{color:var(--red);width:22px;height:22px}
+.qp .lnk{display:block;margin:8px auto 0;min-height:44px;padding:0 12px;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}.qp .qw{margin:4px 0 0;padding:0;border:0;background:none}.qp .qw[hidden]{display:none}
+.pv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}.pv div{background:var(--s2);border-radius:14px;padding:8px 12px;line-height:1.25}.pv span{display:block;font-size:12px;color:var(--mute)}.pv b{font:700 20px var(--cond)}.pv i{font-style:normal;font-size:12px;color:var(--mute);margin-left:4px}
+.b3{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}.qw.done .ok{color:var(--grn);display:grid}.qw.done b{color:var(--ink)}
 .tgt{font-weight:700}
 .grid2>.btn{padding:0 12px;white-space:nowrap}
 
@@ -438,7 +443,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const IC={rings:'<circle cx="8" cy="15" r="5"/><circle cx="16" cy="15" r="5"/><path d="M8 10V3M16 10V3"/>',
+const IC={clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',rings:'<circle cx="8" cy="15" r="5"/><circle cx="16" cy="15" r="5"/><path d="M8 10V3M16 10V3"/>',
 check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
 home:'<path d="M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z"/>',dumb:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
 chart:'<path d="M3 17l5-5 4 3 8-8M15 7h5v5"/>',body:'<path d="M5 20h14M7 20l1.5-9h7L17 20M12 7.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/>',
@@ -734,7 +739,7 @@ function vToday(){
   h+=`<div class="hero"><h1>${type==='rest'?'Rest day':esc(type)}</h1>${ring}</div>`;if(type!=='rest')h+=caliDoor();
   {const dw=now.getDay();if(dw===0||dw===1){const m=monOf(now);if(dw===1)m.setDate(m.getDate()-7);if(S.config.ckSeen!==ymd(m))h+=`<button class="ckban" data-a="ckopen" data-v="${ymd(m)}"><span class="e">${ic('list',17)}</span><span class="sp"><b>Weekly check-in ready</b><span>${dw===1?'How last week went':'How this week is going'}</span></span>${ic('right')}</button>`}}
   {const tk=ymd(now);const te=S.body.e[tk];if(te&&te.w)h+=`<div class="qw done"><span class="ok">${ic('check',16)}</span><span class="sp">Weighed in today</span><b>${fmtW(te.w)} kg</b></div>`;else{const lw=b.last?b.last.w:'';const ago=b.last?Math.round((parseYmd(ymd(now))-b.last.t)/864e5):null;
-    h+=`<div class="qw"><span class="sp"><b>Weigh in</b><span class="tiny muted">${ago!=null?(ago===1?'last: yesterday':'last: '+ago+' days ago'):'first weigh-in'}</span></span><input id="qw" inputmode="decimal" placeholder="${lw!==''?fmtW(lw):'kg'}" aria-label="Weight in kg"><span class="u">kg</span><button class="btn sm red" data-a="qweigh">Save</button></div>`}}
+    h+=`<div class="qp"><span class="sp"><b>Morning weigh-in</b><span class="tiny muted">${ago!=null?(ago===0?'last: today':ago===1?'last: yesterday':'last: '+ago+' days ago')+' · '+fmtW(lw)+' kg':'first weigh-in'}</span></span><button class="paste" data-a="rpaste">${ic('clip')}Paste Renpho report</button><button class="lnk" data-a="qtype" aria-expanded="false">Type weight instead</button><div class="qw" id="qwRow" hidden><input id="qw" inputmode="decimal" placeholder="${lw!==''?fmtW(lw):'kg'}" aria-label="Weight in kg"><span class="u">kg</span><button class="btn sm red" data-a="qweigh">Save</button></div></div>`}}
   h+=`<div class="chips" style="margin-bottom:12px">${[...TYPES,'rest'].map(t=>`<button class="chip ${t===type?'on':''}" data-a="ttype" data-v="${t}">${t}</button>`).join('')}</div>`;
   h+=`<div class="seg" style="margin-bottom:12px">${Object.entries(GYMS).map(([k,l])=>`<button class="gb g-${k} ${gym===k?'on':''}" data-a="gym" data-v="${k}"><span>${l}</span></button>`).join('')}</div>`;
   if(type!=='rest'){
@@ -854,7 +859,7 @@ function bodyStats(){const es=Object.entries(S.body.e||{}).map(([k,v])=>Object.a
   return{es,last,avg,avgAt,rate,toGo,need,weeks,pr,eta}}
 
 /* last field: 1 = going up is progress for the bulk (green when up, yellow when down), 0 = neutral grey */
-const CM=[['bf','Body fat','%',1,0],['lean','Lean mass','kg',1,1],['mm','Muscle','kg',1,1],['sm','Skeletal','%',1,1],['bw','Body water','%',1,0],['vf','Visceral fat','',0,0],['pr','Protein','%',1,0],['bone','Bone','kg',2,0],['bmr','BMR','kcal',0,0],['bmi','BMI','',1,0]];
+const CM=[['bf','Body fat','%',1,0],['lean','Lean mass','kg',1,1],['mm','Muscle','kg',1,1],['sm','Skeletal','%',1,1],['bw','Body water','%',1,0],['vf','Visceral fat','',0,0],['pr','Protein','%',1,0],['bone','Bone','kg',2,0],['bmr','BMR','kcal',0,0],['bmi','BMI','',1,0],['sf','Subcut. fat','%',1,0],['ma','Metabolic age','',0,0]];
 let compMet='bf',compRange='3m';
 const cmVal=(o,k)=>k==='lean'?(o.w&&o.bf!=null?o.w*(1-o.bf/100):null):(o[k]!=null?+o[k]:null);
 function compHist(){const b=bodyStats();const has=CM.filter(([k])=>b.es.some(x=>cmVal(x,k)!=null));if(!has.length)return '';if(!has.some(m=>m[0]===compMet))compMet=has[0][0];
@@ -865,7 +870,7 @@ function compHist(){const b=bodyStats();const has=CM.filter(([k])=>b.es.some(x=>
 function compCard(){const E=Object.entries(S.body.e).filter(([d,o])=>o&&o.bf!=null).sort((a,b)=>a[0]<b[0]?-1:1);if(!E.length)return '';
   const [ld,L]=E[E.length-1];const t0=parseYmd(ld).getTime();const ref=[...E].reverse().find(([d])=>parseYmd(d).getTime()<=t0-25*864e5);const R=ref?ref[1]:null;
   const lean=o=>o.w&&o.bf!=null?o.w*(1-o.bf/100):null;
-  const M=[['Body fat','bf','%',1,0],['Lean mass','lean','kg',1,1],['Muscle','mm','kg',1,1],['Skeletal','sm','%',1,1],['Visceral fat','vf','',0,0],['BMR','bmr','kcal',0,0]];
+  const M=[['Body fat','bf','%',1,0],['Lean mass','lean','kg',1,1],['Muscle','mm','kg',1,1],['Skeletal','sm','%',1,1],['Visceral fat','vf','',0,0],['BMR','bmr','kcal',0,0],['Body water','bw','%',1,0],['Subcut. fat','sf','%',1,0],['Met. age','ma','',0,0]];
   const val=(o,k)=>k==='lean'?lean(o):o[k];
   const tiles=M.map(([lab,k,u,dp,good])=>{const v=val(L,k);if(v==null)return '';const pv=R?val(R,k):null;const d=pv!=null?v-pv:null;
     const cl=d==null||Math.abs(d)<(dp?.05:.5)?'muted':good===0?'muted':(d>0)===(good>0)?'up':'dn';
@@ -1059,7 +1064,7 @@ function tick(){if(rest){const left=(rest.end-Date.now())/1000;if(left<=0){if(!r
 setInterval(tick,1000);
 
 /* ---------- body / renpho ---------- */
-function weighSheet(k,v){v=v||{};const F=[['w','Weight (kg)'],['bf','Body fat (%)'],['mm','Muscle mass (kg)'],['sm','Skeletal muscle (%)'],['bw','Body water (%)'],['vf','Visceral fat'],['bmi','BMI'],['bone','Bone mass (kg)'],['pr','Protein (%)'],['bmr','BMR (kcal)']];
+function weighSheet(k,v){v=v||{};const F=[['w','Weight (kg)'],['bf','Body fat (%)'],['mm','Muscle mass (kg)'],['sm','Skeletal muscle (%)'],['bw','Body water (%)'],['vf','Visceral fat'],['bmi','BMI'],['bone','Bone mass (kg)'],['pr','Protein (%)'],['bmr','BMR (kcal)'],['sf','Subcutaneous fat (%)'],['ma','Metabolic age']];
   sheet(`<h2>${k&&S.body.e[k]&&!v._ai?'Edit weigh-in':v._ai?'Check and save':'Add weigh-in'}</h2>${v._ai?'<p class="small muted" style="margin-top:-8px">Read from your screenshot. Check every number and fix anything wrong before saving.</p>':''}
   <div class="grid2"><div class="field"><label for="wf_w">Weight (kg)</label><input id="wf_w" class="bigin" inputmode="decimal" value="${v.w!=null?esc(v.w):''}"></div><div class="field"><label for="wDate">Date</label><input id="wDate" type="date" max="${ymd(new Date())}" value="${esc(k||ymd(new Date()))}"></div></div><details class="more" ${F.slice(1).some(([f])=>v[f]!=null)?'open':''}><summary>More from Renpho (body fat, muscle…)</summary><div class="grid2">${F.slice(1).map(([f,l])=>`<div class="field"><label for="wf_${f}">${l}</label><input id="wf_${f}" inputmode="decimal" value="${v[f]!=null?esc(v[f]):''}"></div>`).join('')}</div></details>
   <div class="grid2">${k&&S.body.e[k]&&!v._ai?`<button class="btn" style="color:var(--red)" id="wDel">${ic('trash')} Delete</button>`:'<button class="btn" data-a="close">Cancel</button>'}<button class="btn red" id="wSave">Save</button></div>`);
@@ -1071,23 +1076,33 @@ async function scanImage(file){if(!file)return;if(typeof claude==='undefined'||!
   let sample=null;try{sample=await claude.use('sample')}catch(e){}
   if(!sample)return ocrScan(file);
   try{const r=await sample.json(`This image is a screenshot from the Renpho smart-scale app. Read the body measurements shown. Reply with only one JSON object with these keys, numbers only (no units), null when not shown:
-{"date":"YYYY-MM-DD or null","w":weight_kg,"bf":body_fat_percent,"mm":muscle_mass_kg,"sm":skeletal_muscle_percent,"bw":body_water_percent,"vf":visceral_fat,"bmi":bmi,"bone":bone_mass_kg,"pr":protein_percent,"bmr":bmr_kcal}
+{"date":"YYYY-MM-DD or null","w":weight_kg,"bf":body_fat_percent,"mm":muscle_mass_kg,"sm":skeletal_muscle_percent,"bw":body_water_percent,"vf":visceral_fat,"bmi":bmi,"bone":bone_mass_kg,"pr":protein_percent,"bmr":bmr_kcal,"sf":subcutaneous_fat_percent,"ma":metabolic_age}
 If the weight is in lb, convert it to kg. Today is ${ymd(new Date())}; if the screenshot shows a date without a year, use the current year.`,{images:[file],modelTier:'default'});
-    const o={_ai:1};for(const f of ['w','bf','mm','sm','bw','vf','bmi','bone','pr','bmr'])if(r&&r[f]!=null&&!isNaN(+r[f]))o[f]=+r[f];
-    const d=r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:ymd(new Date());weighSheet(d,o)}
+    const o={_ai:1};for(const f of ['w','bf','mm','sm','bw','vf','bmi','bone','pr','bmr','sf','ma'])if(r&&r[f]!=null&&!isNaN(+r[f]))o[f]=+r[f];
+    const d=r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:ymd(new Date());o.w?previewSheet(d,o):weighSheet(d,o)}
   catch(e){ocrScan(file)}}
 function pasteSheet(){sheet(`<h2>Renpho screenshot</h2><p class="small muted" style="margin-top:-8px">Copy your Renpho report screenshot, tap the box, then Paste.</p><div class="scan" id="pz" contenteditable="true" role="textbox" aria-label="Paste screenshot here" style="min-height:130px;cursor:text;outline:none">${ic('cam',28)}<b>Tap here, then Paste</b><span class="tiny muted">Long-press on a phone to see Paste</span></div><button class="btn full" style="margin-top:12px" data-a="pickimg">Or choose the image</button>`);
   const pz=$('#pz');pz.addEventListener('beforeinput',e=>{if(e.inputType!=='insertFromPaste')e.preventDefault()});
-  pz.addEventListener('paste',e=>{const f=imgFromPaste(e);e.preventDefault();if(f)scanImage(f);else toast('No image found. Copy the screenshot first.')});}
+  pz.addEventListener('paste',e=>{const f=imgFromPaste(e);e.preventDefault();if(f)return scanImage(f);const r=parseRenpho(e.clipboardData?.getData('text')||'');if(r.o.w)previewSheet(r.date||ymd(new Date()),r.o);else toast('No Renpho report found. Copy the report picture first.')});}
+/* Big paste button: read the clipboard straight away; if the browser says no, open the paste box instead. */
+async function pasteRenpho(){try{const items=await navigator.clipboard.read();for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t){const bl=await it.getType(t);return scanImage(new File([bl],'renpho.png',{type:t}))}}
+  for(const it of items)if(it.types.includes('text/plain')){const r=parseRenpho(await (await it.getType('text/plain')).text());if(r.o.w)return previewSheet(r.date||ymd(new Date()),r.o)}toast('No Renpho report on the clipboard. Copy it first.')}catch(e){}pasteSheet()}
+const PVF=[['w','Weight','kg',2],['bf','Body fat','%',1],['mm','Muscle mass','kg',1],['sm','Skeletal muscle','%',1],['bw','Body water','%',1],['bone','Bone mass','kg',2],['pr','Protein','%',1],['vf','Visceral fat','',0],['bmr','BMR','kcal',0],['bmi','BMI','',1],['sf','Subcutaneous fat','%',1],['ma','Metabolic age','',0]];
+function previewSheet(d,o){const prevK=Object.keys(S.body.e).filter(k=>k<d&&S.body.e[k]&&S.body.e[k].w).sort().pop();const P=prevK?S.body.e[prevK]:null;const pd=parseYmd(d),qd=prevK?parseYmd(prevK):null;
+  const cells=PVF.filter(([k])=>o[k]!=null).map(([k,l,u,dp])=>{const v=+o[k],pv=P&&P[k]!=null?+P[k]:null;const dd=pv!=null?v-pv:null;const z=dd!=null&&Math.abs(dd)<Math.pow(10,-dp)/2;
+    return `<div><span>${l}</span><b>${v.toFixed(dp)}${u==='%'?'%':''}</b>${u&&u!=='%'?`<i>${u}</i>`:''}${dd!=null?`<i>${z?'same':(dd>0?'+':'')+mn(dd.toFixed(dp))}</i>`:''}</div>`}).join('');
+  sheet(`<h2>Check your report</h2><p class="tiny muted" style="margin-top:-8px">${pd.getDate()} ${MON[pd.getMonth()]}${qd?` · change since ${qd.getDate()} ${MON[qd.getMonth()]}`:''}</p><div class="pv">${cells}</div><div class="b3"><button class="btn" data-a="close">Cancel</button><button class="btn" id="pvEdit">Edit</button><button class="btn red" id="pvSave">Save</button></div>`);
+  $('#pvEdit').onclick=()=>weighSheet(d,Object.assign({},o,{_ai:1}));
+  $('#pvSave').onclick=()=>{weighSheet(d,Object.assign({},o,{_ai:1}));$('#wSave').click()}}
 function imgFromPaste(e){const it=[...(e.clipboardData?.items||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'));return it?it.getAsFile():(e.clipboardData?.files?.[0]||null)}
 document.addEventListener('paste',e=>{if(view!=='body'||e.target.closest&&e.target.closest('#pz,input,textarea'))return;const f=imgFromPaste(e);if(f){e.preventDefault();scanImage(f)}});
 const BSEED={"2026-07-30":{"w":51.8,"bf":6.5,"mm":46.0,"sm":60.5,"bw":67.6,"vf":1,"bmi":18.1,"bone":2.43,"pr":21.2,"bmr":1416},"2026-07-31":{"w":51.6,"bf":6.4,"mm":45.9,"sm":60.5,"bw":67.6,"vf":1,"bmi":18.1,"bone":2.42,"pr":21.3,"bmr":1413},"2026-08-01":{"w":52.0,"bf":6.6,"mm":46.1,"sm":60.4,"bw":67.5,"vf":1,"bmi":18.2,"bone":2.43,"pr":21.2,"bmr":1419},"2026-08-02":{"w":50.6,"bf":5.9,"mm":45.3,"sm":60.8,"bw":67.9,"vf":1,"bmi":17.7,"bone":2.38,"pr":21.6,"bmr":1399},"2026-08-08":{"w":53.4,"bf":7.4,"mm":47.0,"sm":59.9,"bw":66.9,"vf":2,"bmi":18.7,"bone":2.48,"pr":21.0,"bmr":1438},"2026-08-09":{"w":52.65,"bf":7.0,"mm":46.6,"sm":60.1,"bw":67.2,"vf":1,"bmi":18.4,"bone":2.45,"pr":21.3,"bmr":1428},"2026-08-29":{"w":50.95,"bf":6.0,"mm":45.5,"sm":60.7,"bw":67.9,"vf":1,"bmi":17.8,"bone":2.4,"pr":21.4,"bmr":1404},"2026-08-31":{"w":52.9,"bf":7.1,"mm":46.7,"sm":60.1,"bw":67.2,"vf":1,"bmi":18.5,"bone":2.46,"pr":21.1,"bmr":1431},"2026-09-01":{"w":51.65,"bf":6.4,"mm":45.9,"sm":60.4,"bw":67.5,"vf":1,"bmi":18.1,"bone":2.42,"pr":21.3,"bmr":1413},"2026-09-05":{"w":51.8,"bf":6.5,"mm":46.0,"sm":60.5,"bw":67.6,"vf":1,"bmi":18.1,"bone":2.43,"pr":21.2,"bmr":1416},"2026-09-06":{"w":54.4,"bf":7.9,"mm":47.7,"sm":59.5,"bw":66.5,"vf":2,"bmi":19.0,"bone":2.51,"pr":21.1,"bmr":1453},"2026-09-07":{"w":51.3,"bf":6.2,"mm":45.7,"sm":60.6,"bw":67.7,"vf":1,"bmi":18.0,"bone":2.41,"pr":21.3,"bmr":1408},"2026-09-15":{"w":53.05,"bf":7.2,"mm":46.8,"sm":59.9,"bw":67.0,"vf":1,"bmi":18.6,"bone":2.46,"pr":21.2,"bmr":1433},"2026-09-20":{"w":52.0,"bf":6.6,"mm":46.1,"sm":60.4,"bw":67.5,"vf":1,"bmi":18.2,"bone":2.43,"pr":21.2,"bmr":1419},"2026-09-25":{"w":53.95,"bf":7.7,"mm":47.3,"sm":59.6,"bw":66.6,"vf":2,"bmi":18.9,"bone":2.49,"pr":21.0,"bmr":1445},"2026-09-30":{"w":51.4,"bf":6.3,"mm":45.8,"sm":60.6,"bw":67.7,"vf":1,"bmi":18.0,"bone":2.41,"pr":21.3,"bmr":1410},"2026-10-01":{"w":51.95,"bf":6.6,"mm":46.1,"sm":60.3,"bw":67.4,"vf":1,"bmi":18.2,"bone":2.43,"pr":21.3,"bmr":1418},"2026-10-02":{"w":52.9,"bf":7.1,"mm":46.7,"sm":60.1,"bw":67.2,"vf":1,"bmi":18.5,"bone":2.46,"pr":21.1,"bmr":1431},"2026-10-04":{"w":53.65,"bf":7.5,"mm":47.1,"sm":59.7,"bw":66.7,"vf":2,"bmi":18.8,"bone":2.48,"pr":21.1,"bmr":1441},"2026-10-09":{"w":55.55,"bf":8.5,"mm":48.3,"sm":59.2,"bw":66.2,"vf":2,"bmi":19.4,"bone":2.55,"pr":20.9,"bmr":1469},"2026-10-10":{"w":54.85,"bf":8.1,"mm":47.9,"sm":59.4,"bw":66.3,"vf":2,"bmi":19.2,"bone":2.52,"pr":21.0,"bmr":1458},"2026-10-11":{"w":55.5,"bf":8.5,"mm":48.3,"sm":59.1,"bw":66.1,"vf":2,"bmi":19.4,"bone":2.54,"pr":20.9,"bmr":1468},"2026-10-17":{"w":53.05,"bf":7.2,"mm":46.8,"sm":59.9,"bw":67.0,"vf":1,"bmi":18.6,"bone":2.46,"pr":21.2,"bmr":1433},"2026-10-20":{"w":53.05,"bf":7.2,"mm":46.8,"sm":59.9,"bw":67.0,"vf":1,"bmi":18.6,"bone":2.46,"pr":21.2,"bmr":1433},"2026-10-24":{"w":54.1,"bf":7.7,"mm":47.4,"sm":59.6,"bw":66.6,"vf":2,"bmi":18.9,"bone":2.5,"pr":21.1,"bmr":1448},"2026-12-03":{"w":53.55,"bf":7.4,"mm":47.1,"sm":59.8,"bw":66.9,"vf":2,"bmi":18.7,"bone":2.48,"pr":21.1,"bmr":1441}};
 function csvRows(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);out.push(row)}return out.filter(r=>r.some(x=>x.trim()))}
 function parseRenphoCSV(t){const R=csvRows(t.replace(/^\ufeff/,''));if(R.length<2)return{};const hd=R[0].map(x=>x.trim().toLowerCase());const col=(re,bad)=>hd.findIndex(h=>re.test(h)&&!(bad&&bad.test(h)));
-  const ci={d:col(/^date/),tm:col(/^time/),w:col(/^weight\s*\((kg|lb)/),bf:col(/body fat (percentage|%)|^body fat\(%\)/),mm:col(/^muscle mass/),sm:col(/skeletal muscle (percentage|\(%\))/),bw:col(/body water (percentage|\(%\))/),vf:col(/visceral/),bmi:col(/^bmi/),bone:col(/^bone mass/),pr:col(/protein (percentage|\(%\))/),bmr:col(/^bmr/)};
+  const ci={d:col(/^date/),tm:col(/^time/),w:col(/^weight\s*\((kg|lb)/),bf:col(/body fat (percentage|%)|^body fat\(%\)/),mm:col(/^muscle mass/),sm:col(/skeletal muscle (percentage|\(%\))/),bw:col(/body water (percentage|\(%\))/),vf:col(/visceral/),bmi:col(/^bmi/),bone:col(/^bone mass/),pr:col(/protein (percentage|\(%\))/),bmr:col(/^bmr/),sf:col(/^subcutaneous/),ma:col(/^metabolic age/)};
   if(ci.d<0||ci.w<0)return{};const lb=/lb/.test(hd[ci.w]);const best={};
   for(const r of R.slice(1)){let m=String(r[ci.d]||'').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/),d;let Y,Mo,Dd;if(m){Y=+m[1];Mo=+m[2];Dd=+m[3]}else if(m=String(r[ci.d]||'').match(/(\d{1,2})\D(\d{1,2})\D(\d{4})/)){Y=+m[3];const a=+m[1],b2=+m[2];if(b2>12&&a<=12){Mo=a;Dd=b2}else{Dd=a;Mo=b2}}else continue;if(Mo<1||Mo>12||Dd<1||Dd>31)continue;d=Y+'-'+pad(Mo)+'-'+pad(Dd);
-    const o={};for(const k of ['w','bf','mm','sm','bw','vf','bmi','bone','pr','bmr']){if(ci[k]<0)continue;const v=parseFloat(String(r[ci[k]]).replace(',','.'));if(!isNaN(v))o[k]=v}if(!(o.w>0))continue;if(lb)o.w=+(o.w/2.20462).toFixed(2);
+    const o={};for(const k of ['w','bf','mm','sm','bw','vf','bmi','bone','pr','bmr','sf','ma']){if(ci[k]<0)continue;const v=parseFloat(String(r[ci[k]]).replace(',','.'));if(!isNaN(v))o[k]=v}if(!(o.w>0))continue;if(lb)o.w=+(o.w/2.20462).toFixed(2);
     const key=(Object.keys(o).length>2?'0':'1')+String(r[ci.tm]||'');if(!best[d]||key<best[d][0])best[d]=[key,o]}
   const out={};for(const [d,[,o]] of Object.entries(best))out[d]=o;return out}
 function mergeBody(m,quiet){let n=0;S.body.e=Object.assign({},S.body.e);for(const [d,o] of Object.entries(m))if(!S.body.e[d]){S.body.e[d]=o;n++}if(n){mark('body');render()}return n}
@@ -1101,7 +1116,7 @@ async function prepImg(file){const url=URL.createObjectURL(file);const img=await
 function parseRenpho(t){const L=t.replace(/(\d),(\d)/g,'$1.$2').replace(/[|]/g,' ').split(/\n/).map(s=>s.trim()).filter(Boolean);
   const numIn=s=>{const m=String(s).match(/(\d{1,4}(?:\.\d{1,2})?)/);return m?+m[1]:null};
   const get=(re,ok,bad,near)=>{for(let i=0;i<L.length;i++){const l=L[i];if(!re.test(l)||(bad&&bad.test(l)))continue;const m=l.match(re);const after=l.slice(m.index+m[0].length),before=l.slice(0,m.index);
-    for(const s of near?[after,L[i+1]||'']:[after,L[i+1]||'',before,L[i-1]||'']){for(const mm of String(s).matchAll(/(\d{1,4}(?:\.\d{1,2})?)/g)){const v=+mm[1];if(ok(v))return v}}}return null};
+    for(const s of near?[after,L[i+1]||'']:[after,L[i+1]||'',before,L[i-1]||'']){for(const mm of String(s).matchAll(/(\d{1,4}(?:\.\d{1,2})?)/g)){const v=+mm[1];if(ok(v))return v;if(!mm[1].includes('.')&&v>=100){if(ok(v/10))return v/10;if(ok(v/100))return v/100}}}}return null}; // OCR often drops the decimal point ("248kg" for 2.48)
   const o={};
   const wb=/free|fat|lean|ideal|standard|goal|change|control|target|optimal/i;o.w=get(/weight/i,v=>v>=25&&v<=200,wb,1)??get(/weight/i,v=>v>=25&&v<=200,wb);
   if(o.w==null){const m=[...t.matchAll(/(\d{2,3}(?:[.,]\d{1,2})?)\s*kg/gi)].map(x=>+x[1].replace(',','.')).find(v=>v>=25&&v<=200);if(m)o.w=m}
@@ -1114,6 +1129,7 @@ function parseRenpho(t){const L=t.replace(/(\d),(\d)/g,'$1.$2').replace(/[|]/g,'
   o.bone=get(/bone\s*mass/i,v=>v>=.5&&v<=6)??get(/bone/i,v=>v>=.5&&v<=6,/perc/i);
   o.pr=get(/protein\s*perc/i,v=>v>=5&&v<=30)??get(/protein/i,v=>v>=14&&v<=30,/mass|kg/i);
   o.bmr=get(/\bbmr\b|basal/i,v=>v>=800&&v<=3500);
+  o.sf=get(/subcut/i,v=>v>=1&&v<=60);o.ma=get(/metabolic\s*age/i,v=>v>=10&&v<=99);
   for(const k of Object.keys(o))if(o[k]==null)delete o[k];
   let date=null;const y=new Date().getFullYear();let m;
   if(m=t.match(/(20\d\d)[\/.-](\d{1,2})[\/.-](\d{1,2})/))date=[+m[1],+m[2],+m[3]];
@@ -1126,7 +1142,7 @@ async function ocrScan(file){sheet(`<h2>Reading screenshot</h2><div class="scan"
     const wk=await T.createWorker('eng',1,{logger:m=>{const b=$('#ocrBar');if(b&&m.status==='recognizing text')b.style.width=Math.round(5+m.progress*95)+'%'}});await wk.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});let r=await wk.recognize(c);let {o,date}=parseRenpho(r.data.text||'');
     if(!o.w){await wk.setParameters({tessedit_pageseg_mode:'11'});r=await wk.recognize(c);const q=parseRenpho(r.data.text||'');if(q.o.w){o=q.o;date=date||q.date}}wk.terminate();
     if(!o.w){weighSheet(date,Object.assign({_ai:1},o));toast("Couldn't find the weight. Type it in.");return}
-    weighSheet(date||ymd(new Date()),Object.assign({_ai:1},o))}
+    previewSheet(date||ymd(new Date()),Object.assign({_ai:1},o))}
   catch(e){weighSheet(null,{});toast(navigator.onLine?'Could not read it. Type it in instead.':'Needs internet the first time. Type it in for now.')}}
 
 /* ---------- smart coach ---------- */
@@ -1278,7 +1294,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case 'cforget':try{localStorage.removeItem('ironlog.gkey');localStorage.removeItem('ironlog.groq')}catch(e){}toast('Keys removed');coachSheet();break;
   case 'pday':progDay=v;render();break;case 'ckok':S.config.ckSeen=v;setCfg();closeSheet();render();break;case 'ckopen':{const m=parseYmd(v);sheet(weekCard(m,'Weekly check-in',1).replace('class="card ck"','class="ck"'))}break;case 'prange':progRange=v;render();break;
   case 'lift':{let g=b.dataset.g||null;if(!g&&b.dataset.g===undefined){const gs=new Set();for(const w of allW())for(const e of w.ex)if(e.n===v)for(const s of e.s){const x=effG(s,w);if(x)gs.add(x)}if(gs.size>1)g=S.config.gym}liftSheet(v,g);break}case 'lrange':liftRange=v;liftSheet($('#sheet').dataset.lift,$('#sheet').dataset.g);break;case 'lgym':liftSheet($('#sheet').dataset.lift,v);break;case 'qweigh':{const x=parseFloat(String(($('#qw')||{}).value||'').replace(',','.'));if(!(x>=WMIN&&x<=WMAX)){toast(`Enter your weight (${WMIN} to ${WMAX} kg)`);break}const d=ymd(new Date());S.body.e=Object.assign({},S.body.e);S.body.e[d]=Object.assign({},S.body.e[d]||{},{w:x});if(S.config.delB&&S.config.delB.includes(d)){S.config.delB=S.config.delB.filter(y=>y!==d);mark('config')}mark('body');render();toast('Weigh-in saved');break}case 'brange':bodyRange=v;render();break;case 'crange':compRange=v;render();break;case 'cmet':{compMet=v;const y=document.body.scrollTop;render();document.body.scrollTop=y;if(b.dataset.go){const el=$('#compHist');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}break}case '__x':break;
-  case 'scan':pasteSheet();break;case 'pickimg':$('#fileImg').click();break;case 'manual':weighSheet(null,{});break;
+  case 'scan':pasteSheet();break;case 'rpaste':pasteRenpho();break;case 'qtype':{const r=$('#qwRow');r.hidden=!r.hidden;b.setAttribute('aria-expanded',!r.hidden);if(!r.hidden)$('#qw').focus();break}case 'pickimg':$('#fileImg').click();break;case 'manual':weighSheet(null,{});break;
   case 'editw':weighSheet(v,S.body.e[v]);break;
   case 'pgym':planGym=v;render();break;case 'ptype':planType=v;render();break;
   case 'pmv':{const l=S.config.plans[planGym][planType]=[...S.config.plans[planGym][planType]];const k=+v;const jj=k+(+b.dataset.d);if(jj>=0&&jj<l.length){[l[k],l[jj]]=[l[jj],l[k]]}setCfg();render();break}
