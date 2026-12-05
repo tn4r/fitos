@@ -391,6 +391,7 @@ nav.tabs .ctab{color:var(--mute)}
 .qw .u{color:var(--mute);font-weight:600;margin-left:-4px}.qw .btn.sm{height:44px;padding:0 16px}
 .qw.done{padding:12px 16px;color:var(--mute)}.qw.done .ok{color:var(--grn);display:grid}.qw.done b{color:var(--ink)}
 .tgt{font-weight:700}
+.grid2>.btn{padding:0 12px;white-space:nowrap}
 
 /* motion: logging a set fills the row; a met target or PR gets a short green ring */
 .srow{position:relative;isolation:isolate}
@@ -870,7 +871,7 @@ function compCard(){const E=Object.entries(S.body.e).filter(([d,o])=>o&&o.bf!=nu
     const cl=d==null||Math.abs(d)<(dp?.05:.5)?'muted':good===0?'muted':(d>0)===(good>0)?'up':'dn';
     const pts=E.slice(-12).map(([,o])=>val(o,k)).filter(x=>x!=null);let sp='';if(pts.length>2){const lo=Math.min(...pts),hi=Math.max(...pts),rg=hi-lo||1;sp=`<svg class="csp" viewBox="0 0 60 18" preserveAspectRatio="none"><polyline points="${pts.map((y,i)=>(i/(pts.length-1)*60).toFixed(1)+','+(16-(y-lo)/rg*14).toFixed(1)).join(' ')}"/></svg>`}
     return `<div class="ct" role="button" data-a="cmet" data-v="${k}" data-go="1"><span class="cl">${lab}</span><b>${dp?v.toFixed(1):Math.round(v)}<small>${u?' '+u:''}</small></b><span class="cd ${cl}">${d==null||Math.abs(d)<(dp?.05:.5)?'–':(d>0?'▲ ':'▼ ')+(dp?Math.abs(d).toFixed(1):Math.round(Math.abs(d)))}</span>${sp}</div>`}).join('');
-  const pd=parseYmd(ld);return `<div class="card comp"><div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">Body composition</h2><span class="tiny muted">${pd.getDate()} ${MON[pd.getMonth()]}${R?' · vs 4 weeks before':''}</span></div><div class="cgrid">${tiles}</div></div>`}
+  const pd=parseYmd(ld);return `<div class="card comp"><div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">Body composition</h2><span class="tiny muted">${pd.getDate()} ${MON[pd.getMonth()]}${R?' · vs 4 weeks before':''}</span></div><div class="cgrid">${tiles}</div><p class="tiny muted" style="margin:8px 0 0"><span class="up">Green</span>: muscle going up, good for your bulk. <span class="dn">Amber</span>: muscle going down. Grey: for info.</p></div>`}
 function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-bottom:12px">Body</h1>';
   h+=`<div class="grid2" style="margin-bottom:12px"><button class="btn red" data-a="scan">${ic('cam')} Scan Renpho</button><button class="btn" data-a="manual">${ic('plus')} Add by hand</button></div>`;
   if(!b.last)return h+`<div class="card empty">Screenshot your Renpho report, tap Scan Renpho and paste it. The app reads the numbers for you to check and save.</div><button class="btn sm full" data-a="rcsv">${ic('up2')} Import Renpho history (CSV)</button>`;
