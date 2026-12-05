@@ -934,6 +934,7 @@ function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-botto
 
   h+=`<details class="card"><summary style="font:600 22px var(--cond);cursor:pointer">All weigh-ins (${b.es.length})</summary><div style="margin-top:8px">${b.es.slice(-60).reverse().map(x=>`<button class="pr" data-a="editw" data-v="${x.k}"><span>${dlong(x.t)}</span><b>${fmtW(x.w)} kg</b>${x.bf!=null||x.mm!=null?`<small>${x.bf!=null?'fat '+fmtW(x.bf)+'%':''}${x.bf!=null&&x.mm!=null?' · ':''}${x.mm!=null?'muscle '+fmtW(x.mm)+' kg':''}</small>`:''}</button>`).join('')}</div></details>`;
   h+=`<button class="btn sm full" data-a="rcsv" style="margin-bottom:12px">${ic('up2')} Import Renpho history (CSV)</button>`;
+  h+=`<p class="tiny muted hcred" style="margin:4px 4px 16px">3D model: <a href="https://github.com/LluisV/Z-Anatomy" target="_blank" rel="noopener">Z-Anatomy</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, simplified for FIT-OS.</p>`;
   return h}
 
 function vPlan(){const c=S.config;let h=head('Plan')+'<h1 style="margin-bottom:16px">Plan</h1>';
@@ -1198,7 +1199,7 @@ function holoCard(){const b=bodyStats();if(!b.last)return '';const L=b.last;cons
   <div class="hside hl">${side[0]}${side[1]}</div><div class="hside hr">${side[2]}${side[3]}</div>
   <div class="hlay" role="group" aria-label="Layer">${['Muscle','Skeleton','Body fat'].map((l,i)=>`<button data-a="hlayer" data-v="${i}" aria-pressed="${holoLayer===i}">${l}</button>`).join('')}</div></div>
   ${rest?`<div class="hgrid">${rest}</div>`:''}<p class="tiny muted hleg" id="holoLeg">${HLEG[holoLayer](sw,L)}</p>
-  <p class="tiny muted hcred">3D model: <a href="https://github.com/LluisV/Z-Anatomy" target="_blank" rel="noopener">Z-Anatomy</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, simplified for FIT-OS.</p></div>`}
+  </div>`}
 function startHolo(){if(holo){holo.stop();holo=null}const cv=$('#holoCv');if(!cv)return;const msg=t=>{const m=$('#holoMsg');if(m){if(t)m.textContent=t;else m.remove()}};
   const L=bodyStats().last||{};const bfE=[...bodyStats().es].reverse().find(x=>x.bf!=null);
   try{holo=FitHolo(cv,{load:loadBody,sets:setsWeek().c,bf:bfE?+bfE.bf:0,onReady:()=>msg(),onFail:()=>msg(navigator.onLine?'Could not load the 3D body.':'The 3D body needs internet the first time.')})}catch(e){holo=null}
