@@ -434,6 +434,24 @@ nav.tabs .ctab{color:var(--mute)}
 .ro-sec .ro-sp{height:20px;margin:8px 8px 8px 0}
 .ro-v{position:relative;display:inline-block}.ro-v::after{content:"";position:absolute;inset:-25% -15%;border-radius:999px;pointer-events:none;background:radial-gradient(closest-side,#45b8ff59,transparent);opacity:0}
 .ro-v.gl::after{animation:roglow 1.4s var(--ease)}@keyframes roglow{20%{opacity:1}}
+/* history: one headline number, one context line, one range switch. Same instrument language as the readout */
+.hh{margin:12px 0 4px}.hbig{display:block;font:700 44px/1 var(--cond);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px}.hbig small{font:600 16px Barlow,system-ui,sans-serif;color:var(--mute);margin-left:4px;letter-spacing:0}
+.hsub{margin:4px 0 0;font-size:14px;color:var(--mute)}.hsub b{font:600 16px var(--cond);color:var(--ink)}.hsub b.up{color:var(--grn)}
+.rseg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;margin-top:12px;border-radius:999px;background:var(--s2);border:1px solid var(--line)}
+.rseg button{height:36px;border-radius:999px;font:600 14px Barlow,system-ui,sans-serif;color:var(--mute);transition:background var(--t1) var(--ease),color var(--t1) var(--ease)}
+.rseg button.on{background:#45b8ff1f;color:var(--holo-hi);box-shadow:inset 0 0 0 1px #45b8ff80}
+.mtabs{gap:20px;border-bottom:1px solid var(--line);margin-top:4px}.mtabs button{flex:none;height:44px;font:600 16px Barlow,system-ui,sans-serif;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}.mtabs button.on{color:var(--ink);border-color:var(--holo)}
+.fig.sm{height:200px}.fig+.hint,.hint.sm{font-size:12px}
+.clist{margin-top:4px}
+.comp .ct.cr{display:grid;grid-template-columns:minmax(0,1fr) 44px 84px 52px;align-items:center;gap:8px;min-height:52px;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none}.comp .ct.cr::before{content:none}.comp .ct.cr:last-child{border-bottom:0}
+.comp .cr .cl{font-size:16px;color:var(--ink)}.comp .cr b{font:700 20px var(--cond);text-align:right;white-space:nowrap}.comp .cr b small{font:600 12px Barlow,system-ui,sans-serif;color:var(--mute);margin-left:2px}
+.comp .cr .cd{font:600 14px var(--cond);color:var(--mute);text-align:right;white-space:nowrap}.comp .cr .cd.up{color:var(--grn)}
+.comp .cr .csp{position:static;width:48px;height:16px}
+.wst{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;color:var(--mute)}.wst i{width:8px;height:8px;border-radius:999px;flex:none;background:var(--dim)}.wst i.grn{background:var(--grn)}.wst i.yel{background:var(--yel)}
+.wgoal{display:flex;justify-content:space-between;margin-top:4px;font-size:12px;color:var(--mute)}
+.ro-tap{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:8px;transition:transform var(--t1) var(--ease)}.ro-tap:active{transform:scale(.97)}
+.ro-tap .ro-lab::after{content:" ›";opacity:.7}
+.slist{margin:16px 0 0}.slist div{display:flex;align-items:baseline;gap:8px;min-height:44px;padding:8px 0;border-bottom:1px solid var(--line)}.slist div:last-child{border-bottom:0}.slist span{flex:1;color:var(--mute);font-size:14px}.slist b{font:700 20px var(--cond)}.slist i{font:600 14px var(--cond);font-style:normal;color:var(--mute);min-width:56px;text-align:right}.slist i.up{color:var(--grn)}
 /* Body tab hologram */
 .hcard .holo{position:relative;height:440px;margin:0 -4px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 70% 55% at 50% 55%,#0f1d33 0%,#0b1220 45%,var(--s1) 85%)}
 .hcard canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
@@ -958,24 +976,36 @@ function bodyStats(){const es=Object.entries(S.body.e||{}).map(([k,v])=>Object.a
   return{es,last,avg,avgAt,rate,toGo,need,weeks,pr,eta}}
 
 /* last field: 1 = going up is progress for the bulk (green when up, yellow when down), 0 = neutral grey */
-const CM=[['bf','Body fat','%',0,0],['lean','Lean mass','kg',0,1],['mm','Muscle','kg',0,1],['sm','Skeletal','%',0,1],['bw','Body water','%',0,0],['vf','Visceral fat','',0,0],['pr','Protein','%',0,0],['bone','Bone','kg',1,0],['bmr','BMR','kcal',0,0],['bmi','BMI','',1,0],['sf','Subcut. fat','%',0,0],['ma','Metabolic age','',0,0]];
+const CM=[['bf','Body fat','%',1,-1],['lean','Lean mass','kg',1,1],['mm','Muscle','kg',1,1],['sm','Skeletal muscle','%',1,1],['bw','Body water','%',1,0],['vf','Visceral fat','',0,0],['pr','Protein','%',1,0],['bone','Bone','kg',2,0],['bmr','BMR','kcal',0,0],['bmi','BMI','',1,0],['sf','Subcut. fat','%',1,0],['ma','Metabolic age','',0,0]];
+const MET=[['w','Weight','kg',2,1],...CM];const metOf=k=>MET.find(m=>m[0]===k);
+const mv=(o,k)=>k==='w'?(o.w>0?+o.w:null):cmVal(o,k);
+const isUp=(d,g,dp)=>{const z=Math.abs(d)<Math.pow(10,-dp)/2;return g>0?!z&&d>0:g<0?z||d<0:false};
+const sgnT=(d,dp)=>Math.abs(d)<Math.pow(10,-dp)/2?'0':(d>0?'▲ +':'▼ −')+Math.abs(d).toFixed(dp);
+const rseg=(cur,a)=>`<div class="rseg" role="group" aria-label="Time range">${Object.keys(RANGES).map(k=>`<button class="${k===cur?'on':''}" data-a="${a}" data-v="${k}" aria-pressed="${k===cur}">${k==='all'?'All':k.toUpperCase()}</button>`).join('')}</div>`;
+function metSrc(k,range){const all=bodyStats().es.filter(x=>mv(x,k)!=null);let src=all.filter(x=>x.t>=Date.now()-RANGES[range]*864e5);if(src.length<2)src=all.slice(-14);return src}
+function histHead(m,src,lab2){const [k,lab,u,dp,g]=m;if(!src.length)return '';const vs=src.map(x=>mv(x,k)),z=vs[vs.length-1],d=z-vs[0],f=v=>v.toFixed(dp);
+  return `<div class="hh"><span class="ro-lab">${lab2||lab}</span><span class="hbig">${f(z)}${u?`<small>${u}</small>`:''}</span><p class="hsub">${src.length>1?`<b class="${isUp(d,g,dp)?'up':''}">${sgnT(d,dp)}</b> since ${dshort(src[0].t)} · `:''}low ${f(Math.min(...vs))} · high ${f(Math.max(...vs))}</p></div>`}
+function drawMet(box,k,src){const m=metOf(k);const [,lab,u,dp]=m;if(k==='w'){const b=bodyStats();const line=src.map(x=>({x:x.t,y:+b.avgAt(x.t).toFixed(2),e:x}));
+    return lineChart(box,line,{dots:src.map(x=>({x:x.t,y:x.w})),goal:+S.config.goalW,holo:1,hover:line,tip:p=>`<b>${fmtW(p.e.w)} kg</b>avg ${p.y.toFixed(1)} · ${dshort(p.x)}`})}
+  const pts=src.map(x=>({x:x.t,y:+mv(x,k).toFixed(dp),e:x}));lineChart(box,pts,{holo:1,hover:pts,fmt:v=>(+v).toFixed(dp),tip:p=>`<b>${p.y.toFixed(dp)}${u?' '+u:''}</b>${lab} · ${dshort(p.x)}`})}
+/* tap a readout value or a composition row: its history in a sheet */
+let statK='w',statRange='3m';
+function statSheet(){const m=metOf(statK);if(!m)return;const [k,lab,u,dp,g]=m;const src=metSrc(k,statRange);const all=bodyStats().es.filter(x=>mv(x,k)!=null);const keep=$('#sheet').scrollTop;
+  const rec=all.slice(-6).reverse().map((x,i,a)=>{const nx=all[all.length-2-i];const d=nx?mv(x,k)-mv(nx,k):null;return `<div><span>${dshort(x.t)} ${String(new Date(x.t).getFullYear()).slice(2)}</span><b>${mv(x,k).toFixed(dp)}${u?` <small class="muted" style="font:600 12px Barlow,system-ui,sans-serif">${u}</small>`:''}</b><i class="${d!=null&&isUp(d,g,dp)?'up':''}">${d==null?'':sgnT(d,dp)}</i></div>`}).join('');
+  sheet(`<div class="row"><h2 class="sp" style="margin:0">${lab}</h2><button class="ib" data-a="close" aria-label="Close">${ic('x')}</button></div>${histHead(m,src,'Latest · '+dshort(all[all.length-1].t))}${rseg(statRange,'srange')}<div class="fig" id="figStat"></div>${k==='w'?'<p class="hint">Line is your 7-day average, dashed line is your goal.</p>':''}<h2 style="margin:16px 0 0;font-size:16px">Recent weigh-ins</h2><div class="slist">${rec}</div>`);
+  $('#sheet').scrollTop=keep;drawMet($('#figStat'),k,src)}
 let compMet='bf',compRange='3m';
 const cmVal=(o,k)=>k==='lean'?(o.w&&o.bf!=null?o.w*(1-o.bf/100):null):(o[k]!=null?+o[k]:null);
 function compHist(){const b=bodyStats();const has=CM.filter(([k])=>b.es.some(x=>cmVal(x,k)!=null));if(!has.length)return '';if(!has.some(m=>m[0]===compMet))compMet=has[0][0];
-  const [k,lab,u,dp,good]=CM.find(m=>m[0]===compMet);const all=b.es.filter(x=>cmVal(x,k)!=null);let src=all.filter(x=>x.t>=Date.now()-RANGES[compRange]*864e5);if(src.length<2)src=all.slice(-14);
-  const f=v=>v.toFixed(dp);let st='';if(src.length){const a=cmVal(src[0],k),z=cmVal(src[src.length-1],k),vs=src.map(x=>cmVal(x,k)),d=z-a;const cl=Math.abs(d)<Math.pow(10,-dp)/2||!good?'':(d>0)===(good>0)?'up':'dn';
-    st=`<div class="stats" style="margin-top:12px"><div class="stat"><b>${f(z)}<small>${u?' '+u:''}</small></b><span>latest</span></div><div class="stat"><b class="${cl}">${d>0?'+':''}${mn(f(d))}<small>${u?' '+u:''}</small></b><span>since ${dshort(src[0].t)}</span></div><div class="stat"><b>${f(Math.min(...vs))}–${f(Math.max(...vs))}</b><span>low – high</span></div></div>`}
-  return `<div class="card" id="compHist"><h2 style="margin-bottom:12px">Composition history</h2><div class="hscroll cmchips">${has.map(([kk,l])=>`<button class="chip sm ${kk===compMet?'on':''}" data-a="cmet" data-v="${kk}">${l}</button>`).join('')}</div>${st}<div style="margin-top:12px">${rangeChips(compRange,'crange')}</div><div class="fig" id="figComp"></div><p class="hint">Hold and slide to see each weigh-in.</p></div>`}
-function compCard(){const E=Object.entries(S.body.e).filter(([d,o])=>o&&o.bf!=null).sort((a,b)=>a[0]<b[0]?-1:1);if(!E.length)return '';
-  const [ld,L]=E[E.length-1];const t0=parseYmd(ld).getTime();const ref=[...E].reverse().find(([d])=>parseYmd(d).getTime()<=t0-25*864e5);const R=ref?ref[1]:null;
-  const lean=o=>o.w&&o.bf!=null?o.w*(1-o.bf/100):null;
-  const M=[['Body fat','bf','%',0,0],['Lean mass','lean','kg',0,1],['Muscle','mm','kg',0,1],['Skeletal','sm','%',0,1],['Visceral fat','vf','',0,0],['BMR','bmr','kcal',0,0],['Body water','bw','%',0,0],['Subcut. fat','sf','%',0,0],['Met. age','ma','',0,0]];
-  const val=(o,k)=>k==='lean'?lean(o):o[k];
-  const tiles=M.map(([lab,k,u,dp,good])=>{const v=val(L,k);if(v==null)return '';const pv=R?val(R,k):null;const d=pv!=null?v-pv:null;
-    const cl=d==null||Math.abs(d)<(dp?.05:.5)?'muted':good===0?'muted':(d>0)===(good>0)?'up':'dn';
-    const pts=E.slice(-12).map(([,o])=>val(o,k)).filter(x=>x!=null);let sp='';if(pts.length>2){const lo=Math.min(...pts),hi=Math.max(...pts),rg=hi-lo||1;sp=`<svg class="csp" viewBox="0 0 60 18" preserveAspectRatio="none"><polyline points="${pts.map((y,i)=>(i/(pts.length-1)*60).toFixed(1)+','+(16-(y-lo)/rg*14).toFixed(1)).join(' ')}"/></svg>`}
-    return `<div class="ct" role="button" data-a="cmet" data-v="${k}" data-go="1"><span class="cl">${lab}</span><b><span data-count="${dp?v.toFixed(1):Math.round(v)}" data-dp="${dp?1:0}">${dp?v.toFixed(1):Math.round(v)}</span><small>${u?' '+u:''}</small></b><span class="cd ${cl}">${d==null||Math.abs(d)<(dp?.05:.5)?'':(d>0?'▲ ':'▼ ')+(dp?Math.abs(d).toFixed(1):Math.round(Math.abs(d)))}</span>${sp}</div>`}).join('');
-  const pd=parseYmd(ld);return `<div class="card comp"><div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">Body composition</h2><span class="tiny muted">${pd.getDate()} ${MON[pd.getMonth()]}${R?' · vs 4 weeks before':''}</span></div><div class="cgrid">${tiles}</div><p class="tiny muted" style="margin:8px 0 0"><span class="up">Green</span>: muscle going up, good for your bulk. <span class="dn">Amber</span>: muscle going down. Grey: for info. Scale readings are estimates (about ±2–3%), so they're rounded.</p></div>`}
+  return `<div class="card" id="compHist"><h2>Composition history</h2><div class="hscroll mtabs" role="group" aria-label="Measure">${has.map(([kk,l])=>`<button class="${kk===compMet?'on':''}" data-a="cmet" data-v="${kk}" aria-pressed="${kk===compMet}">${l}</button>`).join('')}</div>${histHead(CM.find(m=>m[0]===compMet),metSrc(compMet,compRange))}${rseg(compRange,'crange')}<div class="fig sm" id="figComp"></div><p class="hint">Hold and slide to see each weigh-in.</p></div>`}
+function compCard(){const es=bodyStats().es;const E=es.filter(x=>x.bf!=null||x.sm!=null||x.bw!=null);if(!E.length)return '';
+  const L=E[E.length-1];let anyRef=false;
+  /* each row: its own newest reading, compared with its reading about 4 weeks before */
+  const rows=CM.filter(m=>!['bf','mm','bone'].includes(m[0])).map(([k,lab,u,dp,g])=>{const H=es.filter(x=>mv(x,k)!=null);const Lk=H[H.length-1];if(!Lk)return '';const v=mv(Lk,k);const ref=[...H].reverse().find(x=>x.t<=Lk.t-25*864e5);if(ref)anyRef=true;const pv=ref?mv(ref,k):null;const d=pv!=null?v-pv:null;
+    const pts=H.slice(-12).map(o=>mv(o,k));let sp='';if(pts.length>2){const lo=Math.min(...pts),hi=Math.max(...pts),rg=hi-lo||1;sp=`<svg class="csp" viewBox="0 0 60 18" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map((y,i)=>(i/(pts.length-1)*60).toFixed(1)+','+(16-(y-lo)/rg*14).toFixed(1)).join(' ')}"/></svg>`}
+    return `<button class="ct cr" data-a="stat" data-v="${k}"><span class="cl">${({sm:'Skeletal',bw:'Water',vf:'Visceral',sf:'Subcut.',ma:'Met. age'})[k]||lab}</span>${sp||'<span></span>'}<b>${v.toFixed(dp)}${u?`<small>${u}</small>`:''}</b><span class="cd ${d!=null&&isUp(d,g,dp)?'up':''}">${d==null?'':sgnT(d,dp)}</span></button>`}).join('');
+  if(!rows)return '';const pd=parseYmd(L.k);
+  return `<div class="card comp"><div class="row"><h2 class="sp" style="margin:0">Body composition</h2><span class="tiny muted">${pd.getDate()} ${MON[pd.getMonth()]}${anyRef?' · vs 4 weeks before':''}</span></div><div class="clist">${rows}</div><p class="tiny muted" style="margin:8px 0 0">Scale readings are estimates, about ±2–3%.</p></div>`}
 function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-bottom:12px">Body</h1>';
   h+=`<button class="btn red full" style="margin-bottom:12px" data-a="scan" aria-label="Scan Renpho: paste the report picture from the clipboard">${ic('cam')} Scan Renpho</button>`;
   if(!b.last)return h+`<div class="card empty">Copy your Renpho report picture, then tap Scan Renpho. The app reads the numbers for you to check and save.</div><button class="btn sm full" data-a="rcsv">${ic('up2')} Import Renpho history (CSV)</button>`;
@@ -984,9 +1014,9 @@ function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-botto
   const pace=b.toGo<=0?'Goal reached':b.rate==null?'Weigh in 3+ times a week to see your pace':b.rate<b.pr*.6?'Too slow · eat ~250 kcal more a day':b.rate>b.pr*2?'Too fast · mostly fat, ease off a little':'On pace';
   const pc=b.toGo<=0||(b.rate!=null&&b.rate>=b.pr*.6&&b.rate<=b.pr*2)?'grn':'yel';
   const pct=Math.max(0,Math.min(100,(cur-first.w)/((+S.config.goalW)-first.w||1)*100));
-  h+=`<div class="card"><div class="stats"><div class="stat"><b><span data-count="${cur.toFixed(1)}" data-dp="1">${cur.toFixed(1)}</span><small> kg</small></b><span>7-day average</span></div><div class="stat"><b class="${b.rate>0?'up':b.rate<0?'dn':''}">${b.rate==null?'–':sgn(b.rate,2)}<small> kg/wk</small></b><span>your pace, 4 weeks</span></div><div class="stat"><b class="${cur-first.w>=0?'up':'dn'}">${sgn(cur-first.w)}<small> kg</small></b><span>since ${dshort(first.t)}</span></div></div>
-  <div class="row" style="margin-top:12px"><span class="pill ${pc}">${esc(pace)}</span><span class="sp"></span><span class="tiny muted">${b.toGo>0?b.toGo.toFixed(1)+' kg to '+fmtW(S.config.goalW)+' kg':''}${b.eta?' · ~'+MON[b.eta.getMonth()]+' '+b.eta.getFullYear()+' at +'+fmtW(b.pr)+'/wk':''}</span></div><div class="prog"><i style="width:${pct}%"></i></div>
-  <div style="margin-top:16px">${rangeChips(bodyRange,'brange')}</div><div class="fig" id="figBody"></div><p class="hint">Hold and slide to see each weigh-in. Line is your 7-day average, dashed line is your goal.</p></div>`;
+  h+=`<div class="card"><h2>Weight trend</h2><div class="hh"><span class="ro-lab">7-day average</span><span class="hbig">${cur.toFixed(1)}<small>kg</small></span><p class="hsub"><b class="${b.rate>0?'up':''}">${b.rate==null?'–':sgn(b.rate,2)}</b> kg/wk, last 4 weeks · <b class="${cur-first.w>0?'up':''}">${sgn(cur-first.w)}</b> kg since ${dshort(first.t)}</p></div>
+  <p class="wst"><i class="${pc}"></i>${esc(pace)}</p><div class="prog"><i style="width:${pct}%"></i></div><div class="wgoal"><span>${fmtW(first.w)} kg start</span><span>${b.toGo>0?b.toGo.toFixed(1)+' kg to go'+(b.eta?' · ~'+MON[b.eta.getMonth()]+' '+b.eta.getFullYear():''):'Goal reached'}</span><span>${fmtW(S.config.goalW)} kg goal</span></div>
+  ${rseg(bodyRange,'brange')}<div class="fig sm" id="figBody"></div><p class="hint">Hold and slide to see each weigh-in. Line is your 7-day average, dashed line is your goal.</p></div>`;
   // weekly history
   const wkmap=new Map();for(const x of b.es){const d=new Date(x.t);const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));const k=ymd(m);if(!wkmap.has(k))wkmap.set(k,[]);wkmap.get(k).push(x)}
   const weeks=[...wkmap].map(([k,a])=>({k,t:parseYmd(k).getTime(),avg:a.reduce((s,x)=>s+x.w,0)/a.length,n:a.length,lo:Math.min(...a.map(x=>x.w)),hi:Math.max(...a.map(x=>x.w))})).sort((a,c)=>c.t-a.t);
@@ -1050,8 +1080,7 @@ function afterRender(){
   startHolo();roRun();
   {const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('inview');io.unobserve(e.target)}}),{threshold:.25});document.querySelectorAll('.io').forEach(el=>RM?el.classList.add('inview'):io.observe(el))}
   const fs=$('#figSI');if(fs){const si=strengthIndex();const pts=si.filter(p=>p.x>=Date.now()-RANGES[progRange]*864e5);const b0=pts.length?pts[0].y:100;const rel=pts.map((p,i)=>({x:p.x,y:+((p.y/b0-1)*100).toFixed(1),gap:i>0&&p.gap}));lineChart(fs,rel,{col:'var(--grn)',fmt:v=>(v>0?'+':'')+v+'%',tip:p=>`<b>${sgn(p.y,1)}%</b>week of ${dshort(p.x-6*864e5)}`})}
-  const fc=$('#figComp');if(fc){const m=CM.find(x=>x[0]===compMet);const [k,lab,u,dp]=m;const all=bodyStats().es.filter(x=>cmVal(x,k)!=null);let src=all.filter(x=>x.t>=Date.now()-RANGES[compRange]*864e5);if(src.length<2)src=all.slice(-14);
-    const pts=src.map(x=>({x:x.t,y:+cmVal(x,k).toFixed(dp),e:x}));lineChart(fc,pts,{holo:1,hover:pts,fmt:v=>(+v).toFixed(dp),tip:p=>`<b>${p.y.toFixed(dp)}${u?' '+u:''}</b>${lab} · ${dshort(p.x)}`})}
+  const fc=$('#figComp');if(fc)drawMet(fc,compMet,metSrc(compMet,compRange));
   const fb=$('#figBody');if(fb){const b=bodyStats();let src=b.es.filter(x=>x.t>=Date.now()-RANGES[bodyRange]*864e5);if(src.length<2)src=b.es.slice(-14);
     const line=src.map(x=>({x:x.t,y:+b.avgAt(x.t).toFixed(2),e:x}));
     lineChart(fb,line,{dots:src.map(x=>({x:x.t,y:x.w})),goal:+S.config.goalW,holo:1,hover:line,tip:p=>`<b>${fmtW(p.e.w)} kg</b>avg ${p.y.toFixed(1)} · ${dshort(p.x)}${p.e.bf!=null?' · fat '+fmtW(p.e.bf)+'%':''}`})}
@@ -1274,9 +1303,9 @@ function roCard(b){const es=b.es,L=b.last;
   const val=([k,,u,dp],big)=>L[k]==null?`–${u?`<small>${u}</small>`:''}`:`<span class="ro-v"><span data-ro="${k}" data-v="${(+L[k]).toFixed(dp)}" data-dp="${dp}">${(+L[k]).toFixed(dp)}</span></span><small>${u}</small>`;
   const days=Math.round((new Date().setHours(0,0,0,0)-L.t)/864e5),ld=parseYmd(L.k);
   const fr=days<=0?'Today':days===1?'Yesterday':days+' days ago';
-  return `<div class="ro" role="group" aria-label="Latest weigh-in"><div class="ro-top"><span class="ro-lab">Weight</span><span class="ro-fr"><i class="ro-dot ${days<=0?'live':''}" aria-hidden="true"></i>${fr} · ${ld.getDate()} ${MON[ld.getMonth()]}</span></div>
-  <div class="ro-hero"><div class="ro-big">${val(RO[0])}</div><div class="ro-dls">${dls(RO[0])}</div></div>${sp('w','Weight')}
-  <div class="ro-sec">${RO.slice(1).map(m=>`<div><span class="ro-lab">${m[1]}</span><b>${val(m)}</b>${sp(m[0],m[1])||'<div class="ro-sp"></div>'}${dls(m)}</div>`).join('')}</div></div>`}
+  return `<div class="ro" role="group" aria-label="Latest weigh-in"><div class="ro-top"><span class="ro-lab">Weight ›</span><span class="ro-fr"><i class="ro-dot ${days<=0?'live':''}" aria-hidden="true"></i>${fr} · ${ld.getDate()} ${MON[ld.getMonth()]}</span></div>
+  <div class="ro-tap" role="button" tabindex="0" data-a="stat" data-v="w" aria-label="Weight history"><div class="ro-hero"><div class="ro-big">${val(RO[0])}</div><div class="ro-dls">${dls(RO[0])}</div></div>${sp('w','Weight')}</div>
+  <div class="ro-sec">${RO.slice(1).map(m=>`<div class="ro-tap" role="button" tabindex="0" data-a="stat" data-v="${m[0]}" aria-label="${m[1]} history"><span class="ro-lab">${m[1]}</span><b>${val(m)}</b>${sp(m[0],m[1])||'<div class="ro-sp"></div>'}${dls(m)}</div>`).join('')}</div></div>`}
 /* count up when the Body tab opens; after a new weigh-in, tick from the old value and glow */
 function roRun(){const els=document.querySelectorAll('[data-ro]');if(!els.length){roIn=false;return}const enter=!roIn;roIn=true;const now={};
   els.forEach(el=>{const k=el.dataset.ro,to=+el.dataset.v,dp=+el.dataset.dp;now[k]=to;const was=roPrev?roPrev[k]:null;const ch=was!=null&&Math.abs(was-to)>1e-9;
@@ -1284,14 +1313,11 @@ function roRun(){const els=document.querySelectorAll('[data-ro]');if(!els.length
     const f=t=>{const p=Math.min(1,(t-t0)/600),e=1-(1-p)**3;el.textContent=(from+(to-from)*e).toFixed(dp);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f);
     if(ch){const w=el.parentNode;w.classList.remove('gl');void w.offsetWidth;w.classList.add('gl')}});roPrev=now}
 function holoCard(){const b=bodyStats();if(!b.last)return '';const L=b.last;const es=b.es;
-  const prevOf=k=>{for(let i=es.length-2;i>=0;i--)if(es[i][k]!=null)return es[i];return null};
-  const st=([k,lab,u,dp,good])=>{if(L[k]==null)return '';const v=+L[k],P=prevOf(k),d=P?v-P[k]:null,z=d==null||Math.abs(d)<Math.pow(10,-dp)/2;
-    return `<div class="hs"><span>${lab}</span><b><span data-count="${v.toFixed(dp)}" data-dp="${dp}">${v.toFixed(dp)}</span>${u?`<small> ${u}</small>`:''}</b><i class="${!z&&good&&d>0?'up':''}">${z?(d==null?'first reading':'no change'):(d>0?'+':'')+mn(d.toFixed(dp))}</i></div>`};
-  const rest=HS.slice(4).map(st).join('');const sw=setsWeek();
+  const sw=setsWeek();
   return roCard(b)+`<div class="card hcard"><div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">Body scan</h2></div>
   <div class="holo"><canvas id="holoCv" role="img" aria-label="3D body. Drag sideways to turn it."></canvas><div class="hscan" aria-hidden="true"></div><div class="hmsg" id="holoMsg">Loading 3D body…</div>
   <div class="hlay" role="group" aria-label="Layer">${['Muscle','Skeleton','Body fat'].map((l,i)=>`<button data-a="hlayer" data-v="${i}" aria-pressed="${holoLayer===i}">${l}</button>`).join('')}</div></div>
-  ${rest?`<div class="hgrid">${rest}</div>`:''}<p class="tiny muted hleg" id="holoLeg">${HLEG[holoLayer](sw,L)}</p>
+  <p class="tiny muted hleg" id="holoLeg">${HLEG[holoLayer](sw,L)}</p>
   </div>`}
 function startHolo(){if(holo){holo.stop();holo=null}const cv=$('#holoCv');if(!cv)return;const msg=t=>{const m=$('#holoMsg');if(m){if(t)m.textContent=t;else m.remove()}};
   const L=bodyStats().last||{};const bfE=[...bodyStats().es].reverse().find(x=>x.bf!=null);
@@ -1530,7 +1556,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case 'ckeys':sheet(`<h2>Coach keys</h2><p class="small muted">Keys are stored only on this phone.</p><div class="field"><label>Gemini key</label><input id="gkey" type="password" value="${esc(ckey())}"></div><div class="field"><label>Groq backup key</label><input id="groqkey" type="password" value="${esc(cgroq())}"></div><div class="grid2"><button class="btn" style="color:#ff8a80" data-a="cforget">Forget keys</button><button class="btn red" data-a="csavekey">Save</button></div>`);break;
   case 'cforget':try{localStorage.removeItem('ironlog.gkey');localStorage.removeItem('ironlog.groq')}catch(e){}toast('Keys removed');coachSheet();break;
   case 'pday':progDay=v;render();break;case 'ckok':S.config.ckSeen=v;setCfg();closeSheet();render();break;case 'ckopen':{const m=parseYmd(v);sheet(weekCard(m,'Weekly check-in',1).replace('class="card ck"','class="ck"'))}break;case 'prange':progRange=v;render();break;
-  case 'prclose':$('#prb').classList.remove('on');break;case 'lift':{let g=b.dataset.g||null;if(!g&&b.dataset.g===undefined){const gs=new Set();for(const w of allW())for(const e of w.ex)if(e.n===v)for(const s of e.s){const x=effG(s,w);if(x)gs.add(x)}if(gs.size>1)g=S.config.gym}liftSheet(v,g);break}case 'lrange':liftRange=v;liftSheet($('#sheet').dataset.lift,$('#sheet').dataset.g);break;case 'lgym':liftSheet($('#sheet').dataset.lift,v);break;case 'qweigh':{const x=parseFloat(String(($('#qw')||{}).value||'').replace(',','.'));if(!(x>=WMIN&&x<=WMAX)){toast(`Enter your weight (${WMIN} to ${WMAX} kg)`);break}const d=ymd(new Date());S.body.e=Object.assign({},S.body.e);S.body.e[d]=Object.assign({},S.body.e[d]||{},{w:x});if(S.config.delB&&S.config.delB.includes(d)){S.config.delB=S.config.delB.filter(y=>y!==d);mark('config')}mark('body');render();toast('Weigh-in saved');break}case 'brange':bodyRange=v;render();break;case 'crange':compRange=v;render();break;case 'cmet':{compMet=v;const y=document.body.scrollTop;render();document.body.scrollTop=y;if(b.dataset.go){const el=$('#compHist');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}break}case '__x':break;
+  case 'prclose':$('#prb').classList.remove('on');break;case 'lift':{let g=b.dataset.g||null;if(!g&&b.dataset.g===undefined){const gs=new Set();for(const w of allW())for(const e of w.ex)if(e.n===v)for(const s of e.s){const x=effG(s,w);if(x)gs.add(x)}if(gs.size>1)g=S.config.gym}liftSheet(v,g);break}case 'lrange':liftRange=v;liftSheet($('#sheet').dataset.lift,$('#sheet').dataset.g);break;case 'lgym':liftSheet($('#sheet').dataset.lift,v);break;case 'qweigh':{const x=parseFloat(String(($('#qw')||{}).value||'').replace(',','.'));if(!(x>=WMIN&&x<=WMAX)){toast(`Enter your weight (${WMIN} to ${WMAX} kg)`);break}const d=ymd(new Date());S.body.e=Object.assign({},S.body.e);S.body.e[d]=Object.assign({},S.body.e[d]||{},{w:x});if(S.config.delB&&S.config.delB.includes(d)){S.config.delB=S.config.delB.filter(y=>y!==d);mark('config')}mark('body');render();toast('Weigh-in saved');break}case 'brange':bodyRange=v;render();break;case 'crange':compRange=v;render();break;case 'stat':statK=v;statSheet();break;case 'srange':statRange=v;statSheet();break;case 'cmet':{compMet=v;const y=document.body.scrollTop;render();document.body.scrollTop=y;if(b.dataset.go){const el=$('#compHist');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}break}case '__x':break;
   case 'mtap':muscleTip(v,b);break;case 'hlayer':{holoLayer=+v;if(holo)holo.layer(holoLayer);document.querySelectorAll('[data-a="hlayer"]').forEach(x=>x.setAttribute('aria-pressed',x===b));const lg=$('#holoLeg');if(lg)lg.innerHTML=HLEG[holoLayer](setsWeek(),bodyStats().last||{});break}case 'scan':pasteRenpho();break;case 'rpaste':pasteRenpho();break;case 'qtype':{const r=$('#qwRow');r.hidden=!r.hidden;b.setAttribute('aria-expanded',!r.hidden);if(!r.hidden)$('#qw').focus();break}case 'pickimg':$('#fileImg').click();break;case 'manual':weighSheet(null,{});break;
   case 'editw':weighSheet(v,S.body.e[v]);break;
   case 'pgym':planGym=v;render();break;case 'ptype':planType=v;render();break;
@@ -1550,6 +1576,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.a==='cfg'){const k=t.dataset.v;if(k==='goalDate'){if(!t.value){t.value=S.config.goalDate;return}S.config[k]=t.value}else{const x=parseFloat(t.value);const L={rest:[15,900,'Rest must be 15 to 900 seconds'],inc:[.25,25,'Weight jump must be 0.25 to 25 kg'],paceT:[.1,1,'Pace must be 0.1 to 1 kg a week'],goalW:[WMIN,WMAX,`Goal must be ${WMIN} to ${WMAX} kg`]}[k]||[0,1e9,'Check that number'];if(isNaN(x)||x<L[0]||x>L[1]){toast(L[2]);t.value=S.config[k]!=null?S.config[k]:DEF[k];return}S.config[k]=x}setCfg();if(!woOpen)setTimeout(()=>{const ae=document.activeElement;if(!ae||!ae.matches('input,select,textarea'))render()},0)}});
 document.addEventListener('focusin',e=>{if(e.target.matches('.stp input'))setTimeout(()=>e.target.select(),0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#scrim').classList.contains('on'))closeSheet()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('div[role=button][data-a]')){e.preventDefault();e.target.click()}});
 document.addEventListener('keydown',e=>{if(!woOpen||e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')goSlide(slide+1);if(e.key==='ArrowLeft')goSlide(slide-1)});
 $('#fileImg').onchange=e=>{const f=e.target.files[0];e.target.value='';scanImage(f)};
 $('#fileRcsv').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)f.text().then(t=>{const m=parseRenphoCSV(t);const n=mergeBody(m,true);toast(n?`Added ${n} weigh-in${n>1?'s':''} from Renpho`:Object.keys(m).length?'Those weigh-ins are already in':'That file is not a Renpho export')})};
