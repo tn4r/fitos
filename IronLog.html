@@ -400,7 +400,7 @@ nav.tabs .ctab{color:var(--mute)}
 .segs button::before{content:'';position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:var(--s3)}
 .segs button.part::before{background:linear-gradient(90deg,var(--red) var(--p),var(--s3) var(--p))}
 .segs button.done::before{background:var(--red)}
-.segs button.cur{outline:0}.segs button.cur::before{outline:2px solid var(--ink);outline-offset:1px}
+.segs button.cur{outline:0;border:0;padding:0;margin:0;border-radius:0;background:none}.segs button.cur::before{outline:2px solid var(--ink);outline-offset:1px}
 nav.tabs button{font-size:12px}
 </style>
 </head>
@@ -408,7 +408,7 @@ nav.tabs button{font-size:12px}
 <div id="glow"></div><div class="app" id="app"><div class="empty">Loading FIT-OS…</div></div>
 <button class="cfab" id="cfab" data-a="coach" aria-label="Open coach"><svg class="i" viewBox="0 0 24 24" style="width:28px;height:28px"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset="1" stop-color="#ff3b2f"/></linearGradient></defs><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></button><nav class="tabs"><div id="tabs"></div></nav>
 <section class="wo" id="wo" aria-label="Workout"></section>
-<div class="rest" id="rest"><div class="in"><div class="rg"><svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="26" fill="none" stroke="#3a3f46" stroke-width="6"/><circle id="restArc" cx="31" cy="31" r="26" fill="none" stroke="#f3f1ea" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="0"/></svg><b id="restTm">3:30</b></div><div class="sp"><div class="tiny muted" id="restLbl">Rest</div><div class="small" id="restNext" style="font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div></div><button class="btn sm" data-a="rest-add" data-v="-30" aria-label="30 seconds less">−30</button><button class="btn sm" data-a="rest-add" data-v="30" aria-label="30 seconds more">+30</button><button class="btn sm" data-a="rest-skip">Skip</button></div></div>
+<div class="rest" id="rest"><div class="in"><div class="rg"><svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="26" fill="none" stroke="#3a3f46" stroke-width="6"/><circle id="restArc" cx="31" cy="31" r="26" fill="none" stroke="#f3f1ea" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="0"/></svg><b id="restTm">3:30</b></div><div class="sp"><div class="tiny muted" id="restLbl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Rest</div><div class="small" id="restNext" style="font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div></div><button class="btn sm" data-a="rest-add" data-v="-30" aria-label="30 seconds less">−30</button><button class="btn sm" data-a="rest-add" data-v="30" aria-label="30 seconds more">+30</button><button class="btn sm" data-a="rest-skip">Skip</button></div></div>
 <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <canvas id="fx"></canvas>
@@ -1029,13 +1029,15 @@ function lockAud(sec){killAud();if(S.config.alert!=='lock'||sec<=0)return;try{au
 function killAud(){if(rAud){try{rAud.pause();URL.revokeObjectURL(rAud._u)}catch(e){}rAud=null}}
 function flash(){const f=document.createElement('div');f.className='rflash';document.body.appendChild(f);setTimeout(()=>f.remove(),1400)}
 function beep(){if(S.config.alert==='off'){buzz([250,120,250]);return}audMode();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume();[0,.22,.44].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=d>.4?1320:880;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+d;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.start(t);o.stop(t+.2)})}catch(e){}buzz([250,120,250])}
-function startRest(sec,label,exName){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}rest={end:Date.now()+sec*1000,total:sec,fired:false,label:label||'',n:exName};if(S.active){S.active.rest={end:rest.end,total:sec,label:rest.label};persist()}$('#restNext').textContent=label||'';$('#rest').classList.add('on');$('#rest').classList.remove('fin');document.body.classList.add('resting');lockAud(sec);tick()}
+function startRest(sec,label,exName){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}rest={end:Date.now()+sec*1000,total:sec,fired:false,label:label||'',n:exName};if(S.active){S.active.rest={end:rest.end,total:sec,label:rest.label};persist()}showRest(label);$('#rest').classList.add('on');$('#rest').classList.remove('fin');document.body.classList.add('resting');lockAud(sec);tick()}
 function stopRest(){rest=null;killAud();if(S.active&&S.active.rest){delete S.active.rest;persist()}$('#rest').classList.remove('on','fin');document.body.classList.remove('resting')}
 /* rest label always names the exercise just logged; rest.n lives only in memory, so after a reload the saved label is shown as it was */
-function restText(i){const A=S.active;const e=A&&A.ex[i];if(!e)return '';const nm=short(e.n);const nx=curIdx(e);if(nx>=0){const t=setTxt(e.s[nx]);return `${nm} · next set ${nx+1}${t?' · '+t:''}`}return A.ex[i+1]?`${nm} done · next ${short(A.ex[i+1].n)}`:`${nm} done · finish when ready`}
+/* returns "exercise\nnext step": top line names the exercise just logged, bottom line what comes next */
+function restText(i){const A=S.active;const e=A&&A.ex[i];if(!e)return '';const nm=short(e.n);const nx=curIdx(e);if(nx>=0){const t=setTxt(e.s[nx]);return `${nm}\nSet ${nx+1}${t?' · '+t:''}`}return A.ex[i+1]?`${nm} done\nNext: ${short(A.ex[i+1].n)}`:`${nm} done\nFinish when ready`}
+function showRest(t){const [a,b]=String(t||'').split('\n');$('#restLbl').textContent=b!=null?a:'Rest';$('#restNext').textContent=b!=null?b:a||''}
 function restLabel(){const A=S.active;const i=A&&rest&&rest.n?A.ex.findIndex(x=>x.n===rest.n):-1;return i>=0?restText(i):rest&&rest.label||''}
-function tick(){if(rest){const left=(rest.end-Date.now())/1000;const nl=$('#restNext');if(nl&&woOpen){const t=restLabel();if(nl.textContent!==t)nl.textContent=t}if(left<=0){if(!rest.fired){rest.fired=true;const late=-left>3;if(rAud&&!late)buzz([250,120,250]);else beep();flash();if(late)toast('Rest finished '+clock(-left)+' ago');$('#rest').classList.add('fin');$('#restLbl').textContent='Rest done';$('#restTm').textContent='Go';$('#restArc').style.strokeDashoffset=ARC;setTimeout(()=>{if(rest&&rest.fired)stopRest()},6000)}}
-  else{$('#restLbl').textContent='Rest';$('#restTm').textContent=clock(left);$('#restArc').style.strokeDashoffset=(ARC*(1-left/rest.total)).toFixed(1)}}
+function tick(){if(rest){const left=(rest.end-Date.now())/1000;if(left<=0){if(!rest.fired){rest.fired=true;const late=-left>3;if(rAud&&!late)buzz([250,120,250]);else beep();flash();if(late)toast('Rest finished '+clock(-left)+' ago');$('#rest').classList.add('fin');$('#restLbl').textContent='Rest done';$('#restTm').textContent='Go';$('#restArc').style.strokeDashoffset=ARC;setTimeout(()=>{if(rest&&rest.fired)stopRest()},6000)}}
+  else{showRest(woOpen&&rest.n?restLabel():rest.label);$('#restTm').textContent=clock(left);$('#restArc').style.strokeDashoffset=(ARC*(1-left/rest.total)).toFixed(1)}}
   if(S.active)document.querySelectorAll('.el-live').forEach(el=>{el.textContent=woOpen?clock((Date.now()-S.active.t)/1000):dur(Date.now()-S.active.t)})}
 setInterval(tick,1000);
 
@@ -1286,7 +1288,7 @@ $('#fileJson').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)f.t
 /* ---------- boot + cloud ---------- */
 render(true);
 if(S.active&&S.active.ex&&S.active.ex.length)setTimeout(()=>{if(S.active&&!woOpen)openWo()},0);
-if(S.active&&S.active.rest&&S.active.rest.end>Date.now()-5000){const R0=S.active.rest;rest={end:R0.end,total:R0.total,fired:false,label:R0.label};$('#restNext').textContent=R0.label||'';$('#rest').classList.add('on');document.body.classList.add('resting');tick()}
+if(S.active&&S.active.rest&&S.active.rest.end>Date.now()-5000){const R0=S.active.rest;rest={end:R0.end,total:R0.total,fired:false,label:R0.label};showRest(R0.label);$('#rest').classList.add('on');document.body.classList.add('resting');tick()}
 let seeding=false;async function seedOnce(){if(seeding||S.config.seeded||Object.keys(S.months).length)return;seeding=true;try{let m=window.SEED;if(!m){const r=await fetch('seed.json');if(!r.ok)return;m=await r.json()}const dW=new Set(S.config.delW||[]);for(const [mk,w0] of Object.entries(m)){const w=Object.fromEntries(Object.entries(w0).filter(([id])=>!dW.has(id)));S.months[mk]=Object.assign({},w,S.months[mk]);mark('m:'+mk)}bustW();S.config.seeded=true;mark('config');render();toast('Loaded '+Object.values(m).reduce((a,x)=>a+Object.keys(x).length,0)+' workouts from Strong')}catch(e){}finally{seeding=false}}
 (async()=>{let d=null;try{d=await claude.use('db')}catch(e){}if(!d){setSync();seedOnce();seedBody();return}db=d;syncState='ok';
   const T=setTimeout(()=>{if(syncState!=='ok')return;syncState='err';setSync()},10000);
