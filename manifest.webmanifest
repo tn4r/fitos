@@ -1,7 +1,8 @@
 {
  "name": "FIT-OS",
  "short_name": "FIT-OS",
- "start_url": "IronLog.html",
+ "id": "./IronLog.html",
+ "start_url": "./IronLog.html",
  "scope": "./",
  "display": "standalone",
  "background_color": "#0d0e10",
