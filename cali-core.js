@@ -516,7 +516,9 @@ function T() { return Object.assign({}, DEFAULT_T, S.T); }
 
 // ---------- Phase 0 ----------
 let REBUILD_DAYS = 21;
-function rebuildDaysLeft() { REBUILD_DAYS = S.rebuildDays || 21; return S.skipRebuild ? 0 : Math.max(0, REBUILD_DAYS - daysBetween(S.start, today())); }
+// Day 1 is the first day a Cali set was actually logged (not the day the app was first opened). S.start is left as saved.
+function trainStart() { const d = S.sessions.filter(x => (x.items || []).some(i => (i.sets || []).length)).map(x => x.d).sort()[0]; return d && d < today() ? d : today(); }
+function rebuildDaysLeft() { REBUILD_DAYS = S.rebuildDays || 21; return S.skipRebuild ? 0 : Math.max(0, REBUILD_DAYS - daysBetween(trainStart(), today())); }
 
 // ---------- Results ----------
 function addResult(stepId, val, side, src, t) {

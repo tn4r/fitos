@@ -1156,7 +1156,7 @@ function renderMe() {
     <button class="wide" onclick="exportData()">${ic('down')} Export backup</button>
     <label class="wide filebtn">${ic('up')} Import backup<input type="file" accept=".json" onchange="importData(this.files[0])" hidden></label>
     <label class="check small"><input type="checkbox" ${S.skipRebuild ? 'checked' : ''} onchange="S.skipRebuild=this.checked;save()"> Skip the rebuild (${rebuildDaysLeft()} days left, not recommended)</label>
-    <div class="muted small">Started ${S.start}. Everything saves on this device only.</div>
+    <div class="muted small">Day 1: ${trainStart()}. Everything saves on this device only.</div>
     <button class="ghost small bad" onclick="if(confirm('Delete ALL calisthenics data?')){localStorage.removeItem(KEY);location.reload()}">Reset everything</button></div>`;
   $('#view-me').innerHTML = html;
 }
@@ -1178,7 +1178,7 @@ function importData(f) {
 }
 function copySummary() {
   const from = addDays(today(), -7);
-  const lines = [`Calisthenics week summary (${from} → ${today()}). Day ${daysBetween(S.start, today()) + 1} of training${rebuildDaysLeft() ? `, rebuild phase ${rebuildDaysLeft()} days left` : ''}.`];
+  const lines = [`Calisthenics week summary (${from} → ${today()}). Day ${daysBetween(trainStart(), today()) + 1} of training${rebuildDaysLeft() ? `, rebuild phase ${rebuildDaysLeft()} days left` : ''}.`];
   SKILLS.filter(s => S.prog[s.id]).forEach(s => { const st = curStep(s) || s.steps[s.steps.length - 1]; const L = locks(s);
     lines.push(`- ${s.name}: step "${st.name}" (target ${fmtVal(st, st.target)}${st.side ? '/side' : ''}), best ${st.side ? `L${best(st.id, 'L')}/R${best(st.id, 'R')}` : best(st.id)}${L ? `; locks pass=${L.pass} time=${L.time} pain=${L.pain}` : ''}`); });
   const pain = S.pain.filter(p => p.d >= from && p.score > 0); if (pain.length) lines.push('Pain: ' + pain.map(p => `${p.d} ${p.when} ${p.score}/10 ${p.areas.join('+')}`).join('; '));
