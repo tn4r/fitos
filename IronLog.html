@@ -950,7 +950,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function openWo(){if(!woOpen&&S.active&&S.active.slide!=null)slide=S.active.slide;woOpen=true;$('#cfab').style.display='none';renderWo();$('#wo').classList.add('open');$('#rest').classList.add('inwo');keepAwake()}
 function closeWo(){woOpen=false;$('#cfab').style.display='';$('#wo').classList.remove('open');$('#rest').classList.remove('inwo');try{wakeLock&&wakeLock.release()}catch(e){}render()}
 const curIdx=e=>{if(e.cur!=null&&e.s[e.cur])return e.cur;const i=e.s.findIndex(s=>!s.done);return i<0?-1:i};
-function renderWo(){const A=S.active;if(!A)return;const wo=$('#wo');const n=A.ex.length;slide=Math.max(0,Math.min(slide,n));
+function renderWo(){const A=S.active;if(!A)return;const wo=$('#wo');const n=A.ex.length;if(!(slide>=0))slide=0;slide=Math.max(0,Math.min(slide,n));
   const done=A.ex.reduce((a,e)=>a+e.s.filter(s=>s.done).length,0),tot=A.ex.reduce((a,e)=>a+e.s.length,0);
   const prevTop=wo.querySelector('.deck')?[...wo.querySelectorAll('.slide')].map(s=>s.scrollTop):[];
   wo.innerHTML=`<div class="wo-head"><div class="in"><button class="ib" data-a="wo-min" aria-label="Minimise">${ic('down')}</button><div class="sp"><div class="t">${esc(A.type)} · ${esc(GYMS[A.gym])}</div><div class="el"><span class="el-live">${clock((Date.now()-A.t)/1000)}</span> · ${done}/${tot} sets</div></div><button class="ib" data-a="wo-list" aria-label="All exercises">${ic('grid')}</button><button class="btn sm fin" data-a="wo-finish">Finish</button></div>
@@ -958,7 +958,7 @@ function renderWo(){const A=S.active;if(!A)return;const wo=$('#wo');const n=A.ex
   <div class="deck" id="deck">${A.ex.map((e,i)=>slideHtml(e,i,n)).join('')}${endSlide()}</div>
   <div class="wo-nav"><div class="in" id="woBot">${botHtml()}</div></div>`;
   const dk=$('#deck');requestAnimationFrame(()=>{dk.scrollLeft=slide*dk.clientWidth;[...dk.querySelectorAll('.slide')].forEach((s,i)=>{if(prevTop[i])s.scrollTop=prevTop[i]})});
-  let st;dk.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const i=Math.round(dk.scrollLeft/dk.clientWidth);if(i!==slide){slide=i;if(S.active){S.active.slide=i;persist()}updSegs()}},90)},{passive:true})}
+  clearTimeout(window._dkT);dk.addEventListener('scroll',()=>{clearTimeout(window._dkT);window._dkT=setTimeout(()=>{if(!dk.isConnected||!dk.clientWidth||!S.active)return;const i=Math.max(0,Math.min(Math.round(dk.scrollLeft/dk.clientWidth),S.active.ex.length));if(i!==slide){slide=i;if(S.active){S.active.slide=i;persist()}updSegs()}},90)},{passive:true})}
 function updSegs(){const A=S.active;if(!A)return;const n=A.ex.length;document.querySelectorAll('.segs button').forEach((b,i)=>b.classList.toggle('cur',i===slide));
   const bb=$('#woBot');if(bb)bb.innerHTML=botHtml()}
 function botHtml(){const A=S.active;if(!A)return '';const n=A.ex.length;if(slide>=n)return `<button class="btn red full logbtn" data-a="wo-finish">${ic('check',24)} Finish workout</button>`;
