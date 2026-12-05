@@ -320,6 +320,25 @@ nav.tabs button.on .ico{background:#ffffff14}
 .cin{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px}
 .cin input{height:48px;border-radius:14px}
 
+/* hologram kit: same cyan language as the Body scan. Red stays for actions/today, green for progress */
+:root{--holo:#45b8ff;--holo-hi:#9fd6ff;--holo-a1:#45b8ff14;--holo-a2:#45b8ff33;--holo-lines:repeating-linear-gradient(0deg,#9fc3ff0a 0 1px,transparent 1px 3px)}
+.mmap.holo-wire{padding:8px 0 4px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 45%,#0f1d33,#0b1220 55%,transparent 85%)}
+.mmap.holo-wire::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--holo-lines)}
+.mmap.holo-wire::after{content:"";position:absolute;left:8%;right:8%;top:0;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--holo-hi),transparent);box-shadow:0 0 12px var(--holo);opacity:0;animation:hsw 5s var(--ease) .3s infinite}
+@keyframes hsw{0%{opacity:0;transform:translateY(0)}6%{opacity:.9}40%{opacity:0;transform:translateY(var(--h,300px))}100%{opacity:0;transform:translateY(var(--h,300px))}}
+.holo-wire .mb{fill:#45b8ff10;stroke:#45b8ff5c;stroke-width:.5}
+.holo-wire .mm:not(.main):not(.help){fill:#45b8ff0d;stroke:#45b8ff3d;stroke-width:.4}
+.holo-wire .mm.main{animation:mglow 2.4s ease-in-out infinite alternate}
+@keyframes mglow{from{opacity:.82}to{opacity:1}}
+.holo-wire text{fill:#9fd6ffb3}
+.comp .ct{background:radial-gradient(120% 90% at 50% 0%,#12233d,#0d1524 70%);border-color:var(--holo-a2);box-shadow:inset 0 1px 0 #9fd6ff1f}
+.comp .ct::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--holo-lines)}
+.comp .csp{stroke:var(--holo);filter:drop-shadow(0 0 2px #45b8ff99)}
+.hlay button[aria-pressed="true"]{background:#45b8ff1f!important;color:var(--holo-hi)!important;border-color:#45b8ff80!important;box-shadow:0 0 12px #45b8ff40}
+.hcard .holo.rv canvas{animation:hmat .8s var(--ease)}
+.hcard .holo.rv::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--holo-hi),transparent);box-shadow:0 0 14px var(--holo);animation:hmatl .8s var(--ease) forwards}
+@keyframes hmat{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes hmatl{from{transform:translateY(0);opacity:1}to{transform:translateY(440px);opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 /* ---- review fixes: colour rules, spacing, tap targets ---- */
@@ -775,7 +794,7 @@ function vToday(){
   if(gymShown!==gym)setTimeout(()=>{const t=$('#gymTrack');if(t){t.offsetWidth;t.dataset.g=gym}gymShown=gym},20);
   if(type!=='rest'){
     const mm=muscleMap(plan);
-    if(mm.count)h+=`<div class="mmap">${mm.svg}</div><div class="mkey"><span><i class="k1"></i>Main</span><span><i class="k2"></i>Helper</span><span class="muted">Tap a muscle to name it</span></div>`;
+    if(mm.count)h+=`<div class="mmap holo-wire">${mm.svg}</div><div class="mkey"><span><i class="k1"></i>Main</span><span><i class="k2"></i>Helper</span><span class="muted">Tap a muscle to name it</span></div>`;
     if(tw&&!S.active){const ns=tw.ex.reduce((a,e)=>a+e.s.length,0);h+=`<button class="done-card" data-a="hist" data-v="${esc(tw.id)}"><span class="dck">${ic('check',22)}</span><span class="sp"><b>Done today</b><span>${esc(tw.type[0].toUpperCase()+tw.type.slice(1))} · ${plu(ns,'set')}${tw.end?' · '+dur(tw.end-tw.t):''}${wPR(tw).length?' · new 1RM':''}</span></span>${ic('right')}</button><button class="btn full" data-a="start">Start another ${esc(type)} workout</button>`}
     else if(!S.active)h+=`<button class="btn red full tgo" data-a="start">Start ${esc(type)} workout</button>`;
   }else h+=`<p class="muted" style="margin:12px 0 0">No weights today. Rest is when you grow: eat big, sleep well.</p>`;
@@ -950,6 +969,7 @@ function vPlan(){const c=S.config;let h=head('Plan')+'<h1 style="margin-bottom:1
   return h}
 
 /* ---------- interactive charts ---------- */
+let chartN=0;
 function lineChart(box,pts,o={}){if(!box)return;box.innerHTML='<svg></svg><div class="tip"></div>';const svg=box.firstChild,tip=box.lastChild;let geo=null;
   const draw=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
     if(pts.length<1&&!(o.dots&&o.dots.length)){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Nothing logged in this range yet</text>`;geo=null;return}
@@ -957,14 +977,14 @@ function lineChart(box,pts,o={}){if(!box)return;box.innerHTML='<svg></svg><div c
     let ys=all.map(p=>p.y);if(o.goal!=null)ys.push(o.goal);let y0=Math.min(...ys),y1=Math.max(...ys);const pd=(y1-y0)*.08||1;y0-=pd;y1+=pd;
     const L=o.fmt?44:36,R=14,T=22,B=26;const X=x=>L+(x-x0)/(x1-x0)*(W-L-R),Y=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
     const step=[0.2,0.5,1,2,2.5,5,10,20,25,50].find(s=>(y1-y0)/s<=4)||100;let g='';
-    for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-opacity=".5"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${mn(o.fmt?o.fmt(+v.toFixed(1)):+v.toFixed(1))}</text>`;
+    for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${o.holo?'#45b8ff':'var(--line)'}" stroke-opacity="${o.holo?.14:.5}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${mn(o.fmt?o.fmt(+v.toFixed(1)):+v.toFixed(1))}</text>`;
     const nT=W<520?3:5;for(let i=0;i<nT;i++){const t=x0+(x1-x0)*i/(nT-1);const d=new Date(t);g+=`<text x="${X(t)}" y="${H-6}" text-anchor="${i===0?'start':i===nT-1?'end':'middle'}">${d.getDate()} ${MON[d.getMonth()]}${(x1-x0)>300*864e5?' '+String(d.getFullYear()).slice(2):''}</text>`}
     if(o.goal!=null&&o.goal>=y0&&o.goal<=y1)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(o.goal)}" y2="${Y(o.goal)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${L+4}" y="${Y(o.goal)-7}">goal ${fmtW(o.goal)}</text>`;
-    if(o.dots)g+=o.dots.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3" fill="var(--dim)"/>`).join('');
-    const col=o.col||'var(--grn)';
+    if(o.dots)g+=o.dots.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3" fill="${o.holo?'#45b8ff66':'var(--dim)'}"/>`).join('');
+    const col=o.holo?'var(--holo)':o.col||'var(--grn)';const gid='hg'+(++chartN);if(o.holo)g=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#45b8ff" stop-opacity=".35"/><stop offset="1" stop-color="#45b8ff" stop-opacity="0"/></linearGradient><filter id="${gid}b" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>`+g;
     if(pts.length>1){const d=pts.map((p,i)=>(i&&!p.gap?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join('');const dA=pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join('');
-      g+=`<path d="${dA} L${X(pts[pts.length-1].x)} ${H-B} L${X(pts[0].x)} ${H-B}Z" fill="${col}" opacity=".13"/><path d="${d}" stroke="${col}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`}
-    if(pts.length){const p=pts[pts.length-1];g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="var(--red)" stroke="var(--s1)" stroke-width="2"/>`}
+      g+=`<path class="ar" d="${dA} L${X(pts[pts.length-1].x)} ${H-B} L${X(pts[0].x)} ${H-B}Z" fill="${o.holo?`url(#${gid})`:col}" opacity="${o.holo?1:.13}"/>${o.holo?`<path d="${d}" stroke="#45b8ff" stroke-opacity=".35" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round" filter="url(#${gid}b)" class="gl"/>`:''}<path class="ln" d="${d}" stroke="${col}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`}
+    if(pts.length){const p=pts[pts.length-1];g+=`<circle class="ld" cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="var(--red)" stroke="var(--s1)" stroke-width="2"/>`}
     g+=`<g id="hv" style="display:none"><line y1="${T-6}" y2="${H-B}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/><circle r="7" fill="${col}" stroke="var(--ink)" stroke-width="2.5"/></g>`;
     svg.innerHTML=g;geo={X,Y,W,list:(o.hover||pts)}};
   let raf=0,lastE=null,lastNear=null;
@@ -983,10 +1003,10 @@ function afterRender(){
   startHolo();
   const fs=$('#figSI');if(fs){const si=strengthIndex();const pts=si.filter(p=>p.x>=Date.now()-RANGES[progRange]*864e5);const b0=pts.length?pts[0].y:100;const rel=pts.map((p,i)=>({x:p.x,y:+((p.y/b0-1)*100).toFixed(1),gap:i>0&&p.gap}));lineChart(fs,rel,{col:'var(--grn)',fmt:v=>(v>0?'+':'')+v+'%',tip:p=>`<b>${sgn(p.y,1)}%</b>week of ${dshort(p.x-6*864e5)}`})}
   const fc=$('#figComp');if(fc){const m=CM.find(x=>x[0]===compMet);const [k,lab,u,dp]=m;const all=bodyStats().es.filter(x=>cmVal(x,k)!=null);let src=all.filter(x=>x.t>=Date.now()-RANGES[compRange]*864e5);if(src.length<2)src=all.slice(-14);
-    const pts=src.map(x=>({x:x.t,y:+cmVal(x,k).toFixed(dp),e:x}));lineChart(fc,pts,{col:'var(--ink)',hover:pts,fmt:v=>(+v).toFixed(dp),tip:p=>`<b>${p.y.toFixed(dp)}${u?' '+u:''}</b>${lab} · ${dshort(p.x)}`})}
+    const pts=src.map(x=>({x:x.t,y:+cmVal(x,k).toFixed(dp),e:x}));lineChart(fc,pts,{holo:1,hover:pts,fmt:v=>(+v).toFixed(dp),tip:p=>`<b>${p.y.toFixed(dp)}${u?' '+u:''}</b>${lab} · ${dshort(p.x)}`})}
   const fb=$('#figBody');if(fb){const b=bodyStats();let src=b.es.filter(x=>x.t>=Date.now()-RANGES[bodyRange]*864e5);if(src.length<2)src=b.es.slice(-14);
     const line=src.map(x=>({x:x.t,y:+b.avgAt(x.t).toFixed(2),e:x}));
-    lineChart(fb,line,{dots:src.map(x=>({x:x.t,y:x.w})),goal:+S.config.goalW,col:'var(--ink)',hover:line,tip:p=>`<b>${fmtW(p.e.w)} kg</b>avg ${p.y.toFixed(1)} · ${dshort(p.x)}${p.e.bf!=null?' · fat '+fmtW(p.e.bf)+'%':''}`})}
+    lineChart(fb,line,{dots:src.map(x=>({x:x.t,y:x.w})),goal:+S.config.goalW,holo:1,hover:line,tip:p=>`<b>${fmtW(p.e.w)} kg</b>avg ${p.y.toFixed(1)} · ${dshort(p.x)}${p.e.bf!=null?' · fat '+fmtW(p.e.bf)+'%':''}`})}
 }
 
 /* ---------- workout (focus deck) ---------- */
@@ -1202,7 +1222,7 @@ function holoCard(){const b=bodyStats();if(!b.last)return '';const L=b.last;cons
   </div>`}
 function startHolo(){if(holo){holo.stop();holo=null}const cv=$('#holoCv');if(!cv)return;const msg=t=>{const m=$('#holoMsg');if(m){if(t)m.textContent=t;else m.remove()}};
   const L=bodyStats().last||{};const bfE=[...bodyStats().es].reverse().find(x=>x.bf!=null);
-  try{holo=FitHolo(cv,{load:loadBody,sets:setsWeek().c,bf:bfE?+bfE.bf:0,onReady:()=>msg(),onFail:()=>msg(navigator.onLine?'Could not load the 3D body.':'The 3D body needs internet the first time.')})}catch(e){holo=null}
+  try{holo=FitHolo(cv,{load:loadBody,sets:setsWeek().c,bf:bfE?+bfE.bf:0,onReady:()=>{msg();if(!RM){const h=cv.parentElement;h.classList.add('rv');setTimeout(()=>h.classList.remove('rv'),900)}},onFail:()=>msg(navigator.onLine?'Could not load the 3D body.':'The 3D body needs internet the first time.')})}catch(e){holo=null}
   if(holo)holo.layer(holoLayer);else msg('This browser cannot show the 3D body.')}
 
 /* ---------- body / renpho ---------- */
