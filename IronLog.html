@@ -1011,8 +1011,8 @@ function saveWorkout(){const A=S.active;const ex=A.ex.map(e=>{const o={n:e.n,s:e
   if(!ex.length)return;const w={id:A.id,date:A.date,t:A.t,end:Date.now(),type:A.type,gym:A.gym,ex};if(A.note)w.note=A.note;const prs=prList(ex,A.t,A.gym);if(prs.length)w.prs=prs.map(p=>p.n);
   if(S.config.targets){const t=Object.assign({},S.config.targets);let ch=0;for(const e of ex)if(t[e.n]){delete t[e.n];ch=1}if(ch){S.config.targets=t;mark('config')}}
   const mk=A.date.slice(0,7);S.months[mk]=Object.assign({},S.months[mk],{[w.id]:w});bustW();mark('m:'+mk);S.active=null;mark('active');stopRest();closeSheet();closeWo();
-  finishFx(prs.length,ex.reduce((a,e)=>a+e.s.length,0),w.end-w.t)}
-function finishFx(np,sets,ms){const s=streak();$('#fxN').textContent=wstreak()+' week streak';$('#fxT').textContent=np?'New bench 1RM! Workout saved':'Workout saved';$('#fxS').textContent=sets+(sets===1?' set':' sets')+' · '+dur(ms);$('#fxo').classList.add('on');buzz([40,30,40,30,120]);if(np)burst();setTimeout(()=>$('#fxo').classList.remove('on'),3200)}
+  finishFx(prs,ex.reduce((a,e)=>a+e.s.length,0),w.end-w.t)}
+function finishFx(prs,sets,ms){const np=prs.length;const s=streak();$('#fxN').textContent=wstreak()+' week streak';$('#fxT').textContent=np===1?`New ${short(prs[0].n)} 1RM: ${fmtW(Math.round(prs[0].v*2)/2)} kg`:np?`${np} new 1RM records`:'Workout saved';$('#fxS').textContent=sets+(sets===1?' set':' sets')+' · '+dur(ms);$('#fxo').classList.add('on');buzz([40,30,40,30,120]);if(np)burst();setTimeout(()=>$('#fxo').classList.remove('on'),3200)}
 
 /* ---------- rest timer ---------- */
 let rest=null,actx=null;const ARC=2*Math.PI*26;
