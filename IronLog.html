@@ -1325,6 +1325,7 @@ const fix=r=>{if(!r.querySelectorAll)return;const els=r.matches&&r.matches(sel)?
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)fix(n)}).observe(document.documentElement,{childList:true,subtree:true});fix(document.documentElement)})();
 </script>
 <script src="cali.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <script>addEventListener('popstate',()=>{if(location.hash!=='#cali'&&document.querySelector('.cali')){const b=document.querySelector('nav.tabs [data-v=today]');if(b)b.click()}})</script>
 </body>
 </html>
