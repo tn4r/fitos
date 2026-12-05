@@ -1,7 +1,7 @@
 /* FIT-OS offline cache. Keeps the app's own files so it opens with no signal.
    Online: always fetch fresh (3 s limit), then refresh the cached copy. Offline or slow: use the cached copy.
    Workout data is not touched here; it stays in localStorage. */
-const CACHE = 'fitos-v2';
+const CACHE = 'fitos-v3';
 const FILES = ['./', 'index.html', 'IronLog.html', 'cali.js', 'cali-core.js', 'cali-ui.js', 'coach.html', 'apple-touch-icon.png', 'manifest.webmanifest', 'fitos-body.bin'];
 
 self.addEventListener('install', e => {

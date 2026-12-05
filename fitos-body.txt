@@ -7,7 +7,7 @@ https://github.com/LluisV/Z-Anatomy
 Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)
 https://creativecommons.org/licenses/by-sa/4.0/
 
-Changes: kept the visible muscles, main bones and skin; simplified the meshes
+Changes: kept the visible muscles, main bones and skin (genital region left out); simplified the meshes
 to about 59,000 triangles; tagged muscles with FIT-OS muscle groups; packed
 into a small binary file. This file (fitos-body.bin) is shared under the same
 CC BY-SA 4.0 licence.
