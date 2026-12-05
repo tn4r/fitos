@@ -779,7 +779,7 @@ function weekCard(mon,title,dismiss){const d=weekData(mon);const r=(e,b,sub)=>`<
     h+=r(['body','var(--mute)'],`${d.wa.toFixed(1)} kg average${df!=null?` · <span class="${df>=0?'up':'dn'}">${sgn(df,1)} kg</span>`:''}`,`${tip} Aim for about +0.25 kg a week.`)}
   else h+=r(['body','var(--mute)'],'No weigh-ins','Weigh in 3 mornings this week, same time, before food.');
   {const bp=d.prs[0];h+=r(['trophy','var(--grn)'],bp?`New bench 1RM: ${fmtW(Math.round(bp.y*2)/2)} kg`:'No new bench 1RM',bp?'From '+esc(setTxt(bp.s))+'. Nice.':'Add a rep or a little weight on bench to push it up.')}
-  if(d.stall.length)h+=r(['alert','var(--yel)'],'Stuck: '+esc(d.stall.map(f=>f.n).join(', ')),'No new best in 3+ sessions. Add 1 rep, or drop 10% for a week and build back.');
+  if(d.stall.length)h+=r(['alert','var(--yel)'],'Stuck: '+esc(d.stall.map(f=>short(f.n)).join(', ')),'No new best in 3+ sessions. Add 1 rep, or drop 10% for a week and build back.');
   return `<div class="card ck"><div class="row" style="margin-bottom:4px"><h2>${title}</h2><span class="sp"></span>${dismiss?`<button class="chip sm" style="text-transform:none" data-a="ckok" data-v="${ymd(mon)}">Got it</button>`:`<span class="tiny muted">${dshort(mon)} – ${dshort(mon.getTime()+6*864e5)}</span>`}</div>${h}</div>`}
 const monOf=d=>{const m=new Date(d);m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));return m};
 function strengthIndex(){const ws=allW();if(!ws.length)return[];const keys=liftKeys(0).map(([n,g])=>({n,g,p:series(n,g).filter(x=>x.s.w>0)})).filter(k=>k.p.length>=3);
