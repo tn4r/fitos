@@ -977,8 +977,8 @@ function compCard(){const E=Object.entries(S.body.e).filter(([d,o])=>o&&o.bf!=nu
     return `<div class="ct" role="button" data-a="cmet" data-v="${k}" data-go="1"><span class="cl">${lab}</span><b><span data-count="${dp?v.toFixed(1):Math.round(v)}" data-dp="${dp?1:0}">${dp?v.toFixed(1):Math.round(v)}</span><small>${u?' '+u:''}</small></b><span class="cd ${cl}">${d==null||Math.abs(d)<(dp?.05:.5)?'':(d>0?'▲ ':'▼ ')+(dp?Math.abs(d).toFixed(1):Math.round(Math.abs(d)))}</span>${sp}</div>`}).join('');
   const pd=parseYmd(ld);return `<div class="card comp"><div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">Body composition</h2><span class="tiny muted">${pd.getDate()} ${MON[pd.getMonth()]}${R?' · vs 4 weeks before':''}</span></div><div class="cgrid">${tiles}</div><p class="tiny muted" style="margin:8px 0 0"><span class="up">Green</span>: muscle going up, good for your bulk. <span class="dn">Amber</span>: muscle going down. Grey: for info. Scale readings are estimates (about ±2–3%), so they're rounded.</p></div>`}
 function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-bottom:12px">Body</h1>';
-  h+=`<div class="grid2" style="margin-bottom:12px"><button class="btn red" data-a="scan">${ic('cam')} Scan Renpho</button><button class="btn" data-a="manual">${ic('plus')} Add by hand</button></div>`;
-  if(!b.last)return h+`<div class="card empty">Screenshot your Renpho report, tap Scan Renpho and paste it. The app reads the numbers for you to check and save.</div><button class="btn sm full" data-a="rcsv">${ic('up2')} Import Renpho history (CSV)</button>`;
+  h+=`<button class="btn red full" style="margin-bottom:12px" data-a="scan" aria-label="Scan Renpho: paste the report picture from the clipboard">${ic('cam')} Scan Renpho</button>`;
+  if(!b.last)return h+`<div class="card empty">Copy your Renpho report picture, then tap Scan Renpho. The app reads the numbers for you to check and save.</div><button class="btn sm full" data-a="rcsv">${ic('up2')} Import Renpho history (CSV)</button>`;
   h+=holoCard()+compCard()+compHist();
   const cur=b.avg??b.last.w;const first=b.es[0];
   const pace=b.toGo<=0?'Goal reached':b.rate==null?'Weigh in 3+ times a week to see your pace':b.rate<b.pr*.6?'Too slow · eat ~250 kcal more a day':b.rate>b.pr*2?'Too fast · mostly fat, ease off a little':'On pace';
@@ -1321,7 +1321,7 @@ function pasteSheet(){sheet(`<h2>Renpho screenshot</h2><p class="small muted" st
   pz.addEventListener('paste',e=>{const f=imgFromPaste(e);e.preventDefault();if(f)return scanImage(f);const r=parseRenpho(e.clipboardData?.getData('text')||'');if(r.o.w)previewSheet(r.date||ymd(new Date()),r.o);else toast('No Renpho report found. Copy the report picture first.')});}
 /* Big paste button: read the clipboard straight away; if the browser says no, open the paste box instead. */
 async function pasteRenpho(){try{const items=await navigator.clipboard.read();for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t){const bl=await it.getType(t);return scanImage(new File([bl],'renpho.png',{type:t}))}}
-  for(const it of items)if(it.types.includes('text/plain')){const r=parseRenpho(await (await it.getType('text/plain')).text());if(r.o.w)return previewSheet(r.date||ymd(new Date()),r.o)}toast('No Renpho report on the clipboard. Copy it first.')}catch(e){}pasteSheet()}
+  for(const it of items)if(it.types.includes('text/plain')){const r=parseRenpho(await (await it.getType('text/plain')).text());if(r.o.w)return previewSheet(r.date||ymd(new Date()),r.o)}toast('No Renpho report on the clipboard. Copy the report picture first.');return}catch(e){if(e&&e.name==='NotAllowedError')return}pasteSheet()}
 const PVF=[['w','Weight','kg',2],['bf','Body fat','%',1],['mm','Muscle mass','kg',1],['sm','Skeletal muscle','%',1],['bw','Body water','%',1],['bone','Bone mass','kg',2],['pr','Protein','%',1],['vf','Visceral fat','',0],['bmr','BMR','kcal',0],['bmi','BMI','',1],['sf','Subcutaneous fat','%',1],['ma','Metabolic age','',0]];
 function previewSheet(d,o){const prevK=Object.keys(S.body.e).filter(k=>k<d&&S.body.e[k]&&S.body.e[k].w).sort().pop();const P=prevK?S.body.e[prevK]:null;const pd=parseYmd(d),qd=prevK?parseYmd(prevK):null;
   const cells=PVF.filter(([k])=>o[k]!=null).map(([k,l,u,dp])=>{const v=+o[k],pv=P&&P[k]!=null?+P[k]:null;const dd=pv!=null?v-pv:null;const z=dd!=null&&Math.abs(dd)<Math.pow(10,-dp)/2;
@@ -1350,21 +1350,23 @@ async function prepImg(file){const url=URL.createObjectURL(file);const img=await
   const dark=sum/(p.length/4)<120;if(dark)for(let i=0;i<p.length;i+=4){p[i]=p[i+1]=p[i+2]=255-p[i]}x.putImageData(d,0,0);return c}
 function parseRenpho(t){const L=t.replace(/(\d),(\d)/g,'$1.$2').replace(/[|]/g,' ').split(/\n/).map(s=>s.trim()).filter(Boolean);
   const numIn=s=>{const m=String(s).match(/(\d{1,4}(?:\.\d{1,2})?)/);return m?+m[1]:null};
-  const get=(re,ok,bad,near)=>{for(let i=0;i<L.length;i++){const l=L[i];if(!re.test(l)||(bad&&bad.test(l)))continue;const m=l.match(re);const after=l.slice(m.index+m[0].length),before=l.slice(0,m.index);
-    for(const s of near?[after,L[i+1]||'']:[after,L[i+1]||'',before,L[i-1]||'']){for(const mm of String(s).matchAll(/(\d{1,4}(?:\.\d{1,2})?)/g)){const v=+mm[1];if(ok(v))return v;if(!mm[1].includes('.')&&v>=100){if(ok(v/10))return v/10;if(ok(v/100))return v/100}}}}return null}; // OCR often drops the decimal point ("248kg" for 2.48)
+  /* unit given: pass 1 only takes a number written with that unit (kg, %, kcal), so icon junk like "M4" beside a label is skipped. Values sit at the right, so the rightmost number wins */
+  const get=(re,ok,bad,near,unit)=>{const num=unit?new RegExp('(\\d{1,4}(?:\\.\\d{1,2})?)\\s*'+unit,'gi'):/(\d{1,4}(?:\.\d{1,2})?)/g;
+    for(let i=0;i<L.length;i++){const l=L[i];if(!re.test(l)||(bad&&bad.test(l)))continue;const m=l.match(re);const after=l.slice(m.index+m[0].length),before=l.slice(0,m.index);
+    for(const s of near?[after,L[i+1]||'']:[after,L[i+1]||'',before,L[i-1]||'']){for(const mm of [...String(s).matchAll(num)].reverse()){const v=+mm[1];if(ok(v))return v;if(!mm[1].includes('.')&&v>=10){if(ok(v/10))return v/10;if(ok(v/100))return v/100}}}}return unit?get(re,ok,bad,near):null}; // OCR often drops the decimal point ("248kg" for 2.48, "72%" for 7.2)
   const o={};
-  const wb=/free|fat|lean|ideal|standard|goal|change|control|target|optimal/i;o.w=get(/weight/i,v=>v>=25&&v<=200,wb,1)??get(/weight/i,v=>v>=25&&v<=200,wb);
+  const wb=/free|fat|lean|ideal|standard|goal|change|control|target|optimal/i;o.w=get(/weight/i,v=>v>=25&&v<=200,wb,1,'kg')??get(/weight/i,v=>v>=25&&v<=200,wb);
   if(o.w==null){const m=[...t.matchAll(/(\d{2,3}(?:[.,]\d{1,2})?)\s*kg/gi)].map(x=>+x[1].replace(',','.')).find(v=>v>=25&&v<=200);if(m)o.w=m}
-  o.bf=get(/body\s*fat\s*perc|fat\s*rate/i,v=>v>=2&&v<=60)??get(/body\s*fat/i,v=>v>=2&&v<=60,/visceral|subcut|mass|free|kg/i);
-  o.mm=get(/muscle\s*mass/i,v=>v>=10&&v<=100,/skeletal/i);
-  o.sm=get(/skeletal\s*muscle/i,v=>v>=15&&v<=70);
-  o.bw=get(/water\s*perc/i,v=>v>=30&&v<=80)??get(/water/i,v=>v>=45&&v<=80,/mass|kg/i);
+  o.bf=get(/body\s*fat\s*perc|fat\s*rate/i,v=>v>=2&&v<=60,0,0,'%')??get(/body\s*fat/i,v=>v>=2&&v<=60,/visceral|subcut|mass|free|kg/i);
+  o.mm=get(/muscle\s*mass/i,v=>v>=10&&v<=100,/skeletal/i,0,'kg');
+  o.sm=get(/skeletal\s*muscle/i,v=>v>=15&&v<=70,/mass/i,0,'%')??get(/skeletal\s*muscle/i,v=>v>=15&&v<=70);
+  o.bw=get(/water\s*perc/i,v=>v>=30&&v<=80,0,0,'%')??get(/water/i,v=>v>=45&&v<=80,/mass|kg/i);
   o.vf=get(/visceral/i,v=>v>=1&&v<=30);
   o.bmi=get(/\bbmi\b/i,v=>v>=10&&v<=50);
-  o.bone=get(/bone\s*mass/i,v=>v>=.5&&v<=6)??get(/bone/i,v=>v>=.5&&v<=6,/perc/i);
-  o.pr=get(/protein\s*perc/i,v=>v>=5&&v<=30)??get(/protein/i,v=>v>=14&&v<=30,/mass|kg/i);
-  o.bmr=get(/\bbmr\b|basal/i,v=>v>=800&&v<=3500);
-  o.sf=get(/subcut/i,v=>v>=1&&v<=60);o.ma=get(/metabolic\s*age/i,v=>v>=10&&v<=99);
+  o.bone=get(/bone\s*mass/i,v=>v>=.5&&v<=6,0,0,'kg')??get(/bone/i,v=>v>=.5&&v<=6,/perc/i);
+  o.pr=get(/protein\s*perc/i,v=>v>=5&&v<=30,0,0,'%')??get(/protein/i,v=>v>=14&&v<=30,/mass|kg/i);
+  o.bmr=get(/\bbmr\b|basal/i,v=>v>=800&&v<=3500,0,0,'kcal');
+  o.sf=get(/subcut/i,v=>v>=1&&v<=60,0,0,'%');o.ma=get(/metabolic\s*age/i,v=>v>=10&&v<=99);
   for(const k of Object.keys(o))if(o[k]==null)delete o[k];
   let date=null;const y=new Date().getFullYear();let m;
   if(m=t.match(/(20\d\d)[\/.-](\d{1,2})[\/.-](\d{1,2})/))date=[+m[1],+m[2],+m[3]];
@@ -1529,7 +1531,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case 'cforget':try{localStorage.removeItem('ironlog.gkey');localStorage.removeItem('ironlog.groq')}catch(e){}toast('Keys removed');coachSheet();break;
   case 'pday':progDay=v;render();break;case 'ckok':S.config.ckSeen=v;setCfg();closeSheet();render();break;case 'ckopen':{const m=parseYmd(v);sheet(weekCard(m,'Weekly check-in',1).replace('class="card ck"','class="ck"'))}break;case 'prange':progRange=v;render();break;
   case 'prclose':$('#prb').classList.remove('on');break;case 'lift':{let g=b.dataset.g||null;if(!g&&b.dataset.g===undefined){const gs=new Set();for(const w of allW())for(const e of w.ex)if(e.n===v)for(const s of e.s){const x=effG(s,w);if(x)gs.add(x)}if(gs.size>1)g=S.config.gym}liftSheet(v,g);break}case 'lrange':liftRange=v;liftSheet($('#sheet').dataset.lift,$('#sheet').dataset.g);break;case 'lgym':liftSheet($('#sheet').dataset.lift,v);break;case 'qweigh':{const x=parseFloat(String(($('#qw')||{}).value||'').replace(',','.'));if(!(x>=WMIN&&x<=WMAX)){toast(`Enter your weight (${WMIN} to ${WMAX} kg)`);break}const d=ymd(new Date());S.body.e=Object.assign({},S.body.e);S.body.e[d]=Object.assign({},S.body.e[d]||{},{w:x});if(S.config.delB&&S.config.delB.includes(d)){S.config.delB=S.config.delB.filter(y=>y!==d);mark('config')}mark('body');render();toast('Weigh-in saved');break}case 'brange':bodyRange=v;render();break;case 'crange':compRange=v;render();break;case 'cmet':{compMet=v;const y=document.body.scrollTop;render();document.body.scrollTop=y;if(b.dataset.go){const el=$('#compHist');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}break}case '__x':break;
-  case 'mtap':muscleTip(v,b);break;case 'hlayer':{holoLayer=+v;if(holo)holo.layer(holoLayer);document.querySelectorAll('[data-a="hlayer"]').forEach(x=>x.setAttribute('aria-pressed',x===b));const lg=$('#holoLeg');if(lg)lg.innerHTML=HLEG[holoLayer](setsWeek(),bodyStats().last||{});break}case 'scan':pasteSheet();break;case 'rpaste':pasteRenpho();break;case 'qtype':{const r=$('#qwRow');r.hidden=!r.hidden;b.setAttribute('aria-expanded',!r.hidden);if(!r.hidden)$('#qw').focus();break}case 'pickimg':$('#fileImg').click();break;case 'manual':weighSheet(null,{});break;
+  case 'mtap':muscleTip(v,b);break;case 'hlayer':{holoLayer=+v;if(holo)holo.layer(holoLayer);document.querySelectorAll('[data-a="hlayer"]').forEach(x=>x.setAttribute('aria-pressed',x===b));const lg=$('#holoLeg');if(lg)lg.innerHTML=HLEG[holoLayer](setsWeek(),bodyStats().last||{});break}case 'scan':pasteRenpho();break;case 'rpaste':pasteRenpho();break;case 'qtype':{const r=$('#qwRow');r.hidden=!r.hidden;b.setAttribute('aria-expanded',!r.hidden);if(!r.hidden)$('#qw').focus();break}case 'pickimg':$('#fileImg').click();break;case 'manual':weighSheet(null,{});break;
   case 'editw':weighSheet(v,S.body.e[v]);break;
   case 'pgym':planGym=v;render();break;case 'ptype':planType=v;render();break;
   case 'pmv':{const l=S.config.plans[planGym][planType]=[...S.config.plans[planGym][planType]];const k=+v;const jj=k+(+b.dataset.d);if(jj>=0&&jj<l.length){[l[k],l[jj]]=[l[jj],l[k]]}setCfg();render();break}
