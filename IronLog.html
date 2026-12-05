@@ -838,7 +838,7 @@ function compCard(){const E=Object.entries(S.body.e).filter(([d,o])=>o&&o.bf!=nu
   const pd=parseYmd(ld);return `<div class="card comp"><div class="row" style="margin-bottom:10px"><h2 class="sp" style="margin:0">Body composition</h2><span class="tiny muted">${pd.getDate()} ${MON[pd.getMonth()]}${R?' · vs 4 weeks before':''}</span></div><div class="cgrid">${tiles}</div></div>`}
 function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-bottom:12px">Body</h1>';
   h+=`<div class="grid2" style="margin-bottom:12px"><button class="btn red" data-a="scan">${ic('cam')} Scan Renpho</button><button class="btn" data-a="manual">${ic('plus')} Add by hand</button></div>`;
-  if(!b.last)return h+`<div class="card empty">Screenshot your Renpho report, tap Renpho screenshot and paste it. The app reads the numbers for you to check and save.</div><button class="btn sm full" data-a="rcsv">${ic('up2')} Import Renpho history (CSV)</button>`;
+  if(!b.last)return h+`<div class="card empty">Screenshot your Renpho report, tap Scan Renpho and paste it. The app reads the numbers for you to check and save.</div><button class="btn sm full" data-a="rcsv">${ic('up2')} Import Renpho history (CSV)</button>`;
   h+=compCard()+compHist();
   const cur=b.avg??b.last.w;const first=b.es[0];
   const pace=b.toGo<=0?'Goal reached':b.rate==null?'Weigh in 3+ times a week to see your pace':b.rate<b.pr*.6?'Too slow · eat ~250 kcal more a day':b.rate>b.pr*2?'Too fast · mostly fat, ease off a little':'On pace';
