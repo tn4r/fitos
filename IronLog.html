@@ -304,7 +304,7 @@ nav.tabs button.on .ico{background:#ffffff14}
 .fx-over .bx{text-align:center;transform:scale(.92);transition:transform var(--t3) var(--ease)}
 .fx-over.on .bx{transform:none}
 .fx-over .fl{font-size:110px;line-height:1;display:inline-block;filter:drop-shadow(0 0 30px #ff3b2f)}
-.fx-over b{display:block;font:700 56px/1 var(--cond);margin-top:8px;background:linear-gradient(180deg,#ff8a80,#ff3b2f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fx-over b{display:block;font:700 56px/1 var(--cond);margin-top:8px;color:var(--ink)}
 .fx-over p{color:var(--ink);font-weight:600;margin:8px 0 0}
 
 .idx b{font:700 clamp(44px,13vw,60px)/1 var(--cond);letter-spacing:-.02em}
@@ -398,7 +398,7 @@ nav.tabs .ctab{color:var(--mute)}
 .srow.fill::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--red2);transform-origin:left;animation:fillx var(--t3) var(--ease) both}
 @keyframes fillx{from{transform:scaleX(0)}to{transform:none}}
 .srow.fill .st{animation:pop var(--t2) var(--ease)}
-.srow.beat::after{content:'';position:absolute;inset:-1px;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--grn),0 0 18px #2fd27a55;opacity:0;pointer-events:none;animation:beat 900ms var(--ease)}
+.srow.beat::after{content:'';position:absolute;inset:-1px;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--grn);opacity:0;pointer-events:none;animation:beat 900ms var(--ease)}
 @keyframes beat{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
 .logbtn:active{transform:scale(.97)}
 .comp .ct{transition:transform var(--t1) var(--ease)}
