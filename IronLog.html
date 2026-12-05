@@ -987,7 +987,7 @@ function exAddSheet(target){const names=exNames();const pick=n=>{closeSheet();ta
   q.oninput=draw;draw();L.onclick=e=>{const b=e.target.closest('[data-n]');if(b)pick(b.dataset.n)}}
 function logSet(i){const A=S.active;if(!A)return;const e=A.ex[i],ci=curIdx(e);if(ci<0)return;if(Date.now()-(logSet.t||0)<650)return;const s=e.s[ci];if(!(+s.r>0)){toast('Add your reps first');return}
   if(+s.r!==Math.round(+s.r)||+s.r>100){toast('Reps must be a whole number from 1 to 100');return}if(+s.w<0||+s.w>500||(s.w!==''&&isNaN(+s.w))){toast('Check the weight (0 to 500 kg)');return}
-  {const l=lastFor(e.n,A.gym);const lw=l&&Math.max(...l.sets.map(x=>+x.w||0));if(lw>0&&+s.w>0&&(+s.w>lw*1.5||+s.w<lw*.5)&&s.w!==s.wOk){if(!confirm(`${fmtW(+s.w)} kg? Last time was ${fmtW(lw)} kg.`))return;s.wOk=s.w}}
+  {const l=lastFor(e.n,A.gym);const lw=l&&Math.max(...l.sets.map(x=>+x.w||0));if(lw>0&&+s.w>0&&(+s.w>lw*1.5||+s.w<lw*.5)&&s.w!==s.wOk){confirmSheet(`${fmtW(+s.w)} kg?`,`Last time was ${fmtW(lw)} kg. Check for a typo before you log it.`,'Log '+fmtW(+s.w)+' kg',()=>{s.wOk=s.w;logSet(i)},false,'Fix weight');return}}
   logSet.t=Date.now();const was=s.done;s.done=true;e.cur=null;
   if(!was&&s.w0!=null&&+s.w!==+s.w0)for(const x of e.s)if(!x.done&&x!==s&&+x.w===+x.w0){x.w=s.w;x.w0=s.w}
   // PR check against history and earlier sets today
@@ -1240,7 +1240,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case 'ex-note':{A.ex[i].showNote=true;renderWo();const t=document.querySelector(`[data-note="${i}"]`);t&&t.focus();break}
   case 'ex-menu':exMenu(i);break;
   case 'ex-mv':{const j=i+(+b.dataset.d);if(j>=0&&j<A.ex.length){[A.ex[i],A.ex[j]]=[A.ex[j],A.ex[i]];slide=j;mark('active')}closeSheet();renderWo();break}
-  case 'ex-del':{A.ex.splice(i,1);mark('active');closeSheet();renderWo();break}
+  case 'ex-del':{const e2=A.ex[i];const nd=e2.s.filter(x=>x.done).length;confirmSheet('Remove '+short(e2.n)+'?',nd?`Its ${plu(nd,'logged set')} will be removed from this workout.`:'It will be removed from this workout only. Your plan stays the same.','Remove',()=>{A.ex.splice(i,1);mark('active');renderWo()},true,'Keep it');break}
   case 'ex-swap':{const go2=()=>exAddSheet(n=>{A.ex[i]=mkEx(n,A.gym);mark('active');renderWo()});if(A.ex[i].s.some(x=>x.done))confirmSheet('Swap this exercise?','The sets you already logged for it will be removed.','Swap',go2,true);else go2();break}
   case 'ex-add':exAddSheet(n=>{A.ex.push(mkEx(n,A.gym));slide=A.ex.length-1;mark('active');renderWo()});break;
   case 'rest-add':if(rest){rest.end+=(+v)*1000;if(S.active&&S.active.rest){S.active.rest.end=rest.end;persist()}lockAud((rest.end-Date.now())/1000);rest.total=Math.max(rest.total,(rest.end-Date.now())/1000);rest.fired=false;$('#rest').classList.remove('fin');tick()}break;
