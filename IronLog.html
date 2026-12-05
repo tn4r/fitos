@@ -76,6 +76,11 @@ h2{font:600 20px/1.1 var(--cond);margin:0}
 .ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
 .ring b{font:700 24px var(--cond)}
 .ring span{font-size:12px;color:var(--mute);margin-top:4px}
+.ring.holo::before{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle,#3cf0c824 0%,#3cf0c808 55%,transparent 72%)}
+.ring.holo b{color:#effffb;text-shadow:0 0 12px #3cf0c873}
+.ring.holo .hsheen{transform-box:view-box;transform-origin:50% 50%;animation:hsheen 3.6s linear infinite}
+@keyframes hsheen{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ring.holo .hsheen{animation:none;opacity:0}}
 .mmap{position:relative}
 .mmap svg{width:100%;height:auto;max-height:300px;display:block;margin:0 auto}
 .mb{fill:#22262b}.mm.main,.mm.help{cursor:pointer}.mm.help{fill:#ff3b2f85}.mm.main{fill:var(--red);filter:drop-shadow(0 0 2px #ff3b2f99)}.mm.sel{stroke:var(--ink);stroke-width:1}
@@ -744,6 +749,11 @@ const counted=new Set();/* numbers count up once per screen per visit, not on ev
 const caliBar=()=>{const n=new Date();return `<div class="cbar"><button class="cback" data-a="tab" data-v="today" aria-label="Back to Gym">${ic('left',20)}Gym</button><span class="date">${esc(DAYF[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()])}</span></div>`};
 const caliDoor=()=>{const b=window.CaliBanner?window.CaliBanner():'';if(b)return b;const has=(()=>{try{return !!localStorage.getItem('fitos_cali_v1')}catch(e){return false}})();return `<button class="calitoday cdoor" data-a="tab" data-v="cali"><span class="e">${ic('rings',18)}</span><span class="sp"><b>${has?'Cali':'Start calisthenics'}</b><span>${has?'Skills, prehab and joint checks':'Front lever, handstand, muscle-up'}</span></span>${ic('right')}</button>`};
 const head=t=>{const n=new Date();return `<div class="top"><div class="date">${esc(DAYF[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()])}</div><div class="sync" id="sync"><i></i></div></div>`};
+// Goal ring in the hologram style: green-to-cyan stroke, glow, HUD ticks and a slow light sweep over the filled part.
+function holoRing(p){p=Math.max(0,Math.min(1,p));const r=40,c=44.5,C=2*Math.PI*r,off=(C*(1-p)).toFixed(1),a=2*Math.PI*p,ex=(c+r*Math.cos(a)).toFixed(1),ey=(c+r*Math.sin(a)).toFixed(1),arc=w=>`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off}"`;
+return `<svg viewBox="0 0 89 89" aria-hidden="true"><defs><linearGradient id="hrG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fd27a"/><stop offset=".55" stop-color="#3cf0c8"/><stop offset="1" stop-color="#9af6ff"/></linearGradient><filter id="hrB" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter><mask id="hrM">${arc(9)} stroke="#fff"/></mask></defs>
+<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#3cf0c81a" stroke-width="9"/><circle cx="${c}" cy="${c}" r="32" fill="none" stroke="#7ff5e0" stroke-opacity=".3" stroke-width="2.5" stroke-dasharray=".8 3.4"/><circle cx="${c}" cy="${c}" r="27.5" fill="none" stroke="#3cf0c8" stroke-opacity=".12" stroke-width="1"/>
+${p?`${arc(9)} stroke="url(#hrG)" filter="url(#hrB)" opacity=".75"/>${arc(9)} stroke="url(#hrG)"/>${arc(2)} stroke="#eafffb" stroke-opacity=".35"/><g mask="url(#hrM)"><circle class="hsheen" cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="10" stroke-dasharray="10 ${(C-10).toFixed(1)}"/></g><circle cx="${ex}" cy="${ey}" r="6" fill="#9af6ff" opacity=".45" filter="url(#hrB)"/><circle cx="${ex}" cy="${ey}" r="3" fill="#f2fffd"/>`:''}</svg>`}
 function ringSvg(p,col,r=40,sw=9){const C=2*Math.PI*r;return `<svg viewBox="0 0 ${2*r+sw} ${2*r+sw}"><circle cx="${r+sw/2}" cy="${r+sw/2}" r="${r}" fill="none" stroke="var(--s3)" stroke-width="${sw}"/><circle cx="${r+sw/2}" cy="${r+sw/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.max(0,Math.min(1,p)))).toFixed(1)}"/></svg>`}
 
 let gymShown=null; /* last gym drawn, so the pill can slide from it */
@@ -754,7 +764,7 @@ function vToday(){
   const days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(d.getDate()+i);const k=ymd(d);const w=ws.find(x=>x.date===k);return{d,k,w,t:S.config.schedule[DOW[d.getDay()]]}});
   const doneN=days.filter(x=>x.w).length;const planN=days.filter(x=>x.t!=='rest').length;
   const b=bodyStats();const goal=+S.config.goalW;
-  let ring;if(b.last){const cur=b.avg??b.last.w;const st=b.es[0].w;const p=goal>st?(cur-st)/(goal-st):1;ring=`<div class="ring" title="Progress to goal weight">${ringSvg(p,'var(--grn)')}<div class="in"><b data-count="${cur.toFixed(1)}" data-dp="1">${cur.toFixed(1)}</b><span>of ${fmtW(goal)} kg</span></div></div>`}
+  let ring;if(b.last){const cur=b.avg??b.last.w;const st=b.es[0].w;const p=goal>st?(cur-st)/(goal-st):1;ring=`<div class="ring holo" title="Progress to goal weight">${holoRing(p)}<div class="in"><b data-count="${cur.toFixed(1)}" data-dp="1">${cur.toFixed(1)}</b><span>of ${fmtW(goal)} kg</span></div></div>`}
   else ring=`<div class="ring">${ringSvg(planN?doneN/planN:0,'var(--red)')}<div class="in"><b>${doneN}/${planN}</b><span>this week</span></div></div>`;
   let h=head(DAYF[now.getDay()]+' '+now.getDate()+' '+MON[now.getMonth()]);const stk=wstreak();const wkN=new Set(ws.filter(w=>w.t>=mon.getTime()).map(w=>w.date)).size;
   h+=`<div style="margin:-4px 0 4px;display:flex;gap:8px;flex-wrap:wrap">${stk?`<span class="flame"><span class="fe">🔥</span>${stk} week streak</span>`:''}<span class="flame" style="color:var(--mute)">${wkN} workout${wkN===1?'':'s'} this week</span></div>`;
