@@ -101,7 +101,7 @@ h2{font:600 20px/1.1 var(--cond);margin:0}
 .banner b{font:700 20px/1 var(--cond)}
 nav.tabs{position:fixed;z-index:20;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:0;border:0;border-top:1px solid #ffffff12;box-shadow:none;padding:0 max(8px,var(--sr)) var(--sb) max(8px,var(--sl));background:color-mix(in srgb,#101215 90%,transparent)}
 nav.tabs div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px;margin:0 auto}
-nav.tabs button{display:grid;justify-items:center;align-content:center;gap:2px;font-weight:600;color:var(--dim);height:58px;font-size:12px}
+nav.tabs button{display:grid;justify-items:center;align-content:center;gap:2px;font-weight:600;color:var(--mute);height:58px;font-size:12px}
 nav.tabs button.on{color:var(--ink)}
 nav.tabs button.on svg{stroke:var(--red)}
 nav.tabs button.on[data-v=progress] svg{stroke:var(--grn)}
@@ -1108,7 +1108,7 @@ function logSet(i){const A=S.active;if(!A)return;const e=A.ex[i],ci=curIdx(e);if
   // PR check against history and earlier sets today
   const prev=bestFor(e.n,A.t,A.gym);const v=e1(+s.w,+s.r);const todayBest=Math.max(0,...e.s.filter((x,j)=>j!==ci&&x.done).map(x=>e1(+x.w,+x.r)));let pr=false;
   if(isPR(e.n)&&v>0&&prev&&v>prev.v+.01&&v>todayBest+.01&&!was){pr=true}
-  mark('active');renderWo();buzz(20);
+  mark('active');renderWo();buzz(20);say('Set '+(ci+1)+' logged, '+setTxt(s));
   const row=document.querySelector(`.slide[data-i="${i}"] .srow:nth-child(${ci+1})`);if(row&&!was){const tg=target(e.n,A.gym),ts=tg&&tg.sets[ci];row.classList.add('fill');if(pr||ts&&+s.r>=ts.r&&(+s.w||0)>=(+ts.w||0))row.classList.add('beat')}
   if(pr)celebrate('1RM '+fmtW(Math.round(v*2)/2)+' kg');
   else if(!was&&+s.w>0&&prev){let best=0;const ft=A.gym?firstTag(e.n):0;for(const w of allW())if(w.t<A.t)for(const x of w.ex||[])if(x.n===e.n)for(const y of x.s)if(!y.d&&(!A.gym||gymOk(y,w,A.gym,ft))&&+y.w>=+s.w)best=Math.max(best,+y.r||0);const tb=Math.max(0,...e.s.filter((x,j)=>j!==ci&&x.done&&+x.w>=+s.w).map(x=>+x.r||0));if(best>0&&+s.r>best&&+s.r>tb)celebrate(fmtW(+s.w)+' × '+s.r,'REP PR')}
