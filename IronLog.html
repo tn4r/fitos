@@ -261,7 +261,7 @@ a.btn{color:inherit;text-decoration:none;display:flex;align-items:center;justify
 .prog i{display:block;height:100%;background:var(--red)}
 #fx{position:fixed;inset:0;z-index:80;pointer-events:none;width:100%;height:100%}
 .prbanner{position:fixed;left:50%;top:calc(var(--st) + 76px);z-index:81;transform:translate(-50%,-8px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:8px 16px 8px 12px;border-radius:999px;background:var(--grn2);border:1px solid var(--grn);box-shadow:0 8px 24px #0009;transition:transform var(--t2) var(--ease),opacity var(--t2) var(--ease)}
-.prbanner.on{transform:translate(-50%,0);opacity:1}
+.prbanner.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .prbanner b{font:700 20px/1 var(--cond);color:var(--grn)}
 .prbanner span{font:700 12px/1 Barlow,system-ui,sans-serif;letter-spacing:.06em;color:#062012;background:var(--grn);padding:4px 8px;border-radius:999px}
 
@@ -473,6 +473,7 @@ nav.tabs .ctab{color:var(--mute)}
 .pv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}.pv div{background:var(--s2);border-radius:14px;padding:8px 12px;line-height:1.25}.pv span{display:block;font-size:12px;color:var(--mute)}.pv b{font:700 20px var(--cond)}.pv i{font-style:normal;font-size:12px;color:var(--mute);margin-left:4px}
 .b3{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}.qw.done .ok{color:var(--grn);display:grid}.qw.done b{color:var(--ink)}
 .tgt{font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .grid2>.btn{padding:0 12px;white-space:nowrap}
 
 /* motion: logging a set fills the row; a met target or PR gets a short green ring */
@@ -509,7 +510,7 @@ nav.tabs button{font-size:12px}
 <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <canvas id="fx"></canvas>
-<div class="fx-over" id="fxo" data-a="fxclose"><div class="bx"><span class="fl">🔥</span><b id="fxN">1 day</b><p id="fxT">Workout saved</p><p class="tiny muted" id="fxS"></p></div></div><div class="prbanner" id="prb"><b id="prbV">PR</b><span>NEW PR</span></div>
+<div class="fx-over" id="fxo" data-a="fxclose"><div class="bx"><span class="fl">🔥</span><b id="fxN">1 day</b><p id="fxT">Workout saved</p><p class="tiny muted" id="fxS"></p></div></div><div class="sr" role="status" aria-live="polite" id="say"></div><div class="prbanner" id="prb" data-a="prclose"><b id="prbV">PR</b><span>NEW PR</span></div>
 <input type="file" id="fileImg" accept="image/*" hidden>
 <input type="file" id="fileCsv" accept=".csv,text/csv" hidden><input type="file" id="fileRcsv" accept=".csv,text/csv" hidden>
 <input type="file" id="fileJson" accept=".json,application/json" hidden>
@@ -778,8 +779,8 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 function burst(){if(RM)return;const c=$('#fx'),x=c.getContext('2d');const W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio;const cols=['#2fd27a','#45e08c','#f3f1ea'];
   const P=[...Array(70)].map(()=>{const a=Math.random()*Math.PI*2,v=(6+Math.random()*10)*devicePixelRatio;return{x:W/2,y:H*.38,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6*devicePixelRatio,w:(8+Math.random()*10)*devicePixelRatio,h:(3+Math.random()*4)*devicePixelRatio,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)]}});
   let f=0;const step=()=>{x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.45*devicePixelRatio;p.vx*=.985;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-f/50);x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}if(++f<55)requestAnimationFrame(step);else x.clearRect(0,0,W,H)};step()}
-/* PR moment stays under 1 s: 700 ms shown + 200 ms fade, placed above the inputs */
-function celebrate(label){buzz([60,40,140]);const b=$('#prb');$('#prbV').textContent=label;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),700)}
+/* PR moment: long enough to read, tap to close, placed above the inputs */
+function celebrate(label,tag){buzz([60,40,140]);const b=$('#prb');$('#prbV').textContent=label;b.querySelector('span').textContent=tag||'NEW PR';b.classList.add('on');say(label+' '+(tag||'new PR'));clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>b.classList.remove('on'),1800)}
 function countUp(root){if(RM)return;root.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,dp=+(el.dataset.dp||0),pre=el.dataset.pre||'';if(!isFinite(to))return;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/300),e=1-(1-k)**3;el.textContent=pre+(to*e).toFixed(dp);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 
 /* ---------- tabs ---------- */
@@ -1111,6 +1112,7 @@ function logSet(i){const A=S.active;if(!A)return;const e=A.ex[i],ci=curIdx(e);if
   mark('active');renderWo();buzz(20);
   const row=document.querySelector(`.slide[data-i="${i}"] .srow:nth-child(${ci+1})`);if(row&&!was){const tg=target(e.n,A.gym),ts=tg&&tg.sets[ci];row.classList.add('fill');if(pr||ts&&+s.r>=ts.r&&(+s.w||0)>=(+ts.w||0))row.classList.add('beat')}
   if(pr)celebrate('1RM '+fmtW(Math.round(v*2)/2)+' kg');
+  else if(!was&&+s.w>0&&prev){let best=0;const ft=A.gym?firstTag(e.n):0;for(const w of allW())if(w.t<A.t)for(const x of w.ex||[])if(x.n===e.n)for(const y of x.s)if(!y.d&&(!A.gym||gymOk(y,w,A.gym,ft))&&+y.w>=+s.w)best=Math.max(best,+y.r||0);const tb=Math.max(0,...e.s.filter((x,j)=>j!==ci&&x.done&&+x.w>=+s.w).map(x=>+x.r||0));if(best>0&&+s.r>best&&+s.r>tb)celebrate(fmtW(+s.w)+' × '+s.r,'REP PR')}
   if(!was){const nxt=curIdx(e);startRest(+S.config.rest||210,restText(i),e.n);if(nxt<0&&A.ex[i+1])setTimeout(()=>goSlide(i+1),700)}}
 function finishSheet(){const A=S.active;const done=A.ex.map(e=>({n:e.n,s:e.s.filter(s=>s.done&&+s.r>0)})).filter(e=>e.s.length);
   const vol=done.reduce((a,e)=>a+e.s.reduce((b,s)=>b+(+s.w||0)*(+s.r),0),0);const prs=prList(done,A.t,A.gym);
@@ -1137,6 +1139,7 @@ function mkWav(sec){const sr=8000,s0=Math.round(Math.max(0,sec)*sr),n=s0+Math.ro
 function lockAud(sec){killAud();if(S.config.alert!=='lock'||sec<=0)return;try{audMode();const u=mkWav(sec);rAud=new Audio(u);rAud._u=u;rAud.play().catch(()=>{});
   if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Resting',artist:'FIT-OS',album:(S.active?S.active.type:'')+' workout'})}catch(e){}}
 function killAud(){if(rAud){try{rAud.pause();URL.revokeObjectURL(rAud._u)}catch(e){}rAud=null}}
+const say=t=>{const e=$('#say');if(e){e.textContent='';setTimeout(()=>e.textContent=t,50)}};
 function flash(){const f=document.createElement('div');f.className='rflash';document.body.appendChild(f);setTimeout(()=>f.remove(),700)}
 function beep(){if(S.config.alert==='off'){buzz([250,120,250]);return}audMode();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume();[0,.22,.44].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=d>.4?1320:880;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+d;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.start(t);o.stop(t+.2)})}catch(e){}buzz([250,120,250])}
 function startRest(sec,label,exName){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}rest={end:Date.now()+sec*1000,total:sec,fired:false,label:label||'',n:exName};if(S.active){S.active.rest={end:rest.end,total:sec,label:rest.label};persist()}showRest(label);{const a=$('#restArc');a.style.transition='none';a.style.strokeDashoffset=0;a.getBoundingClientRect();a.style.transition=''}$('#rest').classList.add('on');$('#rest').classList.remove('fin');document.body.classList.add('resting');lockAud(sec);tick()}
@@ -1484,7 +1487,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case 'ckeys':sheet(`<h2>Coach keys</h2><p class="small muted">Keys are stored only on this phone.</p><div class="field"><label>Gemini key</label><input id="gkey" type="password" value="${esc(ckey())}"></div><div class="field"><label>Groq backup key</label><input id="groqkey" type="password" value="${esc(cgroq())}"></div><div class="grid2"><button class="btn" style="color:#ff8a80" data-a="cforget">Forget keys</button><button class="btn red" data-a="csavekey">Save</button></div>`);break;
   case 'cforget':try{localStorage.removeItem('ironlog.gkey');localStorage.removeItem('ironlog.groq')}catch(e){}toast('Keys removed');coachSheet();break;
   case 'pday':progDay=v;render();break;case 'ckok':S.config.ckSeen=v;setCfg();closeSheet();render();break;case 'ckopen':{const m=parseYmd(v);sheet(weekCard(m,'Weekly check-in',1).replace('class="card ck"','class="ck"'))}break;case 'prange':progRange=v;render();break;
-  case 'lift':{let g=b.dataset.g||null;if(!g&&b.dataset.g===undefined){const gs=new Set();for(const w of allW())for(const e of w.ex)if(e.n===v)for(const s of e.s){const x=effG(s,w);if(x)gs.add(x)}if(gs.size>1)g=S.config.gym}liftSheet(v,g);break}case 'lrange':liftRange=v;liftSheet($('#sheet').dataset.lift,$('#sheet').dataset.g);break;case 'lgym':liftSheet($('#sheet').dataset.lift,v);break;case 'qweigh':{const x=parseFloat(String(($('#qw')||{}).value||'').replace(',','.'));if(!(x>=WMIN&&x<=WMAX)){toast(`Enter your weight (${WMIN} to ${WMAX} kg)`);break}const d=ymd(new Date());S.body.e=Object.assign({},S.body.e);S.body.e[d]=Object.assign({},S.body.e[d]||{},{w:x});if(S.config.delB&&S.config.delB.includes(d)){S.config.delB=S.config.delB.filter(y=>y!==d);mark('config')}mark('body');render();toast('Weigh-in saved');break}case 'brange':bodyRange=v;render();break;case 'crange':compRange=v;render();break;case 'cmet':{compMet=v;const y=document.body.scrollTop;render();document.body.scrollTop=y;if(b.dataset.go){const el=$('#compHist');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}break}case '__x':break;
+  case 'prclose':$('#prb').classList.remove('on');break;case 'lift':{let g=b.dataset.g||null;if(!g&&b.dataset.g===undefined){const gs=new Set();for(const w of allW())for(const e of w.ex)if(e.n===v)for(const s of e.s){const x=effG(s,w);if(x)gs.add(x)}if(gs.size>1)g=S.config.gym}liftSheet(v,g);break}case 'lrange':liftRange=v;liftSheet($('#sheet').dataset.lift,$('#sheet').dataset.g);break;case 'lgym':liftSheet($('#sheet').dataset.lift,v);break;case 'qweigh':{const x=parseFloat(String(($('#qw')||{}).value||'').replace(',','.'));if(!(x>=WMIN&&x<=WMAX)){toast(`Enter your weight (${WMIN} to ${WMAX} kg)`);break}const d=ymd(new Date());S.body.e=Object.assign({},S.body.e);S.body.e[d]=Object.assign({},S.body.e[d]||{},{w:x});if(S.config.delB&&S.config.delB.includes(d)){S.config.delB=S.config.delB.filter(y=>y!==d);mark('config')}mark('body');render();toast('Weigh-in saved');break}case 'brange':bodyRange=v;render();break;case 'crange':compRange=v;render();break;case 'cmet':{compMet=v;const y=document.body.scrollTop;render();document.body.scrollTop=y;if(b.dataset.go){const el=$('#compHist');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}break}case '__x':break;
   case 'mtap':muscleTip(v,b);break;case 'hlayer':{holoLayer=+v;if(holo)holo.layer(holoLayer);document.querySelectorAll('[data-a="hlayer"]').forEach(x=>x.setAttribute('aria-pressed',x===b));const lg=$('#holoLeg');if(lg)lg.innerHTML=HLEG[holoLayer](setsWeek(),bodyStats().last||{});break}case 'scan':pasteSheet();break;case 'rpaste':pasteRenpho();break;case 'qtype':{const r=$('#qwRow');r.hidden=!r.hidden;b.setAttribute('aria-expanded',!r.hidden);if(!r.hidden)$('#qw').focus();break}case 'pickimg':$('#fileImg').click();break;case 'manual':weighSheet(null,{});break;
   case 'editw':weighSheet(v,S.body.e[v]);break;
   case 'pgym':planGym=v;render();break;case 'ptype':planType=v;render();break;
