@@ -330,7 +330,7 @@ nav.tabs button.on[data-v=progress] svg,nav.tabs button.on[data-v=body] svg{stro
 
 .chip.sm::after{content:'';position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 
-.lrow .tiny{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .tiny{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;margin-top:2px}
 
 .exlist li .n{font-weight:600}
 .ckban{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-bottom:12px;border-radius:20px;background:var(--s1);border:1px solid var(--line)}
