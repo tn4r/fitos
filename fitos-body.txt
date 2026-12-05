@@ -1,0 +1,13 @@
+fitos-body.bin: the 3D body on the Body tab.
+
+Made from the Z-Anatomy models (MuscularSystem100.fbx, SkeletalSystem100.fbx,
+"Regions of human body100.fbx") by Lluís Vinent Juanico and the Z-Anatomy project:
+https://github.com/LluisV/Z-Anatomy
+
+Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: kept the visible muscles, main bones and skin; simplified the meshes
+to about 59,000 triangles; tagged muscles with FIT-OS muscle groups; packed
+into a small binary file. This file (fitos-body.bin) is shared under the same
+CC BY-SA 4.0 licence.
