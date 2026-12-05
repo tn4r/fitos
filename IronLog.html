@@ -414,12 +414,31 @@ nav.tabs .ctab{color:var(--mute)}
 .seg .g-anytime span{font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--cond)}
 .seg .g-anytime:not(.on){color:var(--mute)}
 
+/* Body scan readout: weight hero + body fat, muscle, bone. Cyan = hologram, green only for bulk progress */
+.ro{position:relative;margin-bottom:12px;padding:16px;border-radius:20px;border:1px solid var(--holo-a2);background:radial-gradient(120% 90% at 50% 0%,#12233d,#0d1524 70%);overflow:hidden;box-shadow:inset 0 1px 0 #9fd6ff1f}
+.ro::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--holo-lines)}
+.ro-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ro-lab{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--holo-hi)}
+.ro-fr{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);white-space:nowrap}
+.ro-dot{width:8px;height:8px;border-radius:999px;background:var(--dim)}.ro-dot.live{background:var(--red);animation:ropulse 1.6s var(--ease) infinite}
+@keyframes ropulse{50%{transform:scale(1.7);opacity:.4}}
+.ro-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:8px}
+.ro-big{font:700 88px/.85 var(--cond);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 24px #45b8ff55}
+.ro-big small{font:600 24px var(--cond);letter-spacing:0;color:var(--holo-hi);margin-left:4px}
+.ro-dls{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-bottom:4px}
+.ro-d{display:block;font:600 14px var(--cond);color:var(--mute);white-space:nowrap}.ro-d.g{color:var(--grn)}.ro-d small{font:500 12px Barlow,system-ui,sans-serif;color:var(--dim);margin-left:4px}
+.ro-sp{position:relative;height:36px;margin-top:12px}.ro-sp svg{display:block;width:100%;height:100%;overflow:visible}.ro-sp i{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:999px;background:var(--holo);box-shadow:0 0 8px var(--holo)}
+.ro-sec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;border-top:1px solid #45b8ff26}
+.ro-sec>div{min-width:0;padding:12px 0 0 12px}.ro-sec>div:first-child{padding-left:0}.ro-sec>div+div{border-left:1px solid #45b8ff26}
+.ro-sec b{display:block;font:700 28px/1 var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap;margin:4px 0 0}.ro-sec b small{font:600 14px Barlow,system-ui,sans-serif;color:var(--mute);margin-left:2px}
+.ro-sec .ro-sp{height:20px;margin:8px 8px 8px 0}
+.ro-v{position:relative;display:inline-block}.ro-v::after{content:"";position:absolute;inset:-25% -15%;border-radius:999px;pointer-events:none;background:radial-gradient(closest-side,#45b8ff59,transparent);opacity:0}
+.ro-v.gl::after{animation:roglow 1.4s var(--ease)}@keyframes roglow{20%{opacity:1}}
 /* Body tab hologram */
 .hcard .holo{position:relative;height:440px;margin:0 -4px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 70% 55% at 50% 55%,#0f1d33 0%,#0b1220 45%,var(--s1) 85%)}
 .hcard canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .hscan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#9fc3ff08 0 1px,transparent 1px 3px)}
 .hmsg{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:14px;color:#9fc3ffcc;pointer-events:none}
-.hside{position:absolute;top:12px;display:flex;flex-direction:column;gap:16px;pointer-events:none}.hside.hl{left:12px}.hside.hr{right:12px;text-align:right}
 .hs{line-height:1.15}.hs>span{display:block;font-size:12px;color:var(--mute)}.hs b{display:block;font:700 20px var(--cond);color:var(--ink)}.hs b small{font:600 12px Barlow,system-ui,sans-serif;color:var(--mute)}.hs i{font-style:normal;font-size:12px;color:var(--mute)}.hs i.up{color:var(--grn)}
 .hlay{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:4px}
 .hlay button{flex:1;height:44px;border-radius:999px;border:1px solid var(--line);background:#16181bd9;color:var(--mute);font:600 14px Barlow,system-ui,sans-serif;transition:background var(--t1) var(--ease),color var(--t1) var(--ease)}.hlay button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -1028,7 +1047,7 @@ function lineChart(box,pts,o={}){if(!box)return;box.innerHTML='<svg></svg><div c
   box.addEventListener('pointerup',()=>{holding=false;hide()});box.addEventListener('pointercancel',()=>{holding=false;hide()});box.addEventListener('pointerleave',()=>{if(!holding)hide()});
   const ro=new ResizeObserver(draw);ro.observe(box);draw()}
 function afterRender(){
-  startHolo();
+  startHolo();roRun();
   {const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('inview');io.unobserve(e.target)}}),{threshold:.25});document.querySelectorAll('.io').forEach(el=>RM?el.classList.add('inview'):io.observe(el))}
   const fs=$('#figSI');if(fs){const si=strengthIndex();const pts=si.filter(p=>p.x>=Date.now()-RANGES[progRange]*864e5);const b0=pts.length?pts[0].y:100;const rel=pts.map((p,i)=>({x:p.x,y:+((p.y/b0-1)*100).toFixed(1),gap:i>0&&p.gap}));lineChart(fs,rel,{col:'var(--grn)',fmt:v=>(v>0?'+':'')+v+'%',tip:p=>`<b>${sgn(p.y,1)}%</b>week of ${dshort(p.x-6*864e5)}`})}
   const fc=$('#figComp');if(fc){const m=CM.find(x=>x[0]===compMet);const [k,lab,u,dp]=m;const all=bodyStats().es.filter(x=>cmVal(x,k)!=null);let src=all.filter(x=>x.t>=Date.now()-RANGES[compRange]*864e5);if(src.length<2)src=all.slice(-14);
@@ -1240,14 +1259,37 @@ const HS=[['w','Weight','kg',1,1],['bf','Body fat','%',0,0],['mm','Muscle','kg',
 const HLEG=[s=>s.n?`<span class="hk"></span>Red: muscles trained in the last 7 days. Brighter means more sets (${plu(Math.round(s.n),'set')}).`:'No sets logged in the last 7 days, so no muscles are lit.',
   (s,L)=>`Skeleton for reference.${L.bone!=null?' Your bone mass: '+fmtW(L.bone)+' kg.':''}`,
   (s,L)=>L.bf!=null?`Haze strength follows your body fat, ${(+L.bf).toFixed(1)}%. Renpho does not measure where fat sits, so it is even.`:'No body fat reading yet.'];
+/* live readout above the scan. key, label, unit, decimals, progress sign for the bulk (+1 up, -1 down or steady, 0 never green) */
+const RO=[['w','Weight','kg',2,1],['bf','Body fat','%',1,-1],['mm','Muscle','kg',1,1],['bone','Bone','kg',2,0]];
+let roPrev=null,roIn=false;
+function roCard(b){const es=b.es,L=b.last;
+  const prev=k=>{for(let i=es.length-2;i>=0;i--)if(es[i][k]!=null)return es[i];return null};
+  /* 7-day change: the newest weigh-in 6 to 8 days before the latest one; none, dash */
+  const wk=k=>{const o=es.filter(x=>x.t<=L.t-6*864e5&&x.t>=L.t-8*864e5&&x[k]!=null).pop();return o?+L[k]-o[k]:null};
+  const dl=(d,dp,g,tag)=>{if(d==null)return `<span class="ro-d">–<small>${tag}</small></span>`;const z=Math.abs(d)<Math.pow(10,-dp)/2;const ok=g&&(g<0?d<=0||z:!z&&d>0);
+    return `<span class="ro-d ${ok?'g':''}">${z?'■ 0':(d>0?'▲ +':'▼ −')+Math.abs(d).toFixed(dp)}<small>${tag}</small></span>`};
+  const dls=([k,,,dp,g])=>L[k]==null?dl(null,dp,g,'last')+dl(null,dp,g,'7 days'):dl(prev(k)?+L[k]-prev(k)[k]:null,dp,g,'last')+dl(wk(k),dp,g,'7 days');
+  const sp=(k,lab)=>{const v=es.filter(x=>x[k]!=null).slice(-14).map(x=>+x[k]);if(v.length<2)return '';const lo=Math.min(...v),hi=Math.max(...v);const X=i=>i/(v.length-1)*100,Y=y=>90-(y-lo)/(hi-lo||1)*80;
+    return `<div class="ro-sp" role="img" aria-label="${lab}, last ${v.length} weigh-ins"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${v.map((y,i)=>(i?'L':'M')+X(i).toFixed(2)+' '+Y(y).toFixed(2)).join(' ')}" fill="none" stroke="var(--holo)" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><i style="left:100%;top:${Y(v[v.length-1]).toFixed(1)}%"></i></div>`};
+  const val=([k,,u,dp],big)=>L[k]==null?`–${u?`<small>${u}</small>`:''}`:`<span class="ro-v"><span data-ro="${k}" data-v="${(+L[k]).toFixed(dp)}" data-dp="${dp}">${(+L[k]).toFixed(dp)}</span></span><small>${u}</small>`;
+  const days=Math.round((new Date().setHours(0,0,0,0)-L.t)/864e5),ld=parseYmd(L.k);
+  const fr=days<=0?'Today':days===1?'Yesterday':days+' days ago';
+  return `<div class="ro" role="group" aria-label="Latest weigh-in"><div class="ro-top"><span class="ro-lab">Weight</span><span class="ro-fr"><i class="ro-dot ${days<=0?'live':''}" aria-hidden="true"></i>${fr} · ${ld.getDate()} ${MON[ld.getMonth()]}</span></div>
+  <div class="ro-hero"><div class="ro-big">${val(RO[0])}</div><div class="ro-dls">${dls(RO[0])}</div></div>${sp('w','Weight')}
+  <div class="ro-sec">${RO.slice(1).map(m=>`<div><span class="ro-lab">${m[1]}</span><b>${val(m)}</b>${sp(m[0],m[1])||'<div class="ro-sp"></div>'}${dls(m)}</div>`).join('')}</div></div>`}
+/* count up when the Body tab opens; after a new weigh-in, tick from the old value and glow */
+function roRun(){const els=document.querySelectorAll('[data-ro]');if(!els.length){roIn=false;return}const enter=!roIn;roIn=true;const now={};
+  els.forEach(el=>{const k=el.dataset.ro,to=+el.dataset.v,dp=+el.dataset.dp;now[k]=to;const was=roPrev?roPrev[k]:null;const ch=was!=null&&Math.abs(was-to)>1e-9;
+    if(RM||(!enter&&!ch))return;const from=ch?was:0,t0=performance.now();el.textContent=from.toFixed(dp);
+    const f=t=>{const p=Math.min(1,(t-t0)/600),e=1-(1-p)**3;el.textContent=(from+(to-from)*e).toFixed(dp);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+    if(ch){const w=el.parentNode;w.classList.remove('gl');void w.offsetWidth;w.classList.add('gl')}});roPrev=now}
 function holoCard(){const b=bodyStats();if(!b.last)return '';const L=b.last;const es=b.es;
   const prevOf=k=>{for(let i=es.length-2;i>=0;i--)if(es[i][k]!=null)return es[i];return null};
   const st=([k,lab,u,dp,good])=>{if(L[k]==null)return '';const v=+L[k],P=prevOf(k),d=P?v-P[k]:null,z=d==null||Math.abs(d)<Math.pow(10,-dp)/2;
     return `<div class="hs"><span>${lab}</span><b><span data-count="${v.toFixed(dp)}" data-dp="${dp}">${v.toFixed(dp)}</span>${u?`<small> ${u}</small>`:''}</b><i class="${!z&&good&&d>0?'up':''}">${z?(d==null?'first reading':'no change'):(d>0?'+':'')+mn(d.toFixed(dp))}</i></div>`};
-  const side=HS.slice(0,4).map(st),rest=HS.slice(4).map(st).join('');const P=prevOf('w');const ld=parseYmd(L.k);const sw=setsWeek();
-  return `<div class="card hcard"><div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">Body scan</h2><span class="tiny muted">${ld.getDate()} ${MON[ld.getMonth()]}${P?` · change since ${dshort(P.t)}`:''}</span></div>
+  const rest=HS.slice(4).map(st).join('');const sw=setsWeek();
+  return roCard(b)+`<div class="card hcard"><div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">Body scan</h2></div>
   <div class="holo"><canvas id="holoCv" role="img" aria-label="3D body. Drag sideways to turn it."></canvas><div class="hscan" aria-hidden="true"></div><div class="hmsg" id="holoMsg">Loading 3D body…</div>
-  <div class="hside hl">${side[0]}${side[1]}</div><div class="hside hr">${side[2]}${side[3]}</div>
   <div class="hlay" role="group" aria-label="Layer">${['Muscle','Skeleton','Body fat'].map((l,i)=>`<button data-a="hlayer" data-v="${i}" aria-pressed="${holoLayer===i}">${l}</button>`).join('')}</div></div>
   ${rest?`<div class="hgrid">${rest}</div>`:''}<p class="tiny muted hleg" id="holoLeg">${HLEG[holoLayer](sw,L)}</p>
   </div>`}
