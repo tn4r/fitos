@@ -76,10 +76,13 @@ h2{font:600 20px/1.1 var(--cond);margin:0}
 .ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
 .ring b{font:700 24px var(--cond)}
 .ring span{font-size:12px;color:var(--mute);margin-top:4px}
-.mmap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center}
-.mmap svg{width:100%;height:auto;display:block}
-.mm{fill:#30353c;stroke:#0d0e10;stroke-width:.7;stroke-linejoin:round}
-.mm.on1{fill:#8a2a22}.mm.on2{fill:#d23a2d}.mm.on3{fill:#ff4a3a;filter:drop-shadow(0 0 3px #ff3b2f88)}
+.mmap{position:relative}
+.mmap svg{width:100%;height:auto;max-height:300px;display:block;margin:0 auto}
+.mb{fill:#22262b}.mm.main,.mm.help{cursor:pointer}.mm.help{fill:#ff3b2f85}.mm.main{fill:var(--red);filter:drop-shadow(0 0 2px #ff3b2f99)}.mm.sel{stroke:var(--ink);stroke-width:1}
+.mtip{position:absolute;left:0;top:0;padding:4px 8px;border-radius:8px;background:var(--ink);color:var(--bg);font:600 12px Barlow,system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity var(--t1) var(--ease),transform var(--t1) var(--ease)}.mtip.on{opacity:1;transform:none}
+.mkey{display:flex;gap:12px;align-items:center;font-size:12px;margin:8px 0 12px}.mkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.mkey .k1{background:var(--red)}.mkey .k2{background:#ff3b2f85}.mkey .muted{margin-left:auto}
+.mlist .pill{font:inherit;font-size:14px;cursor:pointer;min-height:32px}.mlist .pill.hp{background:var(--s2);color:var(--mute)}
+.mm{fill:#30353c;stroke:#0d0e10;stroke-width:.6;stroke-linejoin:round}
 .comp .ct{display:block;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:12px 12px 8px;overflow:hidden;min-height:86px}.comp .ct:active{transform:scale(.97)}.cmchips{gap:8px;flex-wrap:wrap}
 .mm-base{fill:#22262b;stroke:#0d0e10;stroke-width:.7}
 .mm-lbl{font:700 9px Barlow,system-ui,sans-serif;letter-spacing:.12em;fill:var(--dim)}
@@ -567,52 +570,47 @@ function musclesFor(n){n=n.toLowerCase();const m=[];const h=(re,...k)=>{if(re.te
   h(/curl/,'bicep');h(/hammer/,'forearm');h(/leg press|squat|leg extension|lunge|hack/,'quad');h(/leg press|squat|lunge|hack/,'glute');h(/leg curl|hamstring/,'ham');
   h(/romanian|rdl|deadlift|good morning/,'ham','glute','lowback');h(/adductor/,'adductor');h(/calf/,'calf');h(/shrug/,'trap');h(/crunch|plank|\bab /,'abs');
   if(/leg curl/.test(n))return [...new Set(m.filter(x=>x!=='bicep'))];return [...new Set(m)]}
-function muscleMap(plan){const c={};for(const n of plan)for(const k of musclesFor(n))c[k]=(c[k]||0)+1;
-  const cls=k=>{const v=c[k]||0;return 'mm'+(v>=3?' on3':v===2?' on2':v===1?' on1':'')};
-  const B='mm-base';
-  /* left half of each view, drawn on a 100-wide figure centred at x=50; mirrored for the right side */
-  const F=[[B,'M50 3.5C44.5 3.5 41.5 8 41.5 13.5C41.5 19.5 45 25 50 25'],[B,'M45.2 23.5L44.6 31.5L50 32.5L50 24.5Z'],
-   ['trap','M44.6 29.5Q39 31.8 33.5 34.6Q39 35.5 45 35.2Z'],
-   ['delt','M33.2 35Q25.5 34.4 22.8 41.2Q21.3 48 24.2 55.5Q27.6 51.6 30.8 46.3Q33.6 41.2 35.6 36.5Z'],
-   ['chest','M49.6 36.3L37 36.2Q33.2 39.6 33.3 46.4Q34.5 54.2 41.2 56.6Q47 57.6 49.6 54.4Z'],
-   ['bicep','M24.4 57Q20.6 63.4 20.9 72.6Q22 79.4 25.6 79.6Q29.6 73.2 30.3 63.5Q29.8 57.6 27 55.6Z'],
-   [B,'M20.8 79.4Q19.6 80.6 19.5 82L25.4 82Q26.2 80.7 25.7 79.6Z'],
-   ['forearm','M19.6 82.3Q15.3 91.8 14.7 103.4Q15.4 109 18.6 109.6Q23.6 100.4 26.6 89.3Q27.2 84.2 25.5 82.3Z'],
-   [B,'M14.8 110.5Q12.2 115.6 13.4 121.4Q15.6 125 18.6 122.4Q20.4 116.6 19.2 110.6Z'],
-   ['abs','M43.6 58.8L49.5 58.4L49.5 66.6L43.4 67.2Z'],['abs','M43.3 68.6L49.5 68.2L49.5 76.4L43.3 77Z'],['abs','M43.3 78.4L49.5 78L49.5 86.6L43.6 87.4Z'],['abs','M43.8 88.8L49.5 88.4L49.5 101.5Q45.6 99 43.9 95Z'],
-   ['abs','M36.4 58.6Q34.2 70.6 35.6 83.4Q37.6 95 42.6 101.4L42.3 89.4L42 59.4Z'],
-   [B,'M35.4 85Q33.6 96 34.8 106L50 110L50 103Q44 101.6 40.4 96.6Q37 91.6 35.4 85Z'],
-   ['quad','M34.8 107.4Q30.6 121 31.6 140Q33.4 156.4 39.4 162.2Q42.6 159.6 44 152.6Q46.2 134 45 118Q43.4 110.2 34.8 107.4Z'],
-   ['quad','M44.6 141.6Q47.8 151.4 45.2 160.8Q42.6 164.2 40.4 162.6Q43.6 156.4 43.8 148Z'],
-   ['adductor','M45.8 110.6Q49.6 113.8 49.4 121Q48.6 131.6 46.4 140.4Q45.4 127 44.4 115.4Z'],
-   [B,'M36.4 163.8Q35.6 168.2 38.6 170.4Q42.4 170.6 44 167.6Q44 164.2 41.4 162.8Z'],
-   ['calf','M36.6 171.4Q32.8 182.6 34.8 195.4Q36.6 199.2 39 198.4Q39.6 186 39.8 172.6Z'],
-   [B,'M40.6 172Q44.4 182.4 42.6 197.6L40 198.6Q40.4 186 40.6 172Z'],
-   [B,'M36.4 199.6Q35 204.2 37.6 206.4Q43 207.4 45.4 205.4Q45.2 201.6 42.4 199.4Z']];
-  const K=[[B,'M50 3.5C44.5 3.5 41.5 8 41.5 13.5C41.5 19.5 45 25 50 25'],[B,'M45.2 23.5L44.6 31.5L50 32.5L50 24.5Z'],
-   ['trap','M50 24.4Q46.8 28.4 34.4 34.4Q41.6 36.6 45.6 47.6Q48.2 55.6 50 63.4Z'],
-   ['rdelt','M33.4 35.2Q25.4 34.8 22.6 42Q21.6 49.6 24.6 55.6Q28.4 50.6 31.4 45Q33.6 40.4 34.8 37Z'],
-   ['trap','M35.6 38.8Q38.4 46 44.6 50.4L42 58.6Q35.8 55.4 33.8 47.8Q33.8 42.4 35.6 38.8Z'],
-   ['lat','M34.4 50.4Q32.8 61.2 35.6 74.2Q39.6 86.6 46.2 92.6L48.8 80.4L48 64.4Q42.4 60.8 36.6 52.4Z'],
-   ['lowback','M46.6 80.8Q45 92.2 46.2 103.4L50 105.6L50 71.6Q48.2 74.6 46.6 80.8Z'],
-   ['tricep','M24.6 56.8Q20.6 63.8 21 74.4Q23.2 79.8 26.6 79Q30.4 70.8 29.6 61.2Q28.6 56.6 26.4 55.6Z'],
-   [B,'M20.8 79.4Q19.6 80.6 19.5 82L25.4 82Q26.2 80.7 25.7 79.6Z'],
-   ['forearm','M19.6 82.3Q15.3 91.8 14.7 103.4Q15.4 109 18.6 109.6Q23.6 100.4 26.6 89.3Q27.2 84.2 25.5 82.3Z'],
-   [B,'M14.8 110.5Q12.2 115.6 13.4 121.4Q15.6 125 18.6 122.4Q20.4 116.6 19.2 110.6Z'],
-   [B,'M35.2 76Q33.6 92 34.6 106L45.6 104Q44.6 96 45.4 92Q39.4 86 35.2 76Z'],
-   ['glute','M50 105.8Q41.8 103 36.2 108.2Q32.6 117.6 36.6 126.4Q43.6 131 50 127.4Z'],
-   ['ham','M36.8 128.2Q32.6 142 34.8 156.2Q37.4 164 41.6 164.6Q44.4 156 44.6 143.4Q44.6 134 43 129.8Q39.8 129.6 36.8 128.2Z'],
-   ['ham','M44.4 130.2Q48.6 139 47.6 151.4Q46.4 160 42.6 164.6Q45.6 152 45.6 141.2Z'],
-   [B,'M36.6 165Q35.8 169 38.4 171Q42.4 171.4 44.2 168.4Q44 165.2 41.6 164.6Z'],
-   ['calf','M36.2 171.4Q32 180.4 34.6 189.4Q37.4 193.4 40.6 191.6Q41.6 181.2 40.6 171.6Z'],
-   ['calf','M41.4 171.6Q45.6 179 44.2 188.8Q42.6 193 40.9 191.8Q42.2 181.4 41.4 171.6Z'],
-   [B,'M38.6 192.4Q39 197.6 38.4 199.4L42.4 199.4Q41.6 196 41.8 192.2Z'],
-   [B,'M36.4 199.6Q35 204.2 37.6 206.4Q43 207.4 45.4 205.4Q45.2 201.6 42.4 199.4Z']];
-  const half=P=>P.map(([k,d])=>`<path class="${k===B?B:cls(k)}" d="${d}"/>`).join('');
+/* Detailed map for "Muscles today": main muscles strong red, helpers lighter red. musclesFor above stays as is (warm-up logic uses it). */
+const MD={uchest:'Upper chest',lchest:'Lower chest',fdelt:'Front delts',sdelt:'Side delts',rdelt:'Rear delts',bicep:'Biceps',tricep:'Triceps',forearm:'Forearms',trap:'Traps',lat:'Lats',rhomb:'Rhomboids',lowback:'Lower back',abs:'Abs',oblique:'Obliques',glute:'Glutes',rfem:'Quads: middle',vlat:'Quads: outer',vmed:'Quads: inner',adductor:'Adductors',ham:'Hamstrings',calf:'Calves'};
+const QD=['rfem','vlat','vmed'];
+function detailFor(n){n=n.toLowerCase();const M=new Set(),H=new Set();const h=(re,main,help)=>{if(re.test(n)){main.forEach(k=>M.add(k));(help||[]).forEach(k=>H.add(k))}};
+  if(/incline/.test(n)&&/bench|press|fly/.test(n))h(/./,['uchest'],['fdelt','tricep']);
+  else{h(/bench|chest press|push.?up/,['uchest','lchest'],['fdelt','tricep']);h(/fly|pec/,['uchest','lchest'],['fdelt']);h(/\bdip/,['lchest','tricep'],['fdelt'])}
+  h(/shoulder press|overhead press|military/,['fdelt'],['sdelt','tricep']);h(/lateral raise/,['sdelt'],['trap']);
+  h(/tricep|skull|pushdown/,['tricep']);h(/pull.?up|\bchin|pulldown|\blat /,['lat'],['bicep','rhomb']);
+  h(/row/,['lat','rhomb'],['trap','rdelt','bicep']);h(/t.?bar|barbell row|bent/,[],['lowback']);h(/face pull|rear delt|reverse fly/,['rdelt'],['rhomb','trap']);
+  h(/curl/,['bicep'],['forearm']);h(/hammer/,['bicep','forearm']);
+  h(/leg press|squat|lunge|hack/,QD,['glute','adductor']);h(/leg extension/,QD);h(/squat/,[],['lowback']);
+  h(/leg curl|hamstring/,['ham'],['calf']);h(/romanian|rdl|deadlift|good morning/,['ham','glute'],['lowback']);
+  h(/adductor/,['adductor']);h(/abductor|hip thrust|glute/,['glute'],['ham']);h(/calf/,['calf']);h(/shrug/,['trap']);h(/crunch|plank|\bab |sit.?up/,['abs'],['oblique']);
+  if(/leg curl/.test(n)){M.delete('bicep');H.delete('forearm')}
+  for(const k of M)H.delete(k);return{m:[...M],h:[...H]}}
+function muscleLevels(names){const lv={};for(const n of names){const d=detailFor(n);for(const k of d.h)lv[k]=lv[k]||1;for(const k of d.m)lv[k]=2}return lv}
+const BODY_F='M50 2C44.5 2 41.6 6.5 41.8 12.5C42 18 43.6 21.8 45.2 23.6L44.8 28Q38.5 30 33.5 32.6Q25 33 22.4 40.5Q20.6 47 21 55Q19.6 63 20.4 70Q18 80 18.2 92L17 100Q16.8 105 19.8 104.2L22.2 96Q26 84 28.8 73Q30.8 64 31 56L32.2 60Q33.8 72 34.6 84Q31.4 93 30.6 106Q28.8 125 31 141Q28.8 156 30.6 176L30.8 196Q29.6 201 34 201.5L38.6 200.8L37.6 181Q41.4 163 40.4 147L42 141Q45 124 47.6 105L50 101Z';
+const MUS_F=[['trap','M44.8 28.6Q39.5 31 35 33.2L45.6 34.2Z'],['fdelt','M34.6 34Q28.2 33.6 25.8 39Q24.6 44.5 26.4 50Q30 45 31.8 41.6Q33.4 38.4 36.4 36Z'],['sdelt','M25.2 37.2Q21.6 41 21.4 48Q21.4 52 23 55L25.6 51.2Q24 45 25.2 37.2Z'],
+ ['uchest','M49.6 35.2L37 36.6Q33.2 39.4 32 44.2L49.6 44.6Z'],['lchest','M49.6 45.2L32 44.8Q32.4 51 37.4 54.2Q43.6 56 49.6 54Z'],['bicep','M26.6 52.4Q23.8 59 24.2 67Q26.4 71 29.2 69.6Q30.8 62 30.6 53.6Q28.6 50.8 26.6 52.4Z'],['tricep','M22.6 54.6Q21 61 21.8 68.4L23.6 68.6Q23.2 60.6 25.4 52.8Z'],
+ ['forearm','M22.6 71.4Q19.6 81 19.4 91.4L22.6 94Q26 84 28.6 72.4Q25.6 73.4 22.6 71.4Z'],['abs','M44 56.4L49.4 56.2L49.4 63.2L44 63.4Z'],['abs','M44 64.4L49.4 64.2L49.4 71.4L44 71.6Z'],['abs','M44 72.6L49.4 72.4L49.4 79.6L44.2 79.8Z'],['abs','M44.2 80.8L49.4 80.6L49.4 93.6Q46 92 44.6 89Z'],
+ ['oblique','M42.8 56Q37.6 56.6 35.4 61Q34.4 70 35.4 78Q37.6 85 42.6 89.2L43.2 84Z'],['vlat','M35 95.6Q31 109 31.4 126Q32 135 35.4 139Q34.4 121 37 99Z'],['rfem','M38.6 97Q35.4 114 36.4 134.4L40 137.6Q42.4 117 41.6 98.6Z'],['vmed','M42.6 119Q44.6 129 43.4 138.6L39.8 140.4Q40.4 131 42.6 119Z'],
+ ['adductor','M43.2 94.6L49.4 98.6Q47.6 111 43.4 118.4Q41.4 107 43.2 94.6Z'],['calf','M33.2 148.4Q30.6 160 32.2 176.4L35.2 178.6Q36.4 164 35.6 148.4Z'],['calf','M38.8 148.6Q41.6 160 39.8 174.4L37 177.6Q37.2 162 38.8 148.6Z']];
+const MUS_K=[['trap','M50 23.6L45.4 25.4Q40.4 30.4 34.4 33.4L41.4 37.6L47.6 36.4L50 37Z'],['trap','M50 50L47.8 49.6L44.6 54.6L48.4 62L50 63.4Z'],['rdelt','M34.4 34.2Q28 33.8 25.4 39.6Q24.4 44.6 26.2 49.8Q30 43.6 35.6 38.6Z'],['sdelt','M25.2 37.2Q21.6 41 21.4 48Q21.4 52 23 55L25.6 51.2Q24 45 25.2 37.2Z'],
+ ['rhomb','M47.6 37.2L41.6 38.4L42.4 46.8L47.6 49Z'],['lat','M41 39Q33.6 41.6 32.4 50Q34.4 62.4 40.6 72.4L46.4 66Q44.2 56 41.8 48Z'],['tricep','M25.6 50.4Q22.6 58 23.2 67.6Q26 70.4 29.4 68.4Q30.6 60 30.4 51.4Q27.6 48.4 25.6 50.4Z'],['forearm','M22.6 71.4Q19.6 81 19.4 91.4L22.6 94Q26 84 28.6 72.4Q25.6 73.4 22.6 71.4Z'],
+ ['lowback','M46.8 65L41.2 73.6Q42 81.6 44.4 86.4L49.6 86.6L49.6 64.4Z'],['oblique','M40.2 74.4Q36 76 35.2 80Q36 86 40.2 90L43.6 87.6Q41.4 82 40.2 74.4Z'],['glute','M49.6 88Q38.8 86.4 35.4 94.4Q34.2 104 39 109.2Q45 111.6 49.6 107.4Z'],
+ ['ham','M36 110.6Q32.8 125 35 140.4L38.8 141.4Q40 125 41.2 111.4Z'],['ham','M42.2 111.6Q41.2 125 41.2 140.2L44.8 139Q47 125 47.2 110.6Z'],['adductor','M47.8 109.4L49.4 109.6Q49.2 118 46.8 124.4Q46.6 116 47.8 109.4Z'],
+ ['calf','M34 146.4Q30.8 156 33 168.6L37 170.6Q38.2 158 37.2 146.4Z'],['calf','M38.4 146.4Q42 156 40.2 170.2L37.4 171Q37.4 158 38.4 146.4Z']];
+/* both views of the body as one SVG; cls(k) gives each muscle its class, extra(k) its attributes */
+function bodySvg(cls,extra,label){const half=P=>`<path class="mb" d="${BODY_F}"/>`+P.map(([k,d])=>`<path class="${cls(k)}" data-m="${k}" ${extra(k)} d="${d}"/>`).join('');
   const view=(P,ox)=>{const h=half(P);return `<g transform="translate(${ox} 0)">${h}<g transform="translate(100 0) scale(-1 1)">${h}</g></g>`};
-  const svg=`<svg viewBox="4 0 202 218" role="img" aria-label="Muscles trained today">${view(F,0)}${view(K,106)}<text x="50" y="216" text-anchor="middle" class="mm-lbl">FRONT</text><text x="156" y="216" text-anchor="middle" class="mm-lbl">BACK</text></svg>`;
-  const names=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="pill ${v>=2?'red':''}" style="${v>=2?'':'background:var(--s2);color:var(--mute)'}">${MUS[k]}</span>`).join('');
-  return{svg,names,count:Object.keys(c).length}}
+  return `<svg viewBox="4 0 196 214" role="img" aria-label="${esc(label)}">${view(MUS_F,0)}${view(MUS_K,100)}<text x="50" y="212" text-anchor="middle" class="mm-lbl">FRONT</text><text x="150" y="212" text-anchor="middle" class="mm-lbl">BACK</text></svg>`}
+function muscleMap(plan){const lv=muscleLevels(plan);const ks=Object.keys(lv);
+  const svg=bodySvg(k=>'mm'+(lv[k]===2?' main':lv[k]?' help':''),k=>lv[k]?`data-a="mtap" data-v="${k}"`:'','Muscles trained today: '+ks.map(k=>MD[k]).join(', '));
+  const order=[...ks].sort((a,b)=>lv[b]-lv[a]);
+  const names=order.map(k=>`<button class="pill ${lv[k]===2?'red':'hp'}" data-a="mtap" data-v="${k}">${MD[k]}</button>`).join('');
+  return{svg,names,count:ks.length}}
+function muscleTip(k,el){const box=el.closest('.mmap');if(!box)return;const svg=box.querySelector('svg');let t=box.querySelector('.mtip');if(!t){t=document.createElement('div');t.className='mtip';t.setAttribute('role','status');box.appendChild(t)}
+  const ps=[...svg.querySelectorAll(`[data-m="${k}"]`)];svg.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));ps.forEach(x=>x.classList.add('sel'));
+  const tgt=el.tagName==='path'?el:ps[0];if(!tgt)return;const r=tgt.getBoundingClientRect(),R=box.getBoundingClientRect();const main=tgt.classList.contains('main');
+  t.textContent=MD[k]+(main?' · main':' · helper');t.style.left=Math.max(4,Math.min(R.width-150,r.left-R.left+r.width/2-60))+'px';t.style.top=Math.max(0,r.top-R.top-32)+'px';t.classList.add('on');
+  clearTimeout(muscleTip.h);muscleTip.h=setTimeout(()=>{t.classList.remove('on');ps.forEach(x=>x.classList.remove('sel'))},2600)}
 
 /* ---------- exercise pictograms: rigged figures + real equipment, animated with SMIL ---------- */
 const XK=[[/leg curl|hamstring curl/i,'legcurl'],[/preacher/i,'preacher'],[/curl/i,'curl'],[/t.?bar/i,'tbar'],[/fly|pec dec/i,'fly'],[/incline.*(bench|dumbbell)|incline press/i,'incdb'],[/bench press|push.?up/i,'bench'],[/chest press|decline|iso.?lateral.*press/i,'cpress'],[/lateral raise/i,'lat'],[/shoulder press|overhead press|military|arnold/i,'ohp'],[/overhead tricep|skull/i,'ohtri'],[/tricep|pushdown|dip/i,'push'],[/pull.?up|\bchin|pulldown/i,'pullup'],[/row|face pull|rear delt/i,'row'],[/leg press|hack|squat/i,'legpress'],[/leg extension/i,'legext'],[/romanian|rdl|deadlift|good morning/i,'rdl'],[/calf/i,'calf'],[/adductor|abductor/i,'adduct']];
@@ -757,7 +755,7 @@ function vToday(){
   if(gymShown!==gym)setTimeout(()=>{const t=$('#gymTrack');if(t){t.offsetWidth;t.dataset.g=gym}gymShown=gym},20);
   if(type!=='rest'){
     const mm=muscleMap(plan);
-    if(mm.count)h+=`<div class="card"><div class="mmap"><div>${mm.svg}</div><div><h2 style="margin-bottom:4px">Muscles today</h2><p class="tiny muted" style="margin:0 0 12px">${plu(plan.length,'exercise')} · ${plu(plan.length*2,'working set')}</p><div class="mlist">${mm.names}</div></div></div></div>`;
+    if(mm.count)h+=`<div class="card"><div class="row" style="margin-bottom:8px"><h2 class="sp" style="margin:0">Muscles today</h2><span class="tiny muted">${plu(plan.length,'exercise')} · ${plu(plan.length*2,'working set')}</span></div><div class="mmap">${mm.svg}</div><div class="mkey"><span><i class="k1"></i>Main</span><span><i class="k2"></i>Helper</span><span class="muted">Tap a muscle to name it</span></div><div class="mlist">${mm.names}</div></div>`;
     const tw=ws.find(x=>x.date===ymd(now));
     if(tw&&!S.active){const ns=tw.ex.reduce((a,e)=>a+e.s.length,0);h+=`<button class="card done-card" data-a="hist" data-v="${esc(tw.id)}"><span class="dck">${ic('check',22)}</span><span class="sp"><b>Done today</b><span>${esc(tw.type[0].toUpperCase()+tw.type.slice(1))} · ${plu(ns,'set')}${tw.end?' · '+dur(tw.end-tw.t):''}${wPR(tw).length?' · new 1RM':''}</span></span>${ic('right')}</button><button class="btn full" style="margin-bottom:12px" data-a="start">Start another ${esc(type)} workout</button>`}
     else h+=S.active?'':`<button class="btn red full" style="height:62px;font-size:20px;margin-bottom:12px;border-radius:18px" data-a="start">Start ${esc(type)} workout</button>`;
@@ -1307,7 +1305,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case 'cforget':try{localStorage.removeItem('ironlog.gkey');localStorage.removeItem('ironlog.groq')}catch(e){}toast('Keys removed');coachSheet();break;
   case 'pday':progDay=v;render();break;case 'ckok':S.config.ckSeen=v;setCfg();closeSheet();render();break;case 'ckopen':{const m=parseYmd(v);sheet(weekCard(m,'Weekly check-in',1).replace('class="card ck"','class="ck"'))}break;case 'prange':progRange=v;render();break;
   case 'lift':{let g=b.dataset.g||null;if(!g&&b.dataset.g===undefined){const gs=new Set();for(const w of allW())for(const e of w.ex)if(e.n===v)for(const s of e.s){const x=effG(s,w);if(x)gs.add(x)}if(gs.size>1)g=S.config.gym}liftSheet(v,g);break}case 'lrange':liftRange=v;liftSheet($('#sheet').dataset.lift,$('#sheet').dataset.g);break;case 'lgym':liftSheet($('#sheet').dataset.lift,v);break;case 'qweigh':{const x=parseFloat(String(($('#qw')||{}).value||'').replace(',','.'));if(!(x>=WMIN&&x<=WMAX)){toast(`Enter your weight (${WMIN} to ${WMAX} kg)`);break}const d=ymd(new Date());S.body.e=Object.assign({},S.body.e);S.body.e[d]=Object.assign({},S.body.e[d]||{},{w:x});if(S.config.delB&&S.config.delB.includes(d)){S.config.delB=S.config.delB.filter(y=>y!==d);mark('config')}mark('body');render();toast('Weigh-in saved');break}case 'brange':bodyRange=v;render();break;case 'crange':compRange=v;render();break;case 'cmet':{compMet=v;const y=document.body.scrollTop;render();document.body.scrollTop=y;if(b.dataset.go){const el=$('#compHist');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}break}case '__x':break;
-  case 'scan':pasteSheet();break;case 'rpaste':pasteRenpho();break;case 'qtype':{const r=$('#qwRow');r.hidden=!r.hidden;b.setAttribute('aria-expanded',!r.hidden);if(!r.hidden)$('#qw').focus();break}case 'pickimg':$('#fileImg').click();break;case 'manual':weighSheet(null,{});break;
+  case 'mtap':muscleTip(v,b);break;case 'scan':pasteSheet();break;case 'rpaste':pasteRenpho();break;case 'qtype':{const r=$('#qwRow');r.hidden=!r.hidden;b.setAttribute('aria-expanded',!r.hidden);if(!r.hidden)$('#qw').focus();break}case 'pickimg':$('#fileImg').click();break;case 'manual':weighSheet(null,{});break;
   case 'editw':weighSheet(v,S.body.e[v]);break;
   case 'pgym':planGym=v;render();break;case 'ptype':planType=v;render();break;
   case 'pmv':{const l=S.config.plans[planGym][planType]=[...S.config.plans[planGym][planType]];const k=+v;const jj=k+(+b.dataset.d);if(jj>=0&&jj<l.length){[l[k],l[jj]]=[l[jj],l[k]]}setCfg();render();break}
