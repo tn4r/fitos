@@ -938,10 +938,10 @@ function renderToday() {
   let html = `<div class="row between"><a class="back" href="IronLog.html#cali" onclick="goFitos();return false">${ic('back')} Gym</a><span class="muted small">${days[dow]} ${new Date().getDate()} ${new Date().toLocaleDateString('en-AU',{month:'short'})}</span></div>
   <div class="hero"><div class="dial">${ringSVG(dial.pct)}<div class="in"><b>${dial.big}</b><span>${dial.small}</span></div></div>
     <div><h2>${dial.title}</h2><p>${dial.sub}</p>
-      <div class="stats"><span class="pill">${R.name}</span><span class="pill"><span class="flame">${ic('flame')}</span>${stk} day${stk === 1 ? '' : 's'}</span></div>
+      <div class="stats"><span class="pill">${R.name}</span><span class="pill"><span class="flame">${ic('flame')}</span>Cali streak ${stk} day${stk === 1 ? '' : 's'}</span></div>
       <div class="xpbar"><i style="width:${Math.round(R.pct * 100)}%"></i></div>
       <div class="muted small" style="margin-top:4px">${R.x} XP${R.next ? ` · ${R.next - R.x} to ${R.nextName}` : ' · max rank'}</div></div></div>`;
-  html += chainHTML();
+  html += `<div class="muted small" style="margin:0 2px 6px">Last 4 weeks</div>` + chainHTML();
   if (S.flags.active) html += `<div class="card badcard"><b>Red flag logged.</b> Skills that load that area are locked. See a physio before training it again.<button class="ghost small" onclick="clearFlags()">A physio cleared me</button></div>`;
   if (needsMorningCheck()) html += `<button class="item big" onclick="openPain('morning')">${badge('check')}<b>Morning joint check</b><span class="sub">5 seconds. Better, same or worse than yesterday?</span><span class="go-ic">${ic('chev')}</span></button>`;
   const paused = pausedSkills();

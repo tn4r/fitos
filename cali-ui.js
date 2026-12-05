@@ -86,11 +86,11 @@ function vCali() {
   const dial = left > 0 ? { p: (REBUILD_DAYS - left) / REBUILD_DAYS, b: Math.min(REBUILD_DAYS, REBUILD_DAYS - left + 1), s: `day of ${REBUILD_DAYS}` } : { p: items.length ? done / items.length : 1, b: `${done}/${items.length}`, s: 'done today' };
   h += `<div class="clh"><div><h1>Cali</h1><div class="muted small">${left > 0 ? `Rebuild phase · skills open in ${left} day${left > 1 ? 's' : ''}` : `${e(plan.gym)} day · ${e(R.name)}`}</div></div><div class="cring">${ringC(dial.p)}<div class="in"><b>${dial.b}</b><span>${dial.s}</span></div></div></div>`;
   if (!hasCali()) {
-    h += `<div class="ccard cempty"><span class="wood">${sv('skills')}</span><b>Start calisthenics</b><p class="muted small">Front lever, handstand, muscle-up and more. Wrists and shoulder first, then a skill tree that unlocks as your tendons catch up. The camera checks your form.</p>
+    h += `<div class="ccard cempty"><span class="wood">${sv('skills')}</span><b>Cali coach</b><p class="muted small">Front lever, handstand, muscle-up and more. Wrists and shoulder first, then a skill tree that unlocks as your tendons catch up. The camera checks your form.</p>
       <a class="cbig" href="${COACH}#tab/today" style="justify-content:center;margin-top:12px"><b>Open the Cali coach</b></a></div>`;
     return h + '</div>';
   }
-  h += `<div class="cst"><div><b>${R.x}</b><span>XP</span></div><div><b>${stk}</b><span>streak</span></div><div><b>${passed}</b><span>rings</span></div></div>`;
+  h += `<div class="cst"><div><b>${R.x}</b><span>XP</span></div><div><b>${stk}</b><span>day streak</span></div><div><b>${passed}</b><span>rings</span></div></div>`;
   const paused = pausedSkills();
   if (paused.length) h += `<div class="cwarn"><b>Paused for pain:</b> ${paused.map(x => `${e(x.sk.name)} (until ${fmtDay(x.until)})`).join(', ')}.</div>`;
   const next = states.find(x => !(x.kind === 'routine' ? x.done : x.did) && (x.kind === 'routine' || x.st));

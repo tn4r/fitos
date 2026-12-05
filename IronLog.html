@@ -752,7 +752,7 @@ function render(anim){renderTabs();const a=$('#app');
   setSync();afterRender();if(anim&&!counted.has(view)){counted.add(view);countUp(a)}}
 const counted=new Set();/* numbers count up once per screen per visit, not on every tab switch */
 const caliBar=()=>{const n=new Date();return `<div class="cbar"><button class="cback" data-a="tab" data-v="today" aria-label="Back to Gym">${ic('left',20)}Gym</button><span class="date">${esc(DAYF[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()])}</span></div>`};
-const caliDoor=()=>{const b=window.CaliBanner?window.CaliBanner():'';if(b)return b;const has=(()=>{try{return !!localStorage.getItem('fitos_cali_v1')}catch(e){return false}})();return `<button class="calitoday cdoor" data-a="tab" data-v="cali"><span class="e">${ic('rings',18)}</span><span class="sp"><b>${has?'Cali':'Start calisthenics'}</b><span>${has?'Skills, prehab and joint checks':'Front lever, handstand, muscle-up'}</span></span>${ic('right')}</button>`};
+const caliDoor=()=>{const b=window.CaliBanner?window.CaliBanner():'';if(b)return b;const has=(()=>{try{return !!localStorage.getItem('fitos_cali_v1')}catch(e){return false}})();return `<button class="calitoday cdoor" data-a="tab" data-v="cali"><span class="e">${ic('rings',18)}</span><span class="sp"><b>Cali coach</b><span>${has?'Skills, prehab and joint checks':'Front lever, handstand, muscle-up'}</span></span>${ic('right')}</button>`};
 const head=t=>{const n=new Date();return `<div class="top"><div class="date">${esc(DAYF[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()])}</div><div class="sync" id="sync"><i></i></div></div>`};
 
 let gymShown=null; /* last gym drawn, so the pill can slide from it */
@@ -1453,6 +1453,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.a==='cfgs'){S.config[t.dataset.v]=t.value;setCfg();render()}
   else if(t.dataset.a==='cfg'){const k=t.dataset.v;if(k==='goalDate'){if(!t.value){t.value=S.config.goalDate;return}S.config[k]=t.value}else{const x=parseFloat(t.value);const L={rest:[15,900,'Rest must be 15 to 900 seconds'],inc:[.25,25,'Weight jump must be 0.25 to 25 kg'],paceT:[.1,1,'Pace must be 0.1 to 1 kg a week'],goalW:[WMIN,WMAX,`Goal must be ${WMIN} to ${WMAX} kg`]}[k]||[0,1e9,'Check that number'];if(isNaN(x)||x<L[0]||x>L[1]){toast(L[2]);t.value=S.config[k]!=null?S.config[k]:DEF[k];return}S.config[k]=x}setCfg();if(!woOpen)setTimeout(()=>{const ae=document.activeElement;if(!ae||!ae.matches('input,select,textarea'))render()},0)}});
 document.addEventListener('focusin',e=>{if(e.target.matches('.stp input'))setTimeout(()=>e.target.select(),0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#scrim').classList.contains('on'))closeSheet()});
 document.addEventListener('keydown',e=>{if(!woOpen||e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')goSlide(slide+1);if(e.key==='ArrowLeft')goSlide(slide-1)});
 $('#fileImg').onchange=e=>{const f=e.target.files[0];e.target.value='';scanImage(f)};
 $('#fileRcsv').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)f.text().then(t=>{const m=parseRenphoCSV(t);const n=mergeBody(m,true);toast(n?`Added ${n} weigh-in${n>1?'s':''} from Renpho`:Object.keys(m).length?'Those weigh-ins are already in':'That file is not a Renpho export')})};
