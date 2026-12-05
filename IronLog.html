@@ -69,18 +69,6 @@ h2{font:600 20px/1.1 var(--cond);margin:0}
 .pill{display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600}
 .pill.red{background:var(--red2);color:#ff8a80}.pill.yel{background:var(--yel2);color:var(--yel)}.pill.blue{background:var(--s3);color:var(--ink)}.pill.grn{background:var(--grn2);color:var(--grn)}
 /* today */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:4px 0 12px}
-.hero h1{font-size:clamp(52px,16vw,76px);text-transform:capitalize;color:var(--ink)}
-.ring{position:relative;width:96px;height:96px;flex:none}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
-.ring b{font:700 24px var(--cond)}
-.ring span{font-size:12px;color:var(--mute);margin-top:4px}
-.ring.holo::before{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle,#3cf0c824 0%,#3cf0c808 55%,transparent 72%)}
-.ring.holo b{color:#effffb;text-shadow:0 0 12px #3cf0c873}
-.ring.holo .hsheen{transform-box:view-box;transform-origin:50% 50%;animation:hsheen 3.6s linear infinite}
-@keyframes hsheen{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.ring.holo .hsheen{animation:none;opacity:0}}
 .mmap{position:relative}
 .mmap svg{width:100%;height:auto;max-height:300px;display:block;margin:0 auto}
 .mb{fill:#22262b}.mm.main,.mm.help{cursor:pointer}.mm.help{fill:#ff3b2f85}.mm.main{fill:var(--red);filter:drop-shadow(0 0 2px #ff3b2f99)}.mm.sel{stroke:var(--ink);stroke-width:1}
@@ -400,6 +388,26 @@ nav.tabs .ctab{color:var(--mute)}
 .hleg{margin:12px 0 0}.hleg .hk{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--red);margin-right:4px;vertical-align:-1px}
 .hcred{margin:4px 0 0}.hcred a{color:var(--mute);text-underline-offset:2px}
 /* Gym switch on the Gym tab: the only place the gyms' own colours appear (Revo red #DD2B32 from revofitness.com.au, Anytime purple) */
+/* gym home: day picker, today card, week + weight */
+.tstk{margin:-4px 0 12px}
+.tdays{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin-bottom:12px;border-radius:999px;background:var(--s1);border:1px solid var(--line)}
+.tdays button{height:40px;border-radius:999px;font-weight:600;text-transform:capitalize;color:var(--mute);transition:background var(--t2) var(--ease),color var(--t2) var(--ease)}
+.tdays button.on{background:var(--s3);color:var(--ink)}
+.tcard{padding:16px;margin-bottom:12px;border-radius:20px;border:1px solid var(--line);background:radial-gradient(120% 60% at 50% 0%,#ff3b2f14,transparent 70%),var(--s1)}
+.tc-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.tcard h1{text-transform:capitalize}
+.tcard .mmap svg{max-height:240px}
+.tcard .mkey{margin:8px 0 16px}
+.tgo{height:56px;font-size:20px}
+.tcard .done-card{padding:12px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px}
+.wrow{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.wrow b{font:700 20px var(--cond)}.wrow small{font:600 14px Barlow,sans-serif;color:var(--mute)}
+.wbar{height:8px;margin:8px 0 4px;border-radius:999px;background:var(--s3);overflow:hidden}
+.wbar i{display:block;height:100%;border-radius:inherit;background:var(--grn)}
+.qline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.qline .sp{flex:1;min-width:0}
+.qline .btn.sm{height:44px;padding:0 12px;gap:4px}.qline .btn.sm .i{color:var(--red)}.qline [data-a="qtype"]{font:700 16px var(--cond);min-width:44px}
+.qline .ok{color:var(--grn);display:grid}.qline .qw{flex-basis:100%;margin:0;padding:4px 0;border:0;background:none}.qline .qw[hidden]{display:none}
+.week .miss span{border-style:dashed;border-color:#ff3b2f59;color:#ff3b2f99}
 .gtrack{position:relative;display:grid;grid-template-columns:1fr 1fr;height:56px;border-radius:999px;background:var(--s1);border:1px solid var(--line);padding:4px;margin-bottom:12px}
 .gthumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(150deg,#dd2b32,#ad212d);box-shadow:0 4px 14px -4px #dd2b32;transition:transform var(--t3) var(--ease),box-shadow var(--t3) var(--ease)}
 .gthumb::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(150deg,#8a4fc0,#5e2d8c);opacity:0;transition:opacity var(--t3) var(--ease)}
@@ -422,9 +430,6 @@ nav.tabs .ctab{color:var(--mute)}
 .qw .sp{display:flex;flex-direction:column;line-height:1.2}.qw input{width:84px;height:44px;text-align:center;font:700 20px var(--cond);border-radius:8px;padding:0}
 .qw .u{color:var(--mute);font-weight:600;margin-left:-4px}.qw .btn.sm{height:44px;padding:0 16px}
 .qw.done{padding:12px 16px;color:var(--mute)}
-.qp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 16px;margin-bottom:12px}.qp .sp{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
-.qp .btn.sm{height:44px;padding:0 12px;gap:4px}.qp .btn.sm .i{color:var(--red)}.qp [data-a="qtype"]{font:700 16px var(--cond);min-width:44px}
-.qp .qw{flex-basis:100%;margin:0;padding:4px 0 4px;border:0;background:none}.qp .qw[hidden]{display:none}
 .pv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}.pv div{background:var(--s2);border-radius:14px;padding:8px 12px;line-height:1.25}.pv span{display:block;font-size:12px;color:var(--mute)}.pv b{font:700 20px var(--cond)}.pv i{font-style:normal;font-size:12px;color:var(--mute);margin-left:4px}
 .b3{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}.qw.done .ok{color:var(--grn);display:grid}.qw.done b{color:var(--ink)}
 .tgt{font-weight:700}
@@ -749,12 +754,6 @@ const counted=new Set();/* numbers count up once per screen per visit, not on ev
 const caliBar=()=>{const n=new Date();return `<div class="cbar"><button class="cback" data-a="tab" data-v="today" aria-label="Back to Gym">${ic('left',20)}Gym</button><span class="date">${esc(DAYF[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()])}</span></div>`};
 const caliDoor=()=>{const b=window.CaliBanner?window.CaliBanner():'';if(b)return b;const has=(()=>{try{return !!localStorage.getItem('fitos_cali_v1')}catch(e){return false}})();return `<button class="calitoday cdoor" data-a="tab" data-v="cali"><span class="e">${ic('rings',18)}</span><span class="sp"><b>${has?'Cali':'Start calisthenics'}</b><span>${has?'Skills, prehab and joint checks':'Front lever, handstand, muscle-up'}</span></span>${ic('right')}</button>`};
 const head=t=>{const n=new Date();return `<div class="top"><div class="date">${esc(DAYF[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()])}</div><div class="sync" id="sync"><i></i></div></div>`};
-// Goal ring in the hologram style: green-to-cyan stroke, glow, HUD ticks and a slow light sweep over the filled part.
-function holoRing(p){p=Math.max(0,Math.min(1,p));const r=40,c=44.5,C=2*Math.PI*r,off=(C*(1-p)).toFixed(1),a=2*Math.PI*p,ex=(c+r*Math.cos(a)).toFixed(1),ey=(c+r*Math.sin(a)).toFixed(1),arc=w=>`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off}"`;
-return `<svg viewBox="0 0 89 89" aria-hidden="true"><defs><linearGradient id="hrG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fd27a"/><stop offset=".55" stop-color="#3cf0c8"/><stop offset="1" stop-color="#9af6ff"/></linearGradient><filter id="hrB" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter><mask id="hrM">${arc(9)} stroke="#fff"/></mask></defs>
-<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#3cf0c81a" stroke-width="9"/><circle cx="${c}" cy="${c}" r="32" fill="none" stroke="#7ff5e0" stroke-opacity=".3" stroke-width="2.5" stroke-dasharray=".8 3.4"/><circle cx="${c}" cy="${c}" r="27.5" fill="none" stroke="#3cf0c8" stroke-opacity=".12" stroke-width="1"/>
-${p?`${arc(9)} stroke="url(#hrG)" filter="url(#hrB)" opacity=".75"/>${arc(9)} stroke="url(#hrG)"/>${arc(2)} stroke="#eafffb" stroke-opacity=".35"/><g mask="url(#hrM)"><circle class="hsheen" cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="10" stroke-dasharray="10 ${(C-10).toFixed(1)}"/></g><circle cx="${ex}" cy="${ey}" r="6" fill="#9af6ff" opacity=".45" filter="url(#hrB)"/><circle cx="${ex}" cy="${ey}" r="3" fill="#f2fffd"/>`:''}</svg>`}
-function ringSvg(p,col,r=40,sw=9){const C=2*Math.PI*r;return `<svg viewBox="0 0 ${2*r+sw} ${2*r+sw}"><circle cx="${r+sw/2}" cy="${r+sw/2}" r="${r}" fill="none" stroke="var(--s3)" stroke-width="${sw}"/><circle cx="${r+sw/2}" cy="${r+sw/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.max(0,Math.min(1,p)))).toFixed(1)}"/></svg>`}
 
 let gymShown=null; /* last gym drawn, so the pill can slide from it */
 function vToday(){
@@ -764,32 +763,33 @@ function vToday(){
   const days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(d.getDate()+i);const k=ymd(d);const w=ws.find(x=>x.date===k);return{d,k,w,t:S.config.schedule[DOW[d.getDay()]]}});
   const doneN=days.filter(x=>x.w).length;const planN=days.filter(x=>x.t!=='rest').length;
   const b=bodyStats();const goal=+S.config.goalW;
-  let ring;if(b.last){const cur=b.avg??b.last.w;const st=b.es[0].w;const p=goal>st?(cur-st)/(goal-st):1;ring=`<div class="ring holo" title="Progress to goal weight">${holoRing(p)}<div class="in"><b data-count="${cur.toFixed(1)}" data-dp="1">${cur.toFixed(1)}</b><span>of ${fmtW(goal)} kg</span></div></div>`}
-  else ring=`<div class="ring">${ringSvg(planN?doneN/planN:0,'var(--red)')}<div class="in"><b>${doneN}/${planN}</b><span>this week</span></div></div>`;
-  let h=head(DAYF[now.getDay()]+' '+now.getDate()+' '+MON[now.getMonth()]);const stk=wstreak();const wkN=new Set(ws.filter(w=>w.t>=mon.getTime()).map(w=>w.date)).size;
-  h+=`<div style="margin:-4px 0 4px;display:flex;gap:8px;flex-wrap:wrap">${stk?`<span class="flame"><span class="fe">🔥</span>${stk} week streak</span>`:''}<span class="flame" style="color:var(--mute)">${wkN} workout${wkN===1?'':'s'} this week</span></div>`;
+  const tk=ymd(now);const tw=ws.find(x=>x.date===tk);const stk=wstreak();
+  let h=head(DAYF[now.getDay()]+' '+now.getDate()+' '+MON[now.getMonth()]);
+  if(stk)h+=`<div class="tstk"><span class="flame"><span class="fe">🔥</span>${stk} week streak</span></div>`;
   if(S.active)h+=`<button class="banner" data-a="resume"><div class="sp"><div class="tiny" style="opacity:.85">Workout in progress</div><b style="text-transform:capitalize">${esc(S.active.type)} · ${esc(GYMS[S.active.gym]||'')} · <span class="el-live">${dur(Date.now()-S.active.t)}</span></b></div>${ic('right',22)}</button><button class="btn sm" data-a="wo-discard" style="margin:-4px 0 12px;color:#ff8a80">${ic('x',16)} Cancel workout</button>`;
-  h+=`<div class="hero"><h1>${type==='rest'?'Rest day':esc(type)}</h1>${ring}</div>`;if(type!=='rest')h+=caliDoor();
   {const dw=now.getDay();if(dw===0||dw===1){const m=monOf(now);if(dw===1)m.setDate(m.getDate()-7);if(S.config.ckSeen!==ymd(m))h+=`<button class="ckban" data-a="ckopen" data-v="${ymd(m)}"><span class="e">${ic('list',17)}</span><span class="sp"><b>Weekly check-in ready</b><span>${dw===1?'How last week went':'How this week is going'}</span></span>${ic('right')}</button>`}}
-  let wq='';
-  {const tk=ymd(now);const te=S.body.e[tk];if(te&&te.w)wq+=`<div class="qw done"><span class="ok">${ic('check',16)}</span><span class="sp">Weighed in today</span><b>${fmtW(te.w)} kg</b></div>`;else{const lw=b.last?b.last.w:'';const ago=b.last?Math.round((parseYmd(ymd(now))-b.last.t)/864e5):null;
-    wq+=`<div class="qp"><span class="sp"><b>Weigh-in</b><span class="tiny muted">${ago!=null?(ago===0?'last: today':ago===1?'last: yesterday':'last: '+ago+' days ago')+' · '+fmtW(lw)+' kg':'first weigh-in'}</span></span><button class="btn sm" data-a="rpaste" aria-label="Paste Renpho report">${ic('clip',16)} Paste</button><button class="btn sm" data-a="qtype" aria-expanded="false" aria-label="Type weight instead">kg</button><div class="qw" id="qwRow" hidden><input id="qw" inputmode="decimal" placeholder="${lw!==''?fmtW(lw):'kg'}" aria-label="Weight in kg"><span class="u">kg</span><button class="btn sm red" data-a="qweigh">Save</button></div></div>`}}
-  h+=`<div class="chips" style="margin-bottom:12px">${[...TYPES,'rest'].map(t=>`<button class="chip ${t===type?'on':''}" data-a="ttype" data-v="${t}">${t}</button>`).join('')}</div>`;
+  h+=`<div class="tdays" role="group" aria-label="Workout day">${[...TYPES,'rest'].map(t=>`<button class="${t===type?'on':''}" data-a="ttype" data-v="${t}" aria-pressed="${t===type}">${t}</button>`).join('')}</div>`;
+  // today card: what you're training, where, and the Start button
+  h+=`<section class="tcard"><div class="tc-top"><h1>${type==='rest'?'Rest day':esc(type)}</h1>${type!=='rest'&&plan.length?`<span class="tiny muted">${plu(plan.length,'exercise')} · ${plu(plan.length*2,'working set')}</span>`:''}</div>`;
   h+=`<div class="gtrack" id="gymTrack" data-g="${gymShown&&GYMS[gymShown]?gymShown:gym}" role="group" aria-label="Gym"><span class="gthumb" aria-hidden="true"></span>${Object.keys(GYMS).map(k=>`<button class="g-${k}" data-a="gym" data-v="${k}" aria-pressed="${gym===k}"><i></i>${GYMS[k]}</button>`).join('')}</div>`;
   if(gymShown!==gym)setTimeout(()=>{const t=$('#gymTrack');if(t){t.offsetWidth;t.dataset.g=gym}gymShown=gym},20);
-  if(type==='rest')h+=wq;
   if(type!=='rest'){
     const mm=muscleMap(plan);
-    if(mm.count)h+=`<div class="card"><div class="row" style="margin-bottom:8px"><h2 class="sp" style="margin:0">Muscles today</h2><span class="tiny muted">${plu(plan.length,'exercise')} · ${plu(plan.length*2,'working set')}</span></div><div class="mmap">${mm.svg}</div><div class="mkey"><span><i class="k1"></i>Main</span><span><i class="k2"></i>Helper</span><span class="muted">Tap a muscle to name it</span></div><div class="mlist">${mm.names}</div></div>`;
-    const tw=ws.find(x=>x.date===ymd(now));
-    if(tw&&!S.active){const ns=tw.ex.reduce((a,e)=>a+e.s.length,0);h+=`<button class="card done-card" data-a="hist" data-v="${esc(tw.id)}"><span class="dck">${ic('check',22)}</span><span class="sp"><b>Done today</b><span>${esc(tw.type[0].toUpperCase()+tw.type.slice(1))} · ${plu(ns,'set')}${tw.end?' · '+dur(tw.end-tw.t):''}${wPR(tw).length?' · new 1RM':''}</span></span>${ic('right')}</button><button class="btn full" style="margin-bottom:12px" data-a="start">Start another ${esc(type)} workout</button>`}
-    else h+=S.active?'':`<button class="btn red full" style="height:62px;font-size:20px;margin-bottom:12px;border-radius:18px" data-a="start">Start ${esc(type)} workout</button>`;
-    h+=wq;
-    h+=`<div class="card"><div class="row" style="margin-bottom:8px"><h2>Plan at ${GYMS[gym]}</h2><span class="sp"></span><span class="tiny muted">last time</span></div><ul class="exlist">${plan.length?plan.map(n=>{const l=lastFor(n,gym);const nu=target(n,gym);const pain=l&&l.sets.some(s=>s.p);
+    if(mm.count)h+=`<div class="mmap">${mm.svg}</div><div class="mkey"><span><i class="k1"></i>Main</span><span><i class="k2"></i>Helper</span><span class="muted">Tap a muscle to name it</span></div>`;
+    if(tw&&!S.active){const ns=tw.ex.reduce((a,e)=>a+e.s.length,0);h+=`<button class="done-card" data-a="hist" data-v="${esc(tw.id)}"><span class="dck">${ic('check',22)}</span><span class="sp"><b>Done today</b><span>${esc(tw.type[0].toUpperCase()+tw.type.slice(1))} · ${plu(ns,'set')}${tw.end?' · '+dur(tw.end-tw.t):''}${wPR(tw).length?' · new 1RM':''}</span></span>${ic('right')}</button><button class="btn full" data-a="start">Start another ${esc(type)} workout</button>`}
+    else if(!S.active)h+=`<button class="btn red full tgo" data-a="start">Start ${esc(type)} workout</button>`;
+  }else h+=`<p class="muted" style="margin:12px 0 0">No weights today. Rest is when you grow: eat big, sleep well.</p>`;
+  h+=`</section>`;
+  if(type!=='rest')h+=`<div class="card"><div class="row" style="margin-bottom:8px"><h2>The plan</h2><span class="sp"></span><span class="tiny muted">last time</span></div><ul class="exlist">${plan.length?plan.map(n=>{const l=lastFor(n,gym);const nu=target(n,gym);const pain=l&&l.sets.some(s=>s.p);
       return `<li data-a="lift" data-v="${esc(n)}" role="button" tabindex="0">${exIcon(n)}<span class="n">${esc(n)}</span><span class="l">${l?esc(l.sets.slice(0,2).map(setTxt).join('  ')):'new'}</span>${nu||pain?`<span class="chips" style="gap:8px">${nu?`<span class="pill grn">${ic('up2',14)} ${tgtTxt(nu)}</span>`:''}${pain?`<span class="pill yel">${ic('alert',14)} pain last time</span>`:''}</span>`:''}</li>`}).join(''):'<li class="muted">No exercises yet. Add some in Plan.</li>'}</ul></div>`;
-  }else h+=`<div class="crest">${caliDoor()}</div><p class="tiny muted" style="margin:-4px 2px 16px">No weights today. Rest is when you grow: eat big, sleep well.</p>`;
-  h+=`<div class="card"><div class="row" style="margin-bottom:12px"><h2>This week</h2><span class="sp"></span><span class="num" style="font-size:20px;font-weight:700"><span data-count="${doneN}">${doneN}</span><span class="muted">/${planN}</span></span></div><div class="week">${days.map(x=>`<div class="${x.w?'done':''} ${x.k===ymd(now)?'today':''}"><span>${x.t==='rest'?'–':({push:'Pu',pull:'Pl',legs:'L'}[x.t]||esc(x.t[0]))}</span>${DOWN[x.d.getDay()].slice(0,2)}</div>`).join('')}</div></div>`;
-  if(!b.last)h+=`<button class="card" style="width:100%;text-align:left" data-a="tab" data-v="body"><div class="row">${ic('cam')}<span class="sp">Add your first Renpho weigh-in</span>${ic('right')}</div></button>`;
+  // this week + body: week strip, weight toward goal, quick weigh-in
+  let wb='';
+  if(b.last){const cur=b.avg??b.last.w;const st=b.es[0].w;const p=Math.max(0,Math.min(1,goal>st?(cur-st)/(goal-st):1));
+    wb+=`<div class="wrow"><span class="tiny muted">Weight</span><b class="num">${cur.toFixed(1)}<small> / ${fmtW(goal)} kg</small></b></div><div class="wbar" role="img" aria-label="${Math.round(p*100)}% of the way to ${fmtW(goal)} kg"><i style="width:${(p*100).toFixed(1)}%"></i></div>`}
+  {const te=S.body.e[tk];if(te&&te.w)wb+=`<div class="qline"><span class="ok">${ic('check',16)}</span><span class="sp">Weighed in today · <b>${fmtW(te.w)} kg</b></span></div>`;else{const lw=b.last?b.last.w:'';const ago=b.last?Math.round((parseYmd(tk)-b.last.t)/864e5):null;
+    wb+=`<div class="qline"><span class="sp tiny muted">${ago!=null?(ago===0?'Weighed in today':ago===1?'Last weigh-in yesterday':'Last weigh-in '+ago+' days ago'):'No weigh-ins yet'}</span><button class="btn sm" data-a="rpaste" aria-label="Paste Renpho report">${ic('clip',16)} Paste</button><button class="btn sm" data-a="qtype" aria-expanded="false" aria-label="Type weight instead">kg</button><div class="qw" id="qwRow" hidden><input id="qw" inputmode="decimal" placeholder="${lw!==''?fmtW(lw):'kg'}" aria-label="Weight in kg"><span class="u">kg</span><button class="btn sm red" data-a="qweigh">Save</button></div></div>`}}
+  h+=`<div class="card"><div class="row" style="margin-bottom:12px"><h2>This week</h2><span class="sp"></span><span class="num" style="font-size:20px;font-weight:700"><span data-count="${doneN}">${doneN}</span><span class="muted">/${planN}</span></span></div><div class="week">${days.map(x=>{const miss=x.k<tk&&!x.w&&x.t!=='rest';return `<div class="${x.w?'done':''} ${x.k===tk?'today':''} ${miss?'miss':''}"${miss?' title="Missed"':''}><span>${x.t==='rest'?'–':({push:'Pu',pull:'Pl',legs:'L'}[x.t]||esc(x.t[0]))}</span>${DOWN[x.d.getDay()].slice(0,2)}</div>`}).join('')}</div>${wb}</div>`;
+  h+=caliDoor();
   return h}
 
 function vHistory(){const ws=allW();let h=head('History')+`<button class="btn sm" data-a="tab" data-v="progress" style="margin-bottom:12px">${ic('left')} Progress</button><h1 style="margin-bottom:8px">History</h1><p class="muted" style="margin:0 0 8px">${plu(ws.length,'workout')} logged</p>`;
