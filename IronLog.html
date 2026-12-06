@@ -317,9 +317,9 @@ nav.tabs button.on .ico{background:#ffffff14}
 .chd{display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 12px) 0 12px}
 .chd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--holo-a2) 20%,var(--holo-a2) 80%,transparent)}
 .chd h2{margin:0;font-size:28px;line-height:1}
-.cdot{width:8px;height:8px;border-radius:999px;background:var(--mute)}.cdot.on{background:var(--holo)}.cdot.busy{background:var(--red);animation:ropulse 1.6s var(--ease) infinite}
+.cdot{width:8px;height:8px;border-radius:999px;background:var(--mute)}.cdot.on{background:var(--holo)}.cdot.busy{background:var(--holo);animation:ropulse 1.6s var(--ease) infinite}
 .chb{min-width:44px;height:44px;padding:0 8px;font-size:14px;font-weight:600;color:var(--mute);border-radius:8px}.chb:active{color:var(--ink)}
-.cmsgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;padding:16px 0}
+.cmsgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px);display:flex;flex-direction:column;gap:16px;padding:16px 0}
 .cmsgs>:first-child{margin-top:auto}
 .cempty{margin:auto 0!important;align-self:center;text-align:center;color:var(--mute);font-size:16px}
 .cm{font-size:16px;line-height:1.5;overflow-wrap:anywhere}
@@ -327,6 +327,9 @@ nav.tabs button.on .ico{background:#ffffff14}
 .cm.a{align-self:flex-start;max-width:92%;padding:0 0 0 12px;color:var(--ink)}
 .cm.a::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:linear-gradient(var(--holo),var(--holo-a1))}
 .cm.a{position:relative}
+.cm.a.err::before{background:linear-gradient(var(--red),#ff3b2f22)}
+.cin .btn:disabled,.cin input:placeholder-shown+.btn{opacity:.4}
+nav.tabs .ctab .ico{position:relative}.cunread{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:999px;background:var(--holo)}
 .csetup{flex:1;min-height:0;overflow-y:auto;padding:16px 0}
 .cchg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .typing{display:flex;gap:6px;padding:10px 0 10px 12px}
@@ -336,7 +339,7 @@ nav.tabs button.on .ico{background:#ffffff14}
 /* new message: fade + 8px rise. Coach reply: words fade in; tap skips. Reduced motion turns all of it off (global rule) */
 .cm.in{animation:cin 200ms var(--ease) both}
 @keyframes cin{from{opacity:0;transform:translateY(8px)}}
-.rv .w,.rv .cchg{animation:cw 160ms linear backwards}
+.rv .w,.rv .cchg{animation:cw 120ms linear backwards}
 @keyframes cw{from{opacity:0}}
 .rv.done .w,.rv.done .cchg{animation:none}
 .cin{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;padding:8px 0 12px}
@@ -580,7 +583,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const IC={clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',rings:'<circle cx="8" cy="15" r="5"/><circle cx="16" cy="15" r="5"/><path d="M8 10V3M16 10V3"/>',
+const IC={send:'<path d="M12 19V5M6 11l6-6 6 6"/>',clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',rings:'<circle cx="8" cy="15" r="5"/><circle cx="16" cy="15" r="5"/><path d="M8 10V3M16 10V3"/>',
 check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
 home:'<path d="M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z"/>',dumb:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
 chart:'<path d="M3 17l5-5 4 3 8-8M15 7h5v5"/>',body:'<path d="M5 20h14M7 20l1.5-9h7L17 20M12 7.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/>',
@@ -844,7 +847,7 @@ function countUp(root){if(RM)return;root.querySelectorAll('[data-count]').forEac
 
 /* ---------- tabs ---------- */
 const TABS=[['today','Gym','dumb'],['progress','Progress','chart'],['body','Body','body'],['plan','Plan','gear']];
-function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="${!coachOpen()&&(view===k||(k==='progress'&&view==='history')||(k==='today'&&view==='cali'))?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}"><span class="ico">${ic(i,22)}</span>${l}</button>`).join('')+`<button class="ctab${coachOpen()?' on':''}" data-a="coach" aria-label="Coach"${coachOpen()?' aria-current="page"':''}><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset="1" stop-color="#ff3b2f"/></linearGradient></defs><path fill="url(#cg2)" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></span>Coach</button>`}
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="${!coachOpen()&&(view===k||(k==='progress'&&view==='history')||(k==='today'&&view==='cali'))?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}"><span class="ico">${ic(i,22)}</span>${l}</button>`).join('')+`<button class="ctab${coachOpen()?' on':''}" data-a="coach" aria-label="Coach"${coachOpen()?' aria-current="page"':''}><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset="1" stop-color="#ff3b2f"/></linearGradient></defs><path fill="url(#cg2)" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>${coachUnread?'<i class="cunread" aria-label="New reply"></i>':''}</span>Coach</button>`}
 function go(v){const pv=view;const ti=k=>TABS.findIndex(t=>t[0]===k);navDx=ti(v)>=0&&ti(pv)>=0&&ti(v)!==ti(pv)?(ti(v)>ti(pv)?'16px':'-16px'):'0px';view=v;try{if(v==='cali'&&pv!=='cali')history.pushState(null,'','#cali');else history.replaceState(null,'','#'+v)}catch(e){}render(true);scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0}
 
 /* ---------- render ---------- */
@@ -1432,7 +1435,7 @@ async function ocrScan(file){sheet(`<h2>Reading screenshot</h2><div class="scan"
   catch(e){weighSheet(null,{});toast(navigator.onLine?'Could not read it. Type it in instead.':'Needs internet the first time. Type it in for now.')}}
 
 /* ---------- smart coach ---------- */
-let coachHist=[];let coachBusy=false;let coachUndo=null;
+var coachUnread=0;let coachHist=[];let coachBusy=false;let coachUndo=null;
 const ckey=()=>{try{return localStorage.getItem('ironlog.gkey')||''}catch(e){return ''}};
 const cgroq=()=>{try{return localStorage.getItem('ironlog.groq')||''}catch(e){return ''}};
 function coachState(){const now=new Date();const b=bodyStats();const lifts=liftKeys(60).map(([n,g])=>{const f=liftInfo(n,g);const best=f.p.length?Math.max(...f.p.map(x=>x.y)):0;const l=lastFor(n,g);return `${n}${g?' ['+g+']':''}: last ${l?l.sets.map(setTxt).join(', '):'-'}; best e1RM ${best||'-'}; 8wk ${f.ch==null?'n/a':sgn(f.ch,0)+'%'}; ${f.st}${f.st==='flat'&&f.since>=3?' (no new best in '+f.since+' sessions)':''}`});
@@ -1487,25 +1490,25 @@ function coachOpen(){return !!document.querySelector('#coach.open')}
 function coachSheet(){const has=window.claude||ckey();closeSheet();
   let el=$('#coach');if(!el){el=document.createElement('section');el.id='coach';el.className='coach';el.setAttribute('aria-label','Coach');document.body.appendChild(el)}
   el.innerHTML=`<header class="chd"><h2>Coach</h2><span id="cdot" class="cdot${has?' on':''}" role="img" aria-label="${has?'Ready':'Needs a key'}"></span><span class="sp"></span>${has?'<button class="chb" data-a="cclear">Clear</button>':''}${window.claude?'':'<button class="chb" data-a="ckeys">Key</button>'}</header>
-  ${has?`<div id="cmsgs" class="cmsgs" aria-live="polite"></div><form id="cform" class="cin"><input id="cinput" placeholder="Message Coach" autocomplete="off" enterkeyhint="send" aria-label="Message Coach"><button class="btn red" aria-label="Send">${ic('up2',20)}</button></form>`:`<div class="csetup">${coachSetup()}</div>`}`;
-  el.offsetWidth;el.classList.add('open');renderTabs();
-  if(has){drawMsgs();$('#cform').onsubmit=e=>{e.preventDefault();const v=$('#cinput').value.trim();if(v){$('#cinput').value='';askCoach(v)}}}}
+  ${has?`<div id="cmsgs" class="cmsgs" aria-live="polite"></div><form id="cform" class="cin"><input id="cinput" placeholder="Message Coach" autocomplete="off" enterkeyhint="send" aria-label="Message Coach"><button class="btn red" aria-label="Send">${ic('send',22)}</button></form>`:`<div class="csetup">${coachSetup()}</div>`}`;
+  coachUnread=0;el.offsetWidth;el.classList.add('open');renderTabs();
+  if(has){drawMsgs();$('#cform').onsubmit=e=>{e.preventDefault();const v=$('#cinput').value.trim();if(v&&!coachBusy){$('#cinput').value='';askCoach(v)}}}}
 function closeCoach(){const el=$('#coach');if(el&&el.classList.contains('open')){el.classList.remove('open');renderTabs()}}
 /* keep the input above the iOS keyboard: --kb is how much of the screen the keyboard covers */
 if(window.visualViewport){const kb=()=>{const v=visualViewport;document.documentElement.style.setProperty('--kb',Math.max(0,Math.round(innerHeight-v.height-v.offsetTop))+'px')};visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
 function coachSetup(){return `<div class="card" style="margin:8px 0"><p style="margin:0 0 8px;font-weight:600">One-time setup (free, 2 minutes)</p><ol class="small muted" style="margin:0 0 12px;padding-left:16px;line-height:1.6"><li>Tap <b>Get free key</b> and sign in with Google.</li><li>Tap <b>Create API key</b>. If it asks for a project, pick the one it offers. If a key is already listed, use that.</li><li>Tap the key to copy it, come back here, paste it below and tap <b>Save</b>.</li></ol><a class="btn full" style="margin-bottom:12px" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">${ic('spark')} Get free key</a><input id="gkey" type="password" placeholder="Paste Gemini API key" autocomplete="off"><details style="margin-top:12px"><summary class="tiny muted">Backup key (optional, Groq)</summary><input id="groqkey" type="password" placeholder="Groq API key (console.groq.com)" style="margin-top:8px" autocomplete="off"></details><button class="btn red full" style="margin-top:12px" data-a="csavekey">Save</button></div><p class="tiny muted">Tip: use a free key with no billing on it, so it can never cost money. Remove it any time in Key settings.</p>`}
-function drawMsgs(){const box=$('#cmsgs');if(!box)return;box.innerHTML=(coachHist.length?'':`<p class="cempty">Ask me anything about today's session.</p>`)+coachHist.map(m=>{const nw=!m.seen;m.seen=1;return m.role==='user'?`<div class="cm u${nw?' in':''}">${esc(m.text)}</div>`:`<div class="cm a${nw?' in'+(RM?'':' rv'):''}"${nw&&!RM?' data-a="cskip"':''}>${esc(m.text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}${(m.changes||[]).length?`<div class="cchg">${m.changes.map(c=>`<span class="pill" style="background:var(--s3)">${ic('check',14)} ${esc(c)}</span>`).join('')}${m.undo?`<button class="pill" style="background:var(--s2);color:var(--mute)" data-a="cundo">Undo</button>`:''}</div>`:''}</div>`}).join('')+(coachBusy?`<div class="cm a typing in" role="status" aria-label="Coach is thinking"><i></i><i></i><i></i></div>`:'');
-  const rv=box.querySelector('.rv');if(rv)revealWords(rv);
-  box.scrollTop=box.scrollHeight;const d=$('#cdot');if(d)d.className='cdot on'+(coachBusy?' busy':'')}
+function drawMsgs(){const box=$('#cmsgs');if(!box)return;box.innerHTML=(coachHist.length?'':`<p class="cempty">Ask me anything about today's session.</p>`)+coachHist.map(m=>{const nw=!m.seen;m.seen=1;return m.role==='user'?`<div class="cm u${nw?' in':''}">${esc(m.text)}</div>`:`<div class="cm a${m.err?' err':''}${nw?' in'+(RM?'':' rv'):''}"${nw&&!RM?' data-a="cskip"':''}>${esc(m.text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}${(m.changes||[]).length?`<div class="cchg">${m.changes.map(c=>`<span class="pill" style="background:var(--s3)">${ic('check',14)} ${esc(c)}</span>`).join('')}${m.undo?`<button class="pill" style="background:var(--s2);color:var(--mute)" data-a="cundo">Undo</button>`:''}</div>`:''}${m.err&&m.retry?`<div class="cchg"><button class="pill" style="background:var(--s3)" data-a="cretry" data-v="${esc(m.retry)}">Retry</button>${window.claude?'':'<button class="pill" style="background:var(--s2);color:var(--mute)" data-a="ckeys">Key</button>'}</div>`:''}</div>`}).join('')+(coachBusy?`<div class="cm a typing in" role="status" aria-label="Coach is thinking"><i></i><i></i><i></i></div>`:'');
+  const rv=box.querySelector('.rv');if(rv)revealWords(rv);const sb=$('#cform .btn');if(sb)sb.disabled=coachBusy;const cl=document.querySelector('#coach [data-a=cclear]');if(cl)cl.hidden=!coachHist.length;
+  const nr=[...box.querySelectorAll('.cm.a.in:not(.typing)')].pop();box.scrollTop=nr&&nr.offsetHeight>box.clientHeight-96?nr.offsetTop-24:box.scrollHeight;const d=$('#cdot');if(d)d.className='cdot on'+(coachBusy?' busy':'')}
 /* wrap each word of a coach reply in a span with a staggered delay: whole reply done in under 1 s */
 function revealWords(el){const ws=[];const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.cchg')?2:1});const ns=[];while(tw.nextNode())ns.push(tw.currentNode);
   for(const n of ns){const f=document.createDocumentFragment();for(const t of n.textContent.split(/(\s+)/)){if(!t)continue;if(/^\s+$/.test(t)){f.append(t);continue}const sp=document.createElement('span');sp.className='w';sp.textContent=t;ws.push(sp);f.append(sp)}n.replaceWith(f)}
   const step=Math.min(40,760/Math.max(1,ws.length));ws.forEach((w,i)=>w.style.animationDelay=Math.round(i*step)+'ms');const c=el.querySelector('.cchg');if(c)c.style.animationDelay=Math.round(ws.length*step)+'ms';
   setTimeout(()=>{el.classList.add('done');el.removeAttribute('data-a')},Math.round(ws.length*step)+220)}
 async function askCoach(text){if(coachBusy)return;coachHist.push({role:'user',text});coachBusy=true;coachChanged=[];const snap=clone(S.config);drawMsgs();
-  let reply='';try{reply=window.claude?await viaClaude(text):await viaGemini(text)}catch(e){reply=coachErr(e)}
-  coachBusy=false;const ch=[...coachChanged];coachHist.push({role:'model',text:reply||(ch.length?'Done.':'…'),changes:ch,undo:ch.length?1:0});if(ch.length){coachUndo=snap;coachHist.forEach((m,i)=>{if(i<coachHist.length-1)m.undo=0});if(!woOpen)render()}
-  coachHist=coachHist.slice(-12);drawMsgs()}
+  let reply='',err=0;try{reply=window.claude?await viaClaude(text):await viaGemini(text)}catch(e){reply=coachErr(e);err=1}
+  coachBusy=false;const ch=[...coachChanged];coachHist.push({role:'model',text:reply||(ch.length?'Done.':'…'),changes:ch,undo:ch.length?1:0,err,retry:err?text:null});if(ch.length){coachUndo=snap;coachHist.forEach((m,i)=>{if(i<coachHist.length-1)m.undo=0});if(!woOpen)render()}
+  coachHist=coachHist.slice(-12);if(!coachOpen()){coachUnread=1;renderTabs()}drawMsgs()}
 function coachErr(e){const c=e&&e.code||'';const s=e&&e.status;if(c==='not_granted')return 'Coach needs permission to use Claude. Tap send again and allow it.';if(c==='rate_limited'||s===429)return 'Daily free limit reached. Try again later, or add a backup key in Key settings.';if(s===400||s===403)return 'Your API key was rejected. Check it in Key settings.';if(!navigator.onLine)return 'You are offline. The coach needs internet.';return 'Coach could not answer ('+(e&&(e.message||c)||'error')+'). Try again.'}
 async function viaClaude(text){const sample=await claude.use('sample');if(!sample)throw {message:'Claude not available here'};
   const turns=[{role:'user',content:COACH_RULES+'\n\nAPP STATE:\n'+coachState()}];for(const m of coachHist.slice(-9,-1))turns.push({role:m.role==='user'?'user':'assistant',content:m.text||'(done)'});turns.push({role:'user',content:text});
@@ -1588,7 +1591,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case 'rest-skip':stopRest();break;
   case 'hist':histDetail(v);break;case 'editw2':editWorkout(v);break;
   case 'delw':confirmSheet('Delete workout?','This cannot be undone.','Delete',()=>{S.config.delW=[...new Set([...(S.config.delW||[]),v])];mark('config');for(const [mk,m] of Object.entries(S.months))if(m&&m[v]){const c=Object.assign({},m);delete c[v];S.months[mk]=c;mark('m:'+mk)}bustW();render();toast('Deleted')},true);break;
-  case 'coach':coachSheet();break;case 'cclear':coachHist=[];drawMsgs();break;case 'cskip':b.classList.add('done');b.removeAttribute('data-a');break;
+  case 'coach':coachSheet();break;case 'cclear':if(coachHist.length)confirmSheet('Clear chat?','This removes the messages on this screen.','Clear',()=>{coachHist=[];drawMsgs()},1);break;case 'cretry':askCoach(v);break;case 'cskip':b.classList.add('done');b.removeAttribute('data-a');break;
   case 'cundo':if(coachUndo){S.config=Object.assign(clone(DEF),coachUndo);mark('config');coachUndo=null;coachHist.forEach(m=>m.undo=0);coachHist.push({role:'model',text:'Undone. Back to how it was.'});drawMsgs();if(!woOpen)render()}break;
   case 'csavekey':{const k=$('#gkey').value.trim(),g=$('#groqkey').value.trim();if(!k&&!g){toast('Paste a key first');break}try{if(k)localStorage.setItem('ironlog.gkey',k);if(g)localStorage.setItem('ironlog.groq',g)}catch(e){}coachSheet();break}
   case 'ckeys':sheet(`<h2>Coach keys</h2><p class="small muted">Keys are stored only on this phone.</p><div class="field"><label>Gemini key</label><input id="gkey" type="password" value="${esc(ckey())}"></div><div class="field"><label>Groq backup key</label><input id="groqkey" type="password" value="${esc(cgroq())}"></div><div class="grid2"><button class="btn" style="color:#ff8a80" data-a="cforget">Forget keys</button><button class="btn red" data-a="csavekey">Save</button></div>`);break;
