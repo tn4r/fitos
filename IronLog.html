@@ -368,8 +368,8 @@ nav.tabs .ctab .ico{position:relative}.cunread{position:absolute;top:2px;right:8
 .view>*{animation:vinx var(--t3) var(--ease) backwards}
 .view>:nth-child(2){animation-delay:40ms}.view>:nth-child(3){animation-delay:80ms}.view>:nth-child(4){animation-delay:120ms}.view>:nth-child(5){animation-delay:160ms}.view>:nth-child(n+6){animation-delay:200ms}
 @keyframes vinx{from{opacity:0;transform:translate(var(--dx,0),10px)}to{opacity:1;transform:none}}
-.lrow,.exlist li,.hist,.pr,.wk,.ckban,.banner,.done-card,.tdays button,.hlay button,.calitoday,.lift{transition:transform var(--t1) var(--ease)}
-.lrow:active,.exlist li:active,.hist:active,.pr:active,.wk:active,.ckban:active,.banner:active,.done-card:active,.tdays button:active,.hlay button:active,.calitoday:active{transform:scale(.98)}
+.lrow,.exlist li,.hist,.pr,.wk,.ckban,.banner,.done-card,.tdays button,.hlay button,.lift{transition:transform var(--t1) var(--ease)}
+.lrow:active,.exlist li:active,.hist:active,.pr:active,.wk:active,.ckban:active,.banner:active,.done-card:active,.tdays button:active,.hlay button:active{transform:scale(.98)}
 .tdays{position:relative}.tdays button{position:relative;z-index:1}.tdays button.on{background:none}
 .tthumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 20px)/4);border-radius:999px;background:var(--s3);transform:translateX(calc(var(--x,0)*(100% + 4px)));transition:transform var(--t3) var(--ease)}
 .bars .tr i,.wbar i{transform-origin:left;transition:transform .6s var(--ease)}
@@ -418,10 +418,6 @@ nav.tabs button.on[data-v=progress] svg,nav.tabs button.on[data-v=body] svg{stro
 .cbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-2px 0 8px}
 .cback{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 16px 0 8px;margin-left:-8px;border-radius:20px;font-weight:700;color:var(--red)}
 .cback:active{background:#ffffff10}
-.cbar+.cali>.top{display:none}
-.crest .calitoday{padding:16px;border-color:#ff3b2f66}
-.calitoday{text-align:left}
-.crest .calitoday b{font:700 20px var(--cond)}
 
 nav.tabs .ctab{color:var(--mute)}
 
@@ -601,11 +597,18 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const TYPES=['push','pull','legs'];
 const GYMS={revo:'Revo',anytime:'Anytime'};
 const PUSH=['Bench Press (Barbell)','Incline Bench Press (Dumbbell)','Chest Fly','Shoulder Press (Machine)','Lateral Raise (Cable)','Triceps Extension','Overhead Tricep Extension'];
-const PULL=['Pull Up','Seated Row (Machine)','T Bar Row','Preacher Curl (Machine)','Hammer Curl (Cable)'];
+const PULL_TAIL=['Romanian Deadlift (Barbell)','Preacher Curl (Machine)','Hammer Curl (Cable)'];
 const DEF={schedule:{mon:'push',tue:'pull',wed:'legs',thu:'push',fri:'pull',sat:'legs',sun:'rest'},
-plans:{revo:{push:PUSH,pull:PULL,legs:['Seated Leg Press (Machine)','Leg Extension (Machine)','Seated Leg Curl (Machine)','Hip Adductor (Machine)','Romanian Deadlift (Barbell)','Standing Calf Raise (Machine)']},
-anytime:{push:PUSH,pull:PULL,legs:['Leg Press','Leg Extension (Machine)','Hip Adductor (Machine)','Romanian Deadlift (Barbell)','Standing Calf Raise (Machine)']}},
+plans:{revo:{push:PUSH,pull:['Pull Up','T Bar Row',...PULL_TAIL],legs:['Leg Press','Leg Extension (Machine)','Seated Leg Curl (Machine)','Hip Adductor (Machine)','Standing Calf Raise (Machine)']},
+anytime:{push:PUSH,pull:['Pull Up','Seated Row (Machine)',...PULL_TAIL],legs:['Leg Press','Leg Extension (Machine)','Hip Adductor (Machine)','Standing Calf Raise (Machine)']}},
 rest:210,goalW:60,goalDate:'2026-12-31',inc:2.5,paceT:.25,gym:'revo'};
+/* one-time fix to saved plans (Dec 2026): Revo pulls with T-bar row, Anytime with seated row; RDL moves from legs to both pull days; Revo uses the same plate-loaded Leg Press as Anytime */
+function migPlans(c){if(!c||!c.plans||c.planFix>=1)return false;const P=c.plans,RD=/romanian|\brdl\b/i;let rdl=null;
+  for(const g of ['revo','anytime']){const p=P[g]=Object.assign({},P[g]);
+    let L=(p.legs||[]).map(n=>n==='Seated Leg Press (Machine)'?'Leg Press':n);L=L.filter((n,i)=>L.indexOf(n)===i);L=L.filter(n=>{if(RD.test(n)){rdl=rdl||n;return false}return true});p.legs=L;
+    let U=(p.pull||[]).filter(n=>n!==(g==='revo'?'Seated Row (Machine)':'T Bar Row'));
+    if(!U.some(n=>RD.test(n))){const r=rdl||'Romanian Deadlift (Barbell)';let i=U.findIndex(n=>/row/i.test(n));i=i<0?U.length:i+1;U.splice(i,0,r)}p.pull=U}
+  c.planFix=1;return true}
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -623,11 +626,12 @@ const mn=x=>String(x).replace(/^-/,'−');
 let S={config:clone(DEF),months:{},body:{e:{}},active:null};
 let dirty={};let ver=0;let db=null;let syncState='local';
 let view=location.hash.slice(1)||'today';
-if(!['today','history','progress','body','plan','cali'].includes(view))view='today';
+if(!['today','history','progress','body','plan'].includes(view))view='today';
 let todayType=null;let progEx=null;let planGym='revo';let planType='push';let progRange='6m';let bodyRange='3m';let slide=0;
 try{const c=JSON.parse(localStorage.getItem('ironlog.v1')||'null');if(c){S=Object.assign(S,c.S||{});dirty=c.dirty||{}}}catch(e){}
 S.config=Object.assign(clone(DEF),S.config||{});
 S.config.plans=Object.assign(clone(DEF.plans),S.config.plans||{});
+if(migPlans(S.config))setTimeout(()=>setCfg(),0);
 if(S.config.schedule)for(const k of Object.keys(S.config.schedule))if(!TYPES.includes(S.config.schedule[k])&&S.config.schedule[k]!=='rest')S.config.schedule[k]='rest';
 const persist=()=>{try{localStorage.setItem('ironlog.v1',JSON.stringify({S,dirty}));if(syncState==='full'&&!db)syncState='local';return true}catch(e){syncState='full';if(!persist.w){persist.w=1;setTimeout(()=>{persist.w=0;toast('Could not save on this phone. Storage is full. Tap Plan → Backup now.')},60)}return false}};
 const docKey=k=>k==='config'?'gym/config':k==='body'?'gym/body':k==='active'?'gym/active':'months/'+k.slice(2);
@@ -649,7 +653,7 @@ function setSync(){const el=$('#sync');if(!el)return;const n=Object.keys(dirty).
   if(syncState==='full'){c='err';t='Storage full'}
   el.className='sync '+c;el.innerHTML='<i></i>'+esc(t)}
 addEventListener('online',()=>flush());
-addEventListener('storage',e=>{if(e.key!=='ironlog.v1'||!e.newValue)return;try{const c=JSON.parse(e.newValue);if(!c||!c.S)return;S=Object.assign(S,c.S);S.config=Object.assign(clone(DEF),S.config||{});S.config.plans=Object.assign(clone(DEF.plans),S.config.plans||{});dirty=c.dirty||{};bustW();if(woOpen){if(S.active)renderWo();else closeWo()}else render()}catch(_){}});
+addEventListener('storage',e=>{if(e.key!=='ironlog.v1'||!e.newValue)return;try{const c=JSON.parse(e.newValue);if(!c||!c.S)return;S=Object.assign(S,c.S);S.config=Object.assign(clone(DEF),S.config||{});S.config.plans=Object.assign(clone(DEF.plans),S.config.plans||{});migPlans(S.config);dirty=c.dirty||{};bustW();if(woOpen){if(S.active)renderWo();else closeWo()}else render()}catch(_){}});
 
 /* ---------- data helpers ---------- */
 let _aw=null,_awKey='';
@@ -847,17 +851,15 @@ function countUp(root){if(RM)return;root.querySelectorAll('[data-count]').forEac
 
 /* ---------- tabs ---------- */
 const TABS=[['today','Gym','dumb'],['progress','Progress','chart'],['body','Body','body'],['plan','Plan','gear']];
-function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="${!coachOpen()&&(view===k||(k==='progress'&&view==='history')||(k==='today'&&view==='cali'))?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}"><span class="ico">${ic(i,22)}</span>${l}</button>`).join('')+`<button class="ctab${coachOpen()?' on':''}" data-a="coach" aria-label="Coach"${coachOpen()?' aria-current="page"':''}><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset="1" stop-color="#ff3b2f"/></linearGradient></defs><path fill="url(#cg2)" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>${coachUnread?'<i class="cunread" aria-label="New reply"></i>':''}</span>Coach</button>`}
-function go(v){const pv=view;const ti=k=>TABS.findIndex(t=>t[0]===k);navDx=ti(v)>=0&&ti(pv)>=0&&ti(v)!==ti(pv)?(ti(v)>ti(pv)?'16px':'-16px'):'0px';view=v;try{if(v==='cali'&&pv!=='cali')history.pushState(null,'','#cali');else history.replaceState(null,'','#'+v)}catch(e){}render(true);scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0}
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="${!coachOpen()&&(view===k||(k==='progress'&&view==='history'))?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}"><span class="ico">${ic(i,22)}</span>${l}</button>`).join('')+`<button class="ctab${coachOpen()?' on':''}" data-a="coach" aria-label="Coach"${coachOpen()?' aria-current="page"':''}><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset="1" stop-color="#ff3b2f"/></linearGradient></defs><path fill="url(#cg2)" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>${coachUnread?'<i class="cunread" aria-label="New reply"></i>':''}</span>Coach</button>`}
+function go(v){const pv=view;const ti=k=>TABS.findIndex(t=>t[0]===k);navDx=ti(v)>=0&&ti(pv)>=0&&ti(v)!==ti(pv)?(ti(v)>ti(pv)?'16px':'-16px'):'0px';view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render(true);scrollTo(0,0);document.body.scrollTop=0;document.documentElement.scrollTop=0}
 
 /* ---------- render ---------- */
 let navDx='0px';
 function render(anim){renderTabs();const a=$('#app');
-  a.innerHTML=`<div class="${anim?'view':''}" style="--dx:${navDx}">`+({today:vToday,history:vHistory,progress:vProgress,body:vBody,plan:vPlan,cali:()=>caliBar()+(window.CaliView?window.CaliView():'<div class="empty">Loading Cali…</div>')}[view])()+'</div>';
+  a.innerHTML=`<div class="${anim?'view':''}" style="--dx:${navDx}">`+({today:vToday,history:vHistory,progress:vProgress,body:vBody,plan:vPlan}[view])()+'</div>';
   setSync();afterRender();navDx='0px';if(anim&&!counted.has(view)){counted.add(view);countUp(a)}}
 const counted=new Set();/* numbers count up once per screen per visit, not on every tab switch */
-const caliBar=()=>{const n=new Date();return `<div class="cbar"><button class="cback" data-a="tab" data-v="today" aria-label="Back to Gym">${ic('left',20)}Gym</button><span class="date">${esc(DAYF[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()])}</span></div>`};
-const caliDoor=()=>{const b=window.CaliBanner?window.CaliBanner():'';if(b)return b;const has=(()=>{try{return !!localStorage.getItem('fitos_cali_v1')}catch(e){return false}})();return `<button class="calitoday cdoor" data-a="tab" data-v="cali"><span class="e">${ic('rings',18)}</span><span class="sp"><b>Cali coach</b><span>${has?'Skills, prehab and joint checks':'Front lever, handstand, muscle-up'}</span></span>${ic('right')}</button>`};
 const head=t=>{const n=new Date();return `<div class="top"><div class="date">${esc(DAYF[n.getDay()]+' '+n.getDate()+' '+MON[n.getMonth()])}</div><div class="sync" id="sync"><i></i></div></div>`};
 
 let gymShown=null,tdShown=null; /* last gym drawn, so the pill can slide from it */
@@ -895,7 +897,6 @@ function vToday(){
   {const te=S.body.e[tk];if(te&&te.w)wb+=`<div class="qline"><span class="ok">${ic('check',16)}</span><span class="sp">Weighed in today · <b>${fmtW(te.w)} kg</b></span></div>`;else{const lw=b.last?b.last.w:'';const ago=b.last?Math.round((parseYmd(tk)-b.last.t)/864e5):null;
     wb+=`<div class="qline"><span class="sp tiny muted">${ago!=null?(ago===0?'Weighed in today':ago===1?'Last weigh-in yesterday':'Last weigh-in '+ago+' days ago'):'No weigh-ins yet'}</span><button class="btn sm" data-a="rpaste" aria-label="Paste Renpho report">${ic('clip',16)} Paste</button><button class="btn sm" data-a="qtype" aria-expanded="false" aria-label="Type weight instead">kg</button><div class="qw" id="qwRow" hidden><input id="qw" inputmode="decimal" placeholder="${lw!==''?fmtW(lw):'kg'}" aria-label="Weight in kg"><span class="u">kg</span><button class="btn sm red" data-a="qweigh">Save</button></div></div>`}}
   h+=`<div class="card io"><div class="row" style="margin-bottom:12px"><h2>This week</h2><span class="sp"></span><span class="num" style="font-size:20px;font-weight:700"><span data-count="${doneN}">${doneN}</span><span class="muted">/${planN}</span></span></div><div class="week">${days.map(x=>{const miss=x.k<tk&&!x.w&&x.t!=='rest';return `<div class="${x.w?'done':''} ${x.k===tk?'today':''} ${miss?'miss':''}"${miss?' title="Missed"':''}><span>${x.t==='rest'?'–':({push:'Pu',pull:'Pl',legs:'L'}[x.t]||esc(x.t[0]))}</span>${DOWN[x.d.getDay()].slice(0,2)}</div>`}).join('')}</div>${wb}</div>`;
-  h+=caliDoor();
   return h}
 
 function vHistory(){const ws=allW();let h=head('History')+`<button class="btn sm" data-a="tab" data-v="progress" style="margin-bottom:12px">${ic('left')} Progress</button><h1 style="margin-bottom:8px">History</h1><p class="muted" style="margin:0 0 8px">${plu(ws.length,'workout')} logged</p>`;
@@ -960,7 +961,6 @@ function vProgress(){let h=head('Progress')+'<h1 style="margin-bottom:12px">Prog
   const gain=sp.length?(lastV/base-1)*100:0;const gainAll=(lastV/100-1)*100;
   h+=`<div class="card"><div class="idx"><span class="tiny muted" style="font-weight:600">Overall strength</span><div class="row" style="align-items:baseline;gap:12px;margin-top:2px"><b class="up">${sgn(gain,0)}%</b><span class="muted small">in ${progRange==='all'?'total':'the last '+({'1m':'month','3m':'3 months','6m':'6 months','1y':'year'}[progRange])}</span></div><p class="tiny muted" style="margin:4px 0 0">Average change in estimated max across all your lifts. ${gainAll>0?`Up ${Math.round(gainAll)}% since you started.`:''}</p></div>
   <div style="margin-top:12px">${rangeChips(progRange,'prange')}</div><div class="fig" id="figSI"></div></div>`;
-  h+=weekCard(monOf(new Date()),'This week',0);
   const now=new Date();const m0=Date.now()-30*864e5;const thisM=ws.filter(w=>w.t>=m0);const prs=prEvents();const L0up=liftKeys(0).map(([n,g])=>liftInfo(n,g)).filter(f=>f.p.length&&f.st==='up').length;
   h+=`<div class="card"><div class="stats s3"><div class="stat"><b data-count="${thisM.length}">${thisM.length}</b><span>workouts · 30 days</span></div><div class="stat"><b class="up" data-count="${L0up}">${L0up}</b><span>lifts going up</span></div><div class="stat"><b style="color:var(--red)">${wstreak()}</b><span>week streak 🔥</span></div></div></div>`;
   const today=typeFor(now);if(!progDay)progDay=TYPES.includes(today)?today:'push';
@@ -1555,7 +1555,7 @@ async function exportData(){const data=JSON.stringify({app:'ironlog',v:1,at:new 
   if(dl){try{await dl.save({filename:'fitos-backup-'+ymd(new Date())+'.json',data});toast('Backup saved');return}catch(e){}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='fitos-backup-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');return}catch(e){}try{await navigator.clipboard.writeText(data);toast('Backup copied. Paste it into a note to keep it.')}catch(e){toast('Could not save the backup here')}}
 function restoreData(text){try{const d=JSON.parse(text);if(d.app!=='ironlog')throw 0;confirmSheet('Restore backup?','This replaces your plan and adds the workouts and weigh-ins from the backup.','Restore',()=>{
-  if(d.config){S.config=Object.assign(clone(DEF),d.config);mark('config')}for(const [mk,m] of Object.entries(d.months||{})){S.months[mk]=Object.assign({},S.months[mk],m);mark('m:'+mk)}bustW();
+  if(d.config){S.config=Object.assign(clone(DEF),d.config);S.config.plans=Object.assign(clone(DEF.plans),S.config.plans||{});migPlans(S.config);mark('config')}for(const [mk,m] of Object.entries(d.months||{})){S.months[mk]=Object.assign({},S.months[mk],m);mark('m:'+mk)}bustW();
   if(d.body&&d.body.e){S.body.e=Object.assign({},S.body.e,d.body.e);mark('body')}
   const dW=new Set(S.config.delW||[]),dB=new Set(S.config.delB||[]);for(const [mk,m] of Object.entries(S.months)){if(m&&Object.keys(m).some(id=>dW.has(id))){S.months[mk]=Object.fromEntries(Object.entries(m).filter(([id])=>!dW.has(id)));mark('m:'+mk)}}
   if([...dB].some(x=>S.body.e[x])){S.body.e=Object.fromEntries(Object.entries(S.body.e).filter(([x])=>!dB.has(x)));mark('body')}bustW();render();toast('Backup restored')})}catch(e){toast('That file is not a FIT-OS backup')}}
@@ -1632,7 +1632,7 @@ let seeding=false;async function seedOnce(){if(seeding||S.config.seeded||Object.
 (async()=>{let d=null;try{d=await claude.use('db')}catch(e){}if(!d){setSync();seedOnce();seedBody();return}db=d;syncState='ok';
   const T=setTimeout(()=>{if(syncState!=='ok')return;syncState='err';setSync()},10000);
   const keep=k=>dirty[k]!=null;
-  let cfgLoaded=false,mLoaded=false,bLoaded=false;const trySeedB=()=>{if(cfgLoaded&&bLoaded)setTimeout(seedBody,0)};db.doc('gym/config').onSnapshot(s=>{clearTimeout(T);if(!s.metadata.fromCache){cfgLoaded=true;if(mLoaded)setTimeout(seedOnce,0);trySeedB()}if(s.exists&&!keep('config')){const c=clone(s.data());S.config=Object.assign(clone(DEF),c);S.config.plans=Object.assign(clone(DEF.plans),c.plans||{})}persist();if(!woOpen)render()},()=>{});
+  let cfgLoaded=false,mLoaded=false,bLoaded=false;const trySeedB=()=>{if(cfgLoaded&&bLoaded)setTimeout(seedBody,0)};db.doc('gym/config').onSnapshot(s=>{clearTimeout(T);if(!s.metadata.fromCache){cfgLoaded=true;if(mLoaded)setTimeout(seedOnce,0);trySeedB()}if(s.exists&&!keep('config')){const c=clone(s.data());S.config=Object.assign(clone(DEF),c);S.config.plans=Object.assign(clone(DEF.plans),c.plans||{});if(migPlans(S.config))setTimeout(setCfg,0)}persist();if(!woOpen)render()},()=>{});
   db.doc('gym/body').onSnapshot(s=>{if(!s.metadata.fromCache){bLoaded=true;trySeedB()}if(s.exists&&!keep('body'))S.body=Object.assign({e:{}},clone(s.data()));persist();if(!woOpen)render()},()=>{});
   db.doc('gym/active').onSnapshot(s=>{if(s.exists&&!keep('active')){const a=clone(s.data()).w||null;const changed=JSON.stringify(a)!==JSON.stringify(S.active);S.active=a;if(changed){if(woOpen&&a)renderWo();else if(woOpen&&!a)closeWo();else render()}}persist()},()=>{});
   db.collection('months').onSnapshot(q=>{for(const ch of q.docChanges()){const k='m:'+ch.doc.id;if(keep(k))continue;if(ch.type==='removed')delete S.months[ch.doc.id];else S.months[ch.doc.id]=clone(ch.doc.data()).w||{}}bustW();persist();if(!woOpen)render();if(!q.metadata.fromCache){mLoaded=true;if(cfgLoaded)seedOnce()}},()=>{});
@@ -1646,8 +1646,6 @@ let seeding=false;async function seedOnce(){if(seeding||S.config.seeded||Object.
 const fix=r=>{if(!r.querySelectorAll)return;const els=r.matches&&r.matches(sel)?[r,...r.querySelectorAll(sel)]:r.querySelectorAll(sel);for(const el of els)for(const a of A){const v=el.getAttribute(a);if(v&&v.includes('var('))el.setAttribute(a,v.replace(/var\((--[\w-]+)[^)]*\)/g,(m,n)=>cs.getPropertyValue(n).trim()||m))}};
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)fix(n)}).observe(document.documentElement,{childList:true,subtree:true});fix(document.documentElement)})();
 </script>
-<script src="cali.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
-<script>addEventListener('popstate',()=>{if(location.hash!=='#cali'&&document.querySelector('.cali')){const b=document.querySelector('nav.tabs [data-v=today]');if(b)b.click()}})</script>
 </body>
 </html>
