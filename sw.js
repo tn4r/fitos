@@ -1,8 +1,8 @@
 /* FIT-OS offline cache. Keeps the app's own files so it opens with no signal.
    Online: always fetch fresh (3 s limit), then refresh the cached copy. Offline or slow: use the cached copy.
    Workout data is not touched here; it stays in localStorage. */
-const CACHE = 'fitos-v4';
-const FILES = ['./', 'index.html', 'IronLog.html', 'apple-touch-icon.png', 'manifest.webmanifest', 'fitos-body.bin'];
+const CACHE = 'fitos-v5';
+const FILES = ['./', 'index.html', 'IronLog.html', 'apple-touch-icon.png', 'icon-512.png', 'manifest.webmanifest', 'fitos-body.bin'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
