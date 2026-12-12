@@ -558,6 +558,31 @@ nav.tabs .ctab{color:var(--mute)}
 .segs button.done::before{background:var(--red)}
 .segs button.cur{outline:0;border:0;padding:0;margin:0;border-radius:0;background:none}.segs button.cur::before{outline:2px solid var(--ink);outline-offset:1px}
 nav.tabs button{font-size:12px}
+.rsub{margin:8px 0 12px;color:var(--mute)}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rtile{display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:var(--s2);border:1px solid var(--line)}
+.rtile .rl,.rtile .rs{font-size:13px;color:var(--mute)}.rtile b{font:700 26px var(--cond);text-transform:capitalize;line-height:1.1}
+.rtips{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:14px;color:var(--mute)}.rtips span{display:inline-flex;align-items:center;gap:6px}.rtips b{color:var(--ink)}.rtips svg{color:var(--red)}
+.wk2{background:radial-gradient(110% 70% at 0% 0%,#ff3b2f12,transparent 60%),var(--s1)}
+.wk2t{display:flex;align-items:center;gap:14px;position:relative}.wk2t h2{margin:0 0 2px}
+.ring{width:56px;height:56px;flex:none;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:5}.ring .rb{stroke:var(--s3,#2a2e33)}.ring .rf{stroke:var(--red);stroke-linecap:round;transition:stroke-dashoffset .8s var(--ease)}
+.rn{position:absolute;left:0;top:0;width:56px;height:56px;display:grid;place-items:center;font:700 20px var(--cond);line-height:1}.rn small{font-size:12px;color:var(--mute);margin-left:1px}.rn b{font:inherit}
+.rn{grid-auto-flow:column;align-content:center;justify-content:center}
+.wk2d{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:16px 0 4px;text-align:center}
+.wd{display:grid;justify-items:center;gap:6px}.wdn{font-size:12px;color:var(--mute);font-weight:600}
+.wdo{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font:700 15px var(--cond);background:var(--s2);border:1px solid var(--line);color:var(--dim)}
+.wdt{font-size:11px;color:var(--dim);text-transform:capitalize;white-space:nowrap}
+.wd.done .wdo{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 14px #ff3b2f40}.wd.done .wdt{color:var(--ink)}
+.wd.today .wdo{border:2px solid var(--ink);color:var(--ink);background:transparent;box-shadow:0 0 0 4px #f3f1ea14}.wd.today .wdt{color:var(--ink);font-weight:600}
+.wd.now .wdn{color:var(--ink)}
+.wd.rest .wdo{background:transparent;border-color:transparent}.wd.rest .wdo i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.wd.miss .wdo{opacity:.45}.wd.miss .wdt{opacity:.6}
+.wk2s{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
+.wk2s div{display:grid;gap:2px}.wk2s div+div{border-left:1px solid var(--line)}.wk2s b{font:700 24px var(--cond)}.wk2s span{font-size:12px;color:var(--mute)}
+.wcard{position:relative}.wcard .wrow{position:absolute;top:14px;right:16px;margin:0;padding:0;border:0}.wcard .wrow>.tiny{display:none}.wcard .wbar{margin-top:14px}
+.bkban{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px;margin-bottom:12px;border-radius:20px;background:#ff3b2f14;border:1px solid #ff3b2f66;color:var(--ink)}
+.bkban>svg:first-child{color:var(--red);flex:none}.bkban .sp{display:grid;gap:2px}.bkban .sp span{font-size:13px;color:var(--mute)}
+.btrend .bgoal{margin:4px 0 12px}
 </style>
 </head>
 <body>
@@ -628,7 +653,7 @@ let dirty={};let ver=0;let db=null;let syncState='local';
 const GH='https://api.github.com',GF='fitos-backup.json';
 const gtok=()=>{try{return localStorage.getItem('ironlog.ghtok')||''}catch(e){return ''}};
 let gs={};try{gs=JSON.parse(localStorage.getItem('ironlog.gs')||'{}')||{}}catch(e){}
-let gState='',gBusy=false,gAgain=false,gT=0;
+let gState='',gBusy=false,gAgain=false,gT=0,gFirst=0;
 let view=location.hash.slice(1)||'today';
 if(!['today','history','progress','body','plan'].includes(view))view='today';
 let todayType=null;let progEx=null;let planGym='revo';let planType='push';let progRange='6m';let bodyRange='3m';let slide=0;
@@ -662,33 +687,35 @@ function setSync(){const el=$('#sync');if(!el)return;const n=Object.keys(dirty).
    user's GitHub account and merges it back in: workouts and weigh-ins are added, never removed,
    except ones the user deleted (delW / delB). */
 function gsSave(){try{localStorage.setItem('ironlog.gs',JSON.stringify(gs))}catch(e){}}
-const snap=()=>({app:'ironlog',v:1,at:new Date().toISOString(),config:S.config,months:S.months,body:S.body});
+const snap=()=>({app:'ironlog',v:1,at:new Date().toISOString(),config:S.config,months:S.months,body:S.body,active:S.active||null});
 async function ghReq(path,opt){const r=await fetch(GH+path,Object.assign({cache:'no-store'},opt||{},{headers:{Authorization:'Bearer '+gtok(),Accept:'application/vnd.github+json','Content-Type':'application/json'}}));
   if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}return r.json()}
 async function ghRead(){const g=await ghReq('/gists/'+gs.id);const f=g.files&&g.files[GF];if(!f)return null;let t=f.content;
   if(f.truncated){const r=await fetch(f.raw_url,{cache:'no-store'});if(!r.ok)throw new Error('raw');t=await r.text()}return JSON.parse(t)}
 async function ghCreate(){const g=await ghReq('/gists',{method:'POST',body:JSON.stringify({description:'FIT-OS backup',public:false,files:{[GF]:{content:JSON.stringify(snap())}}})});return g.id}
-function mergeCloud(d,cfgFromCloud){if(!d||d.app!=='ironlog')return false;let ch=false;const dc=d.config||{};
+function mergeCloud(d,cfgFromCloud,fresh){if(!d||d.app!=='ironlog')return false;let ch=false;const dc=d.config||{};
   if(cfgFromCloud&&d.config){const nc=Object.assign(clone(DEF),clone(dc));nc.plans=Object.assign(clone(DEF.plans),nc.plans||{});migPlans(nc);
     nc.seeded=!!(S.config.seeded||dc.seeded);nc.bodySeeded=!!(S.config.bodySeeded||dc.bodySeeded);
     nc.delW=[...new Set([...(S.config.delW||[]),...(dc.delW||[])])];nc.delB=[...new Set([...(S.config.delB||[]),...(dc.delB||[])])];
     if(JSON.stringify(nc)!==JSON.stringify(S.config)){S.config=nc;mark('config',1);ch=true}}
   else{const uw=[...new Set([...(S.config.delW||[]),...(dc.delW||[])])];if(uw.length!==(S.config.delW||[]).length){S.config.delW=uw;mark('config',1);ch=true}}
   const dW=new Set(S.config.delW||[]),dB=new Set(S.config.delB||[]);
-  for(const [mk,m] of Object.entries(d.months||{})){const cur=S.months[mk]||{};let add=null;for(const [id,w] of Object.entries(m||{}))if(!cur[id]&&!dW.has(id))(add=add||Object.assign({},cur))[id]=w;if(add){S.months[mk]=add;mark('m:'+mk,1);ch=true}}
+  for(const [mk,m] of Object.entries(d.months||{})){const cur=S.months[mk]||{};let add=null;for(const [id,w] of Object.entries(m||{}))if(!dW.has(id)&&w&&(!cur[id]||(JSON.stringify(cur[id])!==JSON.stringify(w)&&(fresh||(+w.edited||0)>(+cur[id].edited||0)))))(add=add||Object.assign({},cur))[id]=w;if(add){S.months[mk]=add;mark('m:'+mk,1);ch=true}}
   for(const [mk,m] of Object.entries(S.months))if(m&&Object.keys(m).some(id=>dW.has(id))){S.months[mk]=Object.fromEntries(Object.entries(m).filter(([id])=>!dW.has(id)));mark('m:'+mk,1);ch=true}
-  let be=S.body.e||{},nb=null;for(const [k,o] of Object.entries((d.body&&d.body.e)||{}))if(!be[k]&&!dB.has(k))(nb=nb||Object.assign({},be))[k]=o;
+  let be=S.body.e||{},nb=null;for(const [k,o] of Object.entries((d.body&&d.body.e)||{}))if(!dB.has(k)&&o&&(!be[k]||(fresh&&JSON.stringify(be[k])!==JSON.stringify(o))))(nb=nb||Object.assign({},be))[k]=o;
   if([...dB].some(k=>(nb||be)[k]))nb=Object.fromEntries(Object.entries(nb||be).filter(([k])=>!dB.has(k)));
   if(nb){S.body.e=nb;mark('body',1);ch=true}
+  /* reinstall mid-workout: bring back the unfinished workout (only if it was not finished or deleted since) */
+  {const a=d.active;if(fresh&&!S.active&&a&&a.id&&a.ex&&a.ex.length&&a.t>Date.now()-864e5&&!dW.has(a.id)&&!Object.values(S.months).some(m=>m&&m[a.id])){S.active=a;mark('active',1);ch=true}}
   if(ch)bustW();return ch}
-async function ghSync(){if(!gs.id||!gtok())return;if(gBusy){gAgain=true;return}gBusy=true;clearTimeout(gT);gState='busy';setSync();const cv0=gs.cv||0;
+async function ghSync(){if(!gs.id||!gtok())return;if(gBusy){gAgain=true;return}gBusy=true;clearTimeout(gT);gT=0;gFirst=0;gState='busy';setSync();const cv0=gs.cv||0;
   try{let d=null;try{d=await ghRead()}catch(e){if(e.status!==404)throw e;gs.id=await ghCreate();gsSave()}
-    if(d&&mergeCloud(d,!!(gs.fresh||!cv0))&&!woOpen)render();
+    const fr=!!gs.fresh;if(d&&mergeCloud(d,!!(fr||!cv0),fr)){if(S.active&&!woOpen&&fr)openWo();else if(!woOpen)render()}if(fr){gs.fresh=false;gsSave()}
     await ghReq('/gists/'+gs.id,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:JSON.stringify(snap())}}})});
     gs.t=Date.now();gs.fresh=false;if((gs.cv||0)===cv0)gs.cv=0;gsSave();gState='ok'}
   catch(e){gState=e&&e.status===401?'auth':'err';if(gState==='err')ghKick(30000)}
   finally{gBusy=false;setSync();if(view==='plan'&&!woOpen)render();if(gAgain){gAgain=false;ghKick(1500)}}}
-function ghKick(ms){if(!gs.id||!gtok())return;clearTimeout(gT);gT=setTimeout(ghSync,ms==null?4000:ms)}
+function ghKick(ms){if(!gs.id||!gtok())return;ms=ms==null?2500:ms;const now=Date.now();if(gT&&gFirst&&now-gFirst>20000&&ms>0)return;if(!gFirst)gFirst=now;clearTimeout(gT);gT=setTimeout(()=>{gT=0;gFirst=0;ghSync()},ms)}
 async function ghConnect(tok){try{localStorage.setItem('ironlog.ghtok',tok)}catch(e){toast('Could not save the key on this phone');return}
   toast('Connecting to GitHub…');
   try{const list=await ghReq('/gists?per_page=100');const g=(list||[]).find(x=>x.files&&x.files[GF]);
@@ -920,19 +947,19 @@ function vToday(){
   let h=head(DAYF[now.getDay()]+' '+now.getDate()+' '+MON[now.getMonth()]);
   if(stk)h+=`<div class="tstk"><span class="flame"><span class="fe">🔥</span>${stk} week streak</span>${doneN<3?`<span class="tiny muted" style="margin-left:8px">${3-doneN} more this week to keep it</span>`:''}</div>`;
   if(S.active)h+=`<button class="banner" data-a="resume"><div class="sp"><div class="tiny" style="opacity:.85"><i class="live" aria-hidden="true"></i>Workout in progress</div><b style="text-transform:capitalize">${esc(S.active.type)} · ${esc(GYMS[S.active.gym]||'')} · <span class="el-live">${dur(Date.now()-S.active.t)}</span></b></div>${ic('right',22)}</button><button class="btn sm" data-a="wo-discard" style="margin:-4px 0 12px;color:#ff8a80">${ic('x',16)} Cancel workout</button>`;
-  {const dw=now.getDay();if(dw===0||dw===1){const m=monOf(now);if(dw===1)m.setDate(m.getDate()-7);if(S.config.ckSeen!==ymd(m))h+=`<button class="ckban" data-a="ckopen" data-v="${ymd(m)}"><span class="e">${ic('list',17)}</span><span class="sp"><b>Weekly check-in ready</b><span>${dw===1?'How last week went':'How this week is going'}</span></span>${ic('right')}</button>`}}
+  h+=backupBan();
   const DT=[...TYPES,'rest'];h+=`<div class="tdays" id="tdays" role="group" aria-label="Workout day"><span class="tthumb" aria-hidden="true" style="--x:${Math.max(0,DT.indexOf(tdShown??type))}"></span>${DT.map(t=>`<button class="${t===type?'on':''}" data-a="ttype" data-v="${t}" aria-pressed="${t===type}">${t}</button>`).join('')}</div>`;
   if(tdShown!==type)setTimeout(()=>{const t=$('#tdays .tthumb');if(t){t.offsetWidth;t.style.setProperty('--x',DT.indexOf(type))}tdShown=type},20);
   // today card: what you're training, where, and the Start button
   h+=`<section class="tcard"><div class="tc-top"><h1>${type==='rest'?'Rest day':esc(type)}</h1>${type!=='rest'&&plan.length?`<span class="tiny muted">${plu(plan.length,'exercise')} · ${plu(plan.length*2,'working set')}</span>`:''}</div>`;
-  h+=`<div class="gtrack" id="gymTrack" data-g="${gymShown&&GYMS[gymShown]?gymShown:gym}" role="group" aria-label="Gym"><span class="gthumb" aria-hidden="true"></span>${Object.keys(GYMS).map(k=>`<button class="g-${k}" data-a="gym" data-v="${k}" aria-pressed="${gym===k}"><i></i>${GYMS[k]}</button>`).join('')}</div>`;
-  if(gymShown!==gym)setTimeout(()=>{const t=$('#gymTrack');if(t){t.offsetWidth;t.dataset.g=gym}gymShown=gym},20);
+  if(type!=='rest'){h+=`<div class="gtrack" id="gymTrack" data-g="${gymShown&&GYMS[gymShown]?gymShown:gym}" role="group" aria-label="Gym"><span class="gthumb" aria-hidden="true"></span>${Object.keys(GYMS).map(k=>`<button class="g-${k}" data-a="gym" data-v="${k}" aria-pressed="${gym===k}"><i></i>${GYMS[k]}</button>`).join('')}</div>`;
+  if(gymShown!==gym)setTimeout(()=>{const t=$('#gymTrack');if(t){t.offsetWidth;t.dataset.g=gym}gymShown=gym},20)}
   if(type!=='rest'){
     const mm=muscleMap(plan);
     if(mm.count)h+=`<div class="mmap holo-wire">${mm.svg}</div><div class="mkey"><span><i class="k1"></i>Main</span><span><i class="k2"></i>Helper</span><span class="muted">Tap a muscle to name it</span></div>`;
     if(tw&&!S.active){const ns=tw.ex.reduce((a,e)=>a+e.s.length,0);h+=`<button class="done-card" data-a="hist" data-v="${esc(tw.id)}"><span class="dck">${ic('check',22)}</span><span class="sp"><b>Done today</b><span>${esc(tw.type[0].toUpperCase()+tw.type.slice(1))} · ${plu(ns,'set')}${tw.end?' · '+dur(tw.end-tw.t):''}${wPR(tw).length?' · new 1RM':''}</span></span>${ic('right')}</button><button class="btn full" data-a="start">Start another ${esc(type)} workout</button>`}
     else if(!S.active)h+=`<button class="btn red full tgo" data-a="start">Start ${esc(type)} workout</button>`;
-  }else h+=`<p class="muted" style="margin:12px 0 0">No weights today. Rest is when you grow: eat big, sleep well.</p>`;
+  }else h+=restCard(now,ws,b);
   h+=`</section>`;
   if(type!=='rest')h+=`<div class="card"><div class="row" style="margin-bottom:8px"><h2>The plan</h2><span class="sp"></span><span class="tiny muted">last time</span></div><ul class="exlist">${plan.length?plan.map(n=>{const l=lastFor(n,gym);const nu=target(n,gym);const pain=l&&l.sets.some(s=>s.p);
       return `<li data-a="lift" data-v="${esc(n)}" role="button" tabindex="0">${exIcon(n)}<span class="n">${esc(n)}</span><span class="l">${l?esc(l.sets.slice(0,2).map(setTxt).join('  ')):'new'}</span>${nu||pain?`<span class="chips" style="gap:8px">${nu?`<span class="pill grn">${ic('up2',14)} ${tgtTxt(nu)}</span>`:''}${pain?`<span class="pill yel">${ic('alert',14)} pain last time</span>`:''}</span>`:''}</li>`}).join(''):'<li class="muted">No exercises yet. Add some in Plan.</li>'}</ul></div>`;
@@ -942,8 +969,37 @@ function vToday(){
     wb+=`<div class="wrow"><span class="tiny muted">Weight</span><b class="num">${cur.toFixed(1)}<small> / ${fmtW(goal)} kg</small></b></div><div class="wbar" role="img" aria-label="${Math.round(p*100)}% of the way to ${fmtW(goal)} kg"><i style="width:${(p*100).toFixed(1)}%"></i></div>`}
   {const te=S.body.e[tk];if(te&&te.w)wb+=`<div class="qline"><span class="ok">${ic('check',16)}</span><span class="sp">Weighed in today · <b>${fmtW(te.w)} kg</b></span></div>`;else{const lw=b.last?b.last.w:'';const ago=b.last?Math.round((parseYmd(tk)-b.last.t)/864e5):null;
     wb+=`<div class="qline"><span class="sp tiny muted">${ago!=null?(ago===0?'Weighed in today':ago===1?'Last weigh-in yesterday':'Last weigh-in '+ago+' days ago'):'No weigh-ins yet'}</span><button class="btn sm" data-a="rpaste" aria-label="Paste Renpho report">${ic('clip',16)} Paste</button><button class="btn sm" data-a="qtype" aria-expanded="false" aria-label="Type weight instead">kg</button><div class="qw" id="qwRow" hidden><input id="qw" inputmode="decimal" placeholder="${lw!==''?fmtW(lw):'kg'}" aria-label="Weight in kg"><span class="u">kg</span><button class="btn sm red" data-a="qweigh">Save</button></div></div>`}}
-  h+=`<div class="card io"><div class="row" style="margin-bottom:12px"><h2>This week</h2><span class="sp"></span><span class="num" style="font-size:20px;font-weight:700"><span data-count="${doneN}">${doneN}</span><span class="muted">/${planN}</span></span></div><div class="week">${days.map(x=>{const miss=x.k<tk&&!x.w&&x.t!=='rest';return `<div class="${x.w?'done':''} ${x.k===tk?'today':''} ${miss?'miss':''}"${miss?' title="Missed"':''}><span>${x.t==='rest'?'–':({push:'Pu',pull:'Pl',legs:'L'}[x.t]||esc(x.t[0]))}</span>${DOWN[x.d.getDay()].slice(0,2)}</div>`}).join('')}</div>${wb}</div>`;
+  h+=weekCard2(days,tk,doneN,planN,ws);
+  if(wb)h+=`<div class="card io wcard"><h2 style="margin-bottom:0">Weight</h2>${wb}</div>`;
   return h}
+
+/* rest day: what's next, when you last trained, and the two things that matter today */
+function restCard(now,ws,b){const tk=ymd(now);let nx=null;for(let i=1;i<=7;i++){const d=new Date(now);d.setDate(d.getDate()+i);const t=S.config.schedule[DOW[d.getDay()]];if(t&&t!=='rest'){nx={d,t,i};break}}
+  const lw=ws.find(w=>w.date<=tk);const ago=lw?Math.round((parseYmd(tk)-parseYmd(lw.date))/864e5):null;
+  const kg=b.last?(b.avg??b.last.w):null;const prot=kg?Math.round(kg*1.8/5)*5:null;
+  const tile=(lab,big,sub)=>`<div class="rtile"><span class="rl">${lab}</span><b>${big}</b><span class="rs">${sub}</span></div>`;
+  return `<p class="rsub">No weights today. Muscle is built while you recover.</p><div class="rgrid">${tile('Next workout',nx?esc(nx.t):'–',nx?(nx.i===1?'Tomorrow':DAYF[nx.d.getDay()]):'Set your split in Plan')}${tile('Last workout',lw?esc(lw.type):'–',lw?(ago===0?'Today':ago===1?'Yesterday':ago+' days ago'):'None yet')}</div>
+  <div class="rtips"><span>${ic('body',16)} ${prot?`About <b>${prot} g</b> protein`:'Eat plenty of protein'}</span><span>${ic('check',16)} Sleep <b>8+ hours</b></span></div>`}
+/* this week: a ring for sessions done, the 7 days, and what the week added up to */
+function weekCard2(days,tk,doneN,planN,ws){const R=22,C=2*Math.PI*R,f=planN?Math.min(1,doneN/planN):0;
+  const wk=days.map(x=>x.w).filter(Boolean);const allWk=ws.filter(w=>days.some(x=>x.k===w.date));
+  const sets=allWk.reduce((a,w)=>a+w.ex.reduce((c,e)=>c+e.s.filter(z=>!z.d).length,0),0);
+  const mins=Math.round(allWk.reduce((a,w)=>a+(w.end&&w.end>w.t?w.end-w.t:0),0)/60000);
+  const bests=allWk.reduce((a,w)=>a+(w.prs||[]).length,0);
+  const left=days.filter(x=>x.k>=tk&&!x.w&&x.t!=='rest');const nx=left.find(x=>x.k>tk)||left[0];
+  const msg=doneN>=planN&&planN?'Every session done. Great week.':left.length?`${plu(left.length,'session')} left${nx?` · next: ${esc(nx.t)} ${nx.k===tk?'today':DOWN[nx.d.getDay()]}`:''}`:'Week over. Start fresh on Monday.';
+  const cell=x=>{const miss=x.k<tk&&!x.w&&x.t!=='rest';const st=x.w?'done':x.k===tk&&x.t!=='rest'?'today':x.t==='rest'?'rest':miss?'miss':'next';
+    const lab=x.w?esc(x.w.type):x.t==='rest'?'Rest':esc(x.t);
+    return `<div class="wd ${st}${x.k===tk?' now':''}"${miss?' title="Missed"':''}><span class="wdn">${DOWN[x.d.getDay()].slice(0,2)}</span><span class="wdo">${x.w?ic('check',16):x.t==='rest'?'<i></i>':esc(x.t[0].toUpperCase())}</span><span class="wdt">${lab}</span></div>`};
+  return `<div class="card wk2"><div class="wk2t"><svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="${R}" class="rb"/><circle cx="28" cy="28" r="${R}" class="rf" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C*(1-f)).toFixed(1)}"/></svg><span class="rn num"><b data-count="${doneN}">${doneN}</b><small>/${planN}</small></span><div class="sp"><h2>This week</h2><span class="tiny muted">${msg}</span></div></div>
+  <div class="wk2d">${days.map(cell).join('')}</div>
+  <div class="wk2s"><div><b class="num">${sets}</b><span>sets</span></div><div><b class="num">${mins>=60?Math.floor(mins/60)+'h '+pad(mins%60):mins+'m'}</b><span>trained</span></div><div><b class="num ${bests?'up':''}">${bests}</b><span>new bests</span></div></div></div>`}
+/* backup warning: only shows when your data is at risk */
+function backupBan(){const on=gs.id&&gtok();let t='',sub='';
+  if(!on){t='Backup is off';sub='Your workouts are only on this phone. Tap to turn on cloud backup.'}
+  else if(gState==='auth'){t='Backup key stopped working';sub='Tap to paste a new GitHub key. Nothing is lost yet.'}
+  else if(gState==='err'&&gs.t&&Date.now()-gs.t>2*864e5){t='Backup has not worked for '+agoT(gs.t).replace(' ago','');sub='Your data is safe on this phone. Open the app with signal to back up.'}
+  if(!t)return '';return `<button class="bkban" data-a="gon">${ic('alert',18)}<span class="sp"><b>${t}</b><span>${sub}</span></span>${ic('right')}</button>`}
 
 function vHistory(){const ws=allW();let h=head('History')+`<button class="btn sm" data-a="tab" data-v="progress" style="margin-bottom:12px">${ic('left')} Progress</button><h1 style="margin-bottom:8px">History</h1><p class="muted" style="margin:0 0 8px">${plu(ws.length,'workout')} logged</p>`;
   if(!ws.length)return h+'<div class="empty">No workouts yet. Your first one shows up here.</div>';
@@ -1066,10 +1122,17 @@ function statSheet(){const m=metOf(statK);if(!m)return;const [k,lab,u,dp,g]=m;co
   const rec=all.slice(-6).reverse().map((x,i,a)=>{const nx=all[all.length-2-i];const d=nx?mv(x,k)-mv(nx,k):null;return `<div><span>${dshort(x.t)} ${String(new Date(x.t).getFullYear()).slice(2)}</span><b>${mv(x,k).toFixed(dp)}${u?` <small class="muted" style="font:600 12px Barlow,system-ui,sans-serif">${u}</small>`:''}</b><i class="${d!=null&&isUp(d,g,dp)?'up':''}">${d==null?'':sgnT(d,dp)}</i></div>`}).join('');
   sheet(`<div class="row"><h2 class="sp" style="margin:0">${lab}</h2><button class="ib" data-a="close" aria-label="Close">${ic('x')}</button></div>${histHead(m,src,'Latest · '+dshort(all[all.length-1].t))}${rseg(statRange,'srange')}<div class="fig" id="figStat"></div>${k==='w'?'<p class="hint">Line is your 7-day average, dashed line is your goal.</p>':''}<h2 style="margin:16px 0 0;font-size:16px">Recent weigh-ins</h2><div class="slist">${rec}</div>`);
   $('#sheet').scrollTop=keep;drawMet($('#figStat'),k,src)}
-let compMet='bf',compRange='3m';
+let compMet='w',compRange='3m';
 const cmVal=(o,k)=>k==='lean'?(o.w&&o.bf!=null?o.w*(1-o.bf/100):null):(o[k]!=null?+o[k]:null);
-function compHist(){const b=bodyStats();const has=CM.filter(([k])=>b.es.some(x=>cmVal(x,k)!=null));if(!has.length)return '';if(!has.some(m=>m[0]===compMet))compMet=has[0][0];
-  return `<div class="card" id="compHist"><h2>Composition history</h2><div class="hscroll mtabs" role="group" aria-label="Measure">${has.map(([kk,l])=>`<button class="${kk===compMet?'on':''}" data-a="cmet" data-v="${kk}" aria-pressed="${kk===compMet}">${l}</button>`).join('')}</div>${histHead(CM.find(m=>m[0]===compMet),metSrc(compMet,compRange))}${rseg(compRange,'crange')}<div class="fig sm" id="figComp"></div><p class="hint">Hold and slide to see each weigh-in.</p></div>`}
+function compHist(){const b=bodyStats();const has=MET.filter(([k])=>b.es.some(x=>mv(x,k)!=null));if(!has.length)return '';if(!has.some(m=>m[0]===compMet))compMet=has[0][0];
+  const short={w:'Weight',bf:'Body fat',lean:'Lean mass',mm:'Muscle',sm:'Skeletal',bw:'Water',vf:'Visceral',pr:'Protein',bone:'Bone',bmr:'BMR',bmi:'BMI',sf:'Subcut. fat',ma:'Met. age'};
+  let top='';if(compMet==='w'){const cur=b.avg??b.last.w;const first=b.es[0];const goal=+S.config.goalW;
+    const pace=b.toGo<=0?'Goal reached':b.rate==null?'Weigh in 3+ times a week to see your pace':b.rate<b.pr*.6?'Too slow · eat ~250 kcal more a day':b.rate>b.pr*2?'Too fast · ease off a little':'On pace';
+    const pc=b.toGo<=0||(b.rate!=null&&b.rate>=b.pr*.6&&b.rate<=b.pr*2)?'grn':'yel';const pct=Math.max(0,Math.min(100,(cur-first.w)/(goal-first.w||1)*100));
+    top=`<div class="hh"><span class="ro-lab">7-day average</span><span class="hbig">${cur.toFixed(1)}<small>kg</small></span><p class="hsub"><b class="${b.rate>0?'up':''}">${b.rate==null?'–':sgn(b.rate,2)}</b> kg/wk lately · <b class="${cur-first.w>0?'up':''}">${sgn(cur-first.w)}</b> kg since ${dshort(first.t)}</p></div>
+    <p class="wst"><i class="${pc}"></i>${esc(pace)}</p><div class="prog"><i style="width:${pct}%"></i></div><div class="wgoal"><span>${fmtW(first.w)} kg start</span><span>${b.toGo>0?b.toGo.toFixed(1)+' kg to go'+(b.eta?' · ~'+MON[b.eta.getMonth()]+' '+b.eta.getFullYear():''):'Goal reached'}</span><span>${fmtW(goal)} kg goal</span></div>`}
+  else top=histHead(metOf(compMet),metSrc(compMet,compRange));
+  return `<div class="card" id="compHist"><h2>Trends</h2><div class="hscroll mtabs" role="group" aria-label="Measure">${has.map(([kk,l])=>`<button class="${kk===compMet?'on':''}" data-a="cmet" data-v="${kk}" aria-pressed="${kk===compMet}">${short[kk]||l}</button>`).join('')}</div>${top}${rseg(compRange,'crange')}<div class="fig sm" id="figComp"></div><p class="hint">Hold and slide to see each weigh-in.${compMet==='w'?' Line is your 7-day average, dashed line is your goal.':''}${compMet!=='w'?' Scale readings are estimates, about ±2–3%.':''}</p></div>`}
 function compCard(){const es=bodyStats().es;const E=es.filter(x=>x.bf!=null||x.sm!=null||x.bw!=null);if(!E.length)return '';
   const L=E[E.length-1];let anyRef=false;
   /* each row: its own newest reading, compared with its reading about 4 weeks before */
@@ -1081,21 +1144,7 @@ function compCard(){const es=bodyStats().es;const E=es.filter(x=>x.bf!=null||x.s
 function vBody(){const b=bodyStats();let h=head('Body')+'<h1 style="margin-bottom:12px">Body</h1>';
   h+=`<button class="btn red full" style="margin-bottom:12px" data-a="scan" aria-label="Scan Renpho: paste the report picture from the clipboard">${ic('cam')} Scan Renpho</button>`;
   if(!b.last)return h+`<div class="card empty">Copy your Renpho report picture, then tap Scan Renpho. The app reads the numbers for you to check and save.</div><button class="btn sm full" data-a="rcsv">${ic('up2')} Import Renpho history (CSV)</button>`;
-  h+=holoCard()+compCard()+compHist();
-  const cur=b.avg??b.last.w;const first=b.es[0];
-  const pace=b.toGo<=0?'Goal reached':b.rate==null?'Weigh in 3+ times a week to see your pace':b.rate<b.pr*.6?'Too slow · eat ~250 kcal more a day':b.rate>b.pr*2?'Too fast · mostly fat, ease off a little':'On pace';
-  const pc=b.toGo<=0||(b.rate!=null&&b.rate>=b.pr*.6&&b.rate<=b.pr*2)?'grn':'yel';
-  const pct=Math.max(0,Math.min(100,(cur-first.w)/((+S.config.goalW)-first.w||1)*100));
-  h+=`<div class="card"><h2>Weight trend</h2><div class="hh"><span class="ro-lab">7-day average</span><span class="hbig">${cur.toFixed(1)}<small>kg</small></span><p class="hsub"><b class="${b.rate>0?'up':''}">${b.rate==null?'–':sgn(b.rate,2)}</b> kg/wk, last 4 weeks · <b class="${cur-first.w>0?'up':''}">${sgn(cur-first.w)}</b> kg since ${dshort(first.t)}</p></div>
-  <p class="wst"><i class="${pc}"></i>${esc(pace)}</p><div class="prog"><i style="width:${pct}%"></i></div><div class="wgoal"><span>${fmtW(first.w)} kg start</span><span>${b.toGo>0?b.toGo.toFixed(1)+' kg to go'+(b.eta?' · ~'+MON[b.eta.getMonth()]+' '+b.eta.getFullYear():''):'Goal reached'}</span><span>${fmtW(S.config.goalW)} kg goal</span></div>
-  ${rseg(bodyRange,'brange')}<div class="fig sm" id="figBody"></div><p class="hint">Hold and slide to see each weigh-in. Line is your 7-day average, dashed line is your goal.</p></div>`;
-  // weekly history
-  const wkmap=new Map();for(const x of b.es){const d=new Date(x.t);const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));const k=ymd(m);if(!wkmap.has(k))wkmap.set(k,[]);wkmap.get(k).push(x)}
-  const weeks=[...wkmap].map(([k,a])=>({k,t:parseYmd(k).getTime(),avg:a.reduce((s,x)=>s+x.w,0)/a.length,n:a.length,lo:Math.min(...a.map(x=>x.w)),hi:Math.max(...a.map(x=>x.w))})).sort((a,c)=>c.t-a.t);
-  h+=`<div class="card"><h2 style="margin-bottom:4px">Weight history</h2><p class="tiny muted" style="margin:0 0 8px">Weekly average and change from the week before.</p>${weeks.slice(0,16).map((w,i)=>{const p=weeks[i+1];const d=p?w.avg-p.avg:null;return `<div class="wk"><span><span style="font-weight:600">Week of ${dshort(w.t)}</span><br><span class="tiny muted">${w.n} weigh-in${w.n>1?'s':''}${w.n>1?` · ${fmtW(+w.lo.toFixed(1))}–${fmtW(+w.hi.toFixed(1))} kg`:''}</span></span><b>${w.avg.toFixed(1)} kg</b><span class="dl ${d>=.05?'up':d<=-.05?'dn':'muted'}">${d==null||Math.abs(d)<.05?'–':(d>0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)}</span></div>`}).join('')}</div>`;
-  const comp=[['bf','Body fat','%'],['mm','Muscle mass','kg'],['sm','Skeletal muscle','%'],['bw','Body water','%'],['vf','Visceral fat',''],['bmi','BMI','']].map(([k,l,u])=>{const r=b.es.filter(x=>x[k]!=null);if(!r.length)return'';const L=r[r.length-1];const o=r.find(x=>x.t>=L.t-30*864e5);const d=o&&o!==L?L[k]-o[k]:null;const good=k==='mm'||k==='sm'?d>0:null;
-    return `<div class="stat"><b>${fmtW(L[k])}<small> ${u}</small></b><span>${l}${d!=null&&Math.abs(d)>=.05?` · <span class="${good===true?'up':good===false?'dn':''}">${sgn(d)}${u?' '+u:''} in 30d</span>`:''}</span></div>`}).join('');
-
+  h+=holoCard()+compHist();
   h+=`<details class="card"><summary style="font:600 22px var(--cond);cursor:pointer">All weigh-ins (${b.es.length})</summary><div style="margin-top:8px">${b.es.slice(-60).reverse().map(x=>`<button class="pr" data-a="editw" data-v="${x.k}"><span>${dlong(x.t)}</span><b>${fmtW(x.w)} kg</b>${x.bf!=null||x.mm!=null?`<small>${x.bf!=null?'fat '+fmtW(x.bf)+'%':''}${x.bf!=null&&x.mm!=null?' · ':''}${x.mm!=null?'muscle '+fmtW(x.mm)+' kg':''}</small>`:''}</button>`).join('')}</div></details>`;
   h+=`<button class="btn sm full" data-a="rcsv" style="margin-bottom:12px">${ic('up2')} Import Renpho history (CSV)</button>`;
   h+=`<p class="tiny muted hcred" style="margin:4px 4px 16px">3D model: <a href="https://github.com/LluisV/Z-Anatomy" target="_blank" rel="noopener">Z-Anatomy</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, simplified for FIT-OS.</p>`;
