@@ -574,6 +574,12 @@ nav.tabs button{font-size:12px}
 .rnext .rl{font-size:13px;color:var(--mute)}.rnext b{font:700 28px var(--cond);text-transform:capitalize;line-height:1}.rnext .rs{margin-left:auto;font-size:14px;color:var(--mute)}
 .wkn{font:700 20px var(--cond)}.wk2 .wk2d{margin:14px 0 0}
 .bact{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}
+.pgh .hbig.up{color:var(--ink)}.pgh .hbig.dn{color:var(--yel)}.pgh .hsub{margin-bottom:12px}
+.prow,.brow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line);color:var(--ink)}
+.prow:first-of-type{border-top:0}.pn{flex:1;min-width:0;display:grid;gap:2px}.pn b{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn span{font-size:13px;color:var(--mute)}
+.tchip{flex:none;min-width:52px;text-align:center;padding:4px 8px;border-radius:999px;font:700 14px var(--cond);background:var(--s2);color:var(--dim)}
+.tchip.up{color:var(--grn);background:#2fd27a1a}.tchip.dn{color:var(--yel);background:#ffc21a1a}.tchip.st{color:var(--mute)}
+.brow .bt{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;background:#2fd27a1a;color:var(--grn)}.brow:first-of-type{border-top:0}
 </style>
 </head>
 <body>
@@ -1029,23 +1035,23 @@ function strengthIndex(){const ws=allW();if(!ws.length)return[];const keys=liftK
   return out}
 let progDay=null;
 function vProgress(){let h=head('Progress')+'<h1 style="margin-bottom:12px">Progress</h1>';const ws=allW();
-  if(!ws.length)return h+`<div class="card empty"><span class="eic">${ic('chart',24)}</span><b>No workouts yet</b><p>Log your first workout. Your strength trend and PRs show up here.</p><button class="btn red" data-a="tab" data-v="today">${ic('dumb')} Go to today's workout</button></div>`;
+  if(!ws.length)return h+`<div class="card empty"><span class="eic">${ic('chart',24)}</span><b>No workouts yet</b><p>Log your first workout. Your strength trend and bests show up here.</p><button class="btn red" data-a="tab" data-v="today">${ic('dumb')} Go to today's workout</button></div>`;
+  // 1. one hero: overall strength
   const si=strengthIndex();const sp=si.filter(p=>p.x>=Date.now()-RANGES[progRange]*864e5);const base=sp.length?sp[0].y:100;const lastV=si.length?si[si.length-1].y:100;
-  const gain=sp.length?(lastV/base-1)*100:0;const gainAll=(lastV/100-1)*100;
-  h+=`<div class="card"><div class="idx"><span class="tiny muted" style="font-weight:600">Overall strength</span><div class="row" style="align-items:baseline;gap:12px;margin-top:2px"><b class="up">${sgn(gain,0)}%</b><span class="muted small">in ${progRange==='all'?'total':'the last '+({'1m':'month','3m':'3 months','6m':'6 months','1y':'year'}[progRange])}</span></div><p class="tiny muted" style="margin:4px 0 0">Average change in estimated max across all your lifts. ${gainAll>0?`Up ${Math.round(gainAll)}% since you started.`:''}</p></div>
-  <div style="margin-top:12px">${rangeChips(progRange,'prange')}</div><div class="fig" id="figSI"></div></div>`;
-  const now=new Date();const m0=Date.now()-30*864e5;const thisM=ws.filter(w=>w.t>=m0);const prs=prEvents();const L0up=liftKeys(0).map(([n,g])=>liftInfo(n,g)).filter(f=>f.p.length&&f.st==='up').length;
-  h+=`<div class="card"><div class="stats s3"><div class="stat"><b data-count="${thisM.length}">${thisM.length}</b><span>workouts · 30 days</span></div><div class="stat"><b class="up" data-count="${L0up}">${L0up}</b><span>lifts going up</span></div><div class="stat"><b style="color:var(--red)">${wstreak()}</b><span>week streak 🔥</span></div></div></div>`;
-  const today=typeFor(now);if(!progDay)progDay=TYPES.includes(today)?today:'push';
+  const gain=sp.length?(lastV/base-1)*100:0;
+  h+=`<div class="card pgh"><span class="ro-lab">Overall strength</span><span class="hbig ${gain>0?'up':gain<0?'dn':''}">${sgn(gain,0)}<small>%</small></span><p class="hsub">${progRange==='all'?'since you started':'in the last '+({'1m':'month','3m':'3 months','6m':'6 months','1y':'year'}[progRange])} · average across all your lifts</p>${rseg(progRange,'prange')}<div class="fig sm" id="figSI"></div></div>`;
+  // 2. your lifts: one row per lift, newest gym decides the trend; tap for the Revo/Anytime switch
+  const now=new Date();const today=typeFor(now);if(!progDay)progDay=TYPES.includes(today)?today:'push';
   const planNames=[...new Set([...(S.config.plans.revo?.[progDay]||[]),...(S.config.plans.anytime?.[progDay]||[])])];
-  const keys=liftKeys(0).filter(([n])=>planNames.includes(n)).sort((a,b)=>planNames.indexOf(a[0])-planNames.indexOf(b[0]));
-  const L=keys.map(([n,g])=>liftInfo(n,g)).filter(f=>f.p.length);
-  const upN=L.filter(f=>f.st==='up').length;
-  h+=`<div class="card"><div class="row" style="margin-bottom:12px"><h2>By day</h2><span class="sp"></span><span class="tiny muted">${upN} of ${L.length} lifts up · 8 weeks</span></div><div class="daytabs">${TYPES.map(t=>`<button class="chip ${t===progDay?'on':''}" data-a="pday" data-v="${t}">${t}</button>`).join('')}</div>${L.length?L.map(lrow).join(''):'<p class="muted">No history for these lifts yet.</p>'}</div>`;
-  if(prs.length)h+=`<div class="card"><h2 style="margin-bottom:8px">Bench 1RM PRs</h2><ul class="tl">${prs.slice(0,5).map((p,i)=>`<li><i style="${i?'opacity:.5':''}"></i><span><b style="font-size:17px">${fmtW(Math.round(p.y*2)/2)} kg</b> <span class="tiny muted">from ${esc(setTxt(p.s))}</span></span><span class="tiny muted">${dshort(p.x)}</span></li>`).join('')}</ul></div>`;
-  const mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
-  const wk=[...Array(8)].map((_,i)=>{const s=new Date(mon);s.setDate(s.getDate()-7*(7-i));const e=new Date(s);e.setDate(e.getDate()+7);return{s,n:ws.filter(w=>w.t>=s.getTime()&&w.t<e.getTime()).length}});
-  h+=`<div class="card io"><h2 style="margin-bottom:12px">Sessions per week</h2><div class="bars">${wk.map(x=>`<div class="br"><span>${x.s.getDate()} ${MON[x.s.getMonth()]}</span><div class="tr"><i class="${x.n>=3?'ok':''}" style="width:${Math.min(100,x.n/6*100)}%"></i></div><b>${x.n}</b></div>`).join('')}</div></div>`;
+  const by=new Map();for(const [n,g] of liftKeys(0)){if(!planNames.includes(n))continue;const f=liftInfo(n,g);if(!f.p.length)continue;const c=by.get(n);if(!c||f.l.x>c.l.x)by.set(n,f)}
+  const L=[...by.values()].sort((a,b)=>planNames.indexOf(a.n)-planNames.indexOf(b.n));
+  const row=f=>{const stuck=f.st==='flat'&&f.since>=3;const chip=f.st==='up'?`<span class="tchip up">▲ ${Math.round(Math.abs(f.ch))}%</span>`:f.st==='down'?`<span class="tchip dn">▼ ${Math.round(Math.abs(f.ch))}%</span>`:stuck?'<span class="tchip st">Stuck</span>':'<span class="tchip">–</span>';
+    return `<button class="prow" data-a="lift" data-v="${esc(f.n)}" data-g="${f.g||''}">${exIcon(f.n)}<span class="pn"><b>${esc(short(f.n))}</b><span>${f.l?'Last '+esc(setTxt(f.l.s)):''}${f.g?' · '+GYMS[f.g]:''}</span></span>${chip}</button>`};
+  h+=`<div class="card"><h2>Your lifts</h2><div class="hscroll mtabs" role="group" aria-label="Day">${TYPES.map(t=>`<button class="${t===progDay?'on':''}" data-a="pday" data-v="${t}" aria-pressed="${t===progDay}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>${L.length?L.map(row).join(''):'<p class="muted">No history for these lifts yet.</p>'}<p class="hint">Change over the last 8 weeks. Tap a lift for its chart and records.</p></div>`;
+  // 3. recent bests, every lift, latest 3
+  const best=[];for(const [n,g] of liftKeys(0)){let run=0;series(n,g).forEach((x,i)=>{if(x.s.w>0&&x.y>run+.01){if(i>0&&run>0)best.push({n,g,x:x.x,s:x.s});run=x.y}})}
+  best.sort((a,b)=>b.x-a.x);
+  if(best.length)h+=`<div class="card"><h2 style="margin-bottom:8px">Recent bests</h2>${best.slice(0,3).map(p=>`<button class="brow" data-a="lift" data-v="${esc(p.n)}" data-g="${p.g||''}"><span class="bt">${ic('trophy',16)}</span><span class="pn"><b>${esc(short(p.n))}</b><span>${esc(setTxt(p.s))}${p.g?' · '+GYMS[p.g]:''}</span></span><span class="tiny muted">${dshort(p.x)}</span></button>`).join('')}</div>`;
   h+=`<button class="card" style="width:100%;text-align:left" data-a="tab" data-v="history"><div class="row">${ic('list')}<span class="sp"><b>Workout history</b><br><span class="tiny muted">${plu(ws.length,'workout')} logged</span></span>${ic('right')}</div></button>`;
   return h}
 
@@ -1060,11 +1066,11 @@ function liftSheet(n,g){g=g||null;const ws=allW();const ft=g?firstTag(n):0;const
   const keep=$('#sheet').scrollTop;
   sheet(`<div class="row"><h2 class="sp" style="margin:0">${esc(n)}</h2><button class="ib" data-a="close" aria-label="Close">${ic('x')}</button></div>${gyms.size>1?`<div class="seg" style="margin-top:12px">${Object.entries(GYMS).map(([k,l])=>`<button class="${g===k?'on':''}" data-a="lgym" data-v="${k}">${l} machine</button>`).join('')}</div>`:''}
   <div class="stats" style="margin:16px 0 4px"><div class="stat"><b>${bw?best.v.toFixed(1)+'<small> kg</small>':'–'}</b><span>best est. 1RM</span></div><div class="stat"><b>${heavy&&heavy.s.w>0?fmtW(heavy.s.w)+'<small> kg</small>':'–'}</b><span>heaviest set${heavy?' ('+heavy.s.r+' reps)':''}</span></div><div class="stat"><b class="${chg>0?'up':chg<0?'dn':''}">${chg==null?'–':sgn(chg)+`<small> ${bw?'kg':'reps'}</small>`}</b><span>change, 8 weeks</span></div><div class="stat"><b>${all.length}</b><span>sessions</span></div></div>
-  <div style="margin-top:12px">${rangeChips(liftRange,'lrange')}</div><div class="fig" id="figEx"></div><p class="hint">Hold and slide on the chart to see each session.</p>
+  <div style="margin-top:12px">${rseg(liftRange,'lrange')}</div><div class="fig" id="figEx"></div><p class="hint">Hold and slide on the chart to see each session.</p>
   ${bw&&reps.length?`<h2 style="margin:16px 0 4px">Rep records</h2><p class="tiny muted" style="margin:0 0 8px">Heaviest weight you've lifted for at least this many reps.</p><table class="rtab"><thead><tr><th>Reps</th><th>Best</th><th>Est. 1RM</th><th style="text-align:right">When</th></tr></thead><tbody>${reps.map(r=>`<tr class="${rr[r].t===newest?'new':''}"><td>${r}</td><td class="n">${fmtW(rr[r].w)} kg</td><td class="muted">${e1(rr[r].w,r).toFixed(1)}</td><td class="muted" style="text-align:right;white-space:nowrap">${dshort(rr[r].t)} ${String(new Date(rr[r].t).getFullYear()).slice(2)}</td></tr>`).join('')}</tbody></table>`:''}
   ${bw&&prs.length>1?`<h2 style="margin:16px 0 8px">PR timeline</h2><ul class="tl">${prs.slice(-8).reverse().map((p,i)=>`<li><i style="${i?'opacity:.5':''}"></i><span><b style="font-size:16px">${esc(setTxt(p.s))}</b> <span class="tiny muted">· e1RM ${p.y}</span></span><span class="tiny muted">${dshort(p.x)} ${String(new Date(p.x).getFullYear()).slice(2)}</span></li>`).join('')}</ul>`:''}`);
   $('#sheet').dataset.lift=n;$('#sheet').dataset.g=g||'';$('#sheet').scrollTop=keep;
-  lineChart($('#figEx'),pts,{col:'var(--grn)',tip:p=>`<b>${esc(setTxt(p.s))}</b>${bw?'e1RM '+p.y+' kg · ':''}${dshort(p.x)} ${String(new Date(p.x).getFullYear()).slice(2)}`})}
+  lineChart($('#figEx'),pts,{holo:1,hover:pts,tip:p=>`<b>${esc(setTxt(p.s))}</b>${bw?'e1RM '+p.y+' kg · ':''}${dshort(p.x)} ${String(new Date(p.x).getFullYear()).slice(2)}`})}
 
 function bodyStats(){const es=Object.entries(S.body.e||{}).map(([k,v])=>Object.assign({k,t:parseYmd(k).getTime()},v)).filter(x=>x.w>0).sort((a,b)=>a.t-b.t);
   const last=es[es.length-1];if(!last)return{es};
@@ -1171,7 +1177,7 @@ function lineChart(box,pts,o={}){if(!box)return;box.innerHTML='<svg></svg><div c
 function afterRender(){
   startHolo();roRun();
   {const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('inview');io.unobserve(e.target)}}),{threshold:.25});document.querySelectorAll('.io').forEach(el=>RM?el.classList.add('inview'):io.observe(el))}
-  const fs=$('#figSI');if(fs){const si=strengthIndex();const pts=si.filter(p=>p.x>=Date.now()-RANGES[progRange]*864e5);const b0=pts.length?pts[0].y:100;const rel=pts.map((p,i)=>({x:p.x,y:+((p.y/b0-1)*100).toFixed(1),gap:i>0&&p.gap}));lineChart(fs,rel,{col:'var(--grn)',fmt:v=>(v>0?'+':'')+v+'%',tip:p=>`<b>${sgn(p.y,1)}%</b>week of ${dshort(p.x-6*864e5)}`})}
+  const fs=$('#figSI');if(fs){const si=strengthIndex();const pts=si.filter(p=>p.x>=Date.now()-RANGES[progRange]*864e5);const b0=pts.length?pts[0].y:100;const rel=pts.map((p,i)=>({x:p.x,y:+((p.y/b0-1)*100).toFixed(1),gap:i>0&&p.gap}));lineChart(fs,rel,{holo:1,hover:rel,fmt:v=>(v>0?'+':'')+v+'%',tip:p=>`<b>${sgn(p.y,1)}%</b>week of ${dshort(p.x-6*864e5)}`})}
   const fc=$('#figComp');if(fc)drawMet(fc,compMet,metSrc(compMet,compRange));
   const fb=$('#figBody');if(fb){const b=bodyStats();let src=b.es.filter(x=>x.t>=Date.now()-RANGES[bodyRange]*864e5);if(src.length<2)src=b.es.slice(-14);
     const line=src.map(x=>({x:x.t,y:+b.avgAt(x.t).toFixed(2),e:x}));
