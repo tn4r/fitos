@@ -625,6 +625,10 @@ const mn=x=>String(x).replace(/^-/,'−');
 /* ---------- state ---------- */
 let S={config:clone(DEF),months:{},body:{e:{}},active:null};
 let dirty={};let ver=0;let db=null;let syncState='local';
+const GH='https://api.github.com',GF='fitos-backup.json';
+const gtok=()=>{try{return localStorage.getItem('ironlog.ghtok')||''}catch(e){return ''}};
+let gs={};try{gs=JSON.parse(localStorage.getItem('ironlog.gs')||'{}')||{}}catch(e){}
+let gState='',gBusy=false,gAgain=false,gT=0;
 let view=location.hash.slice(1)||'today';
 if(!['today','history','progress','body','plan'].includes(view))view='today';
 let todayType=null;let progEx=null;let planGym='revo';let planType='push';let progRange='6m';let bodyRange='3m';let slide=0;
@@ -637,7 +641,7 @@ const persist=()=>{try{localStorage.setItem('ironlog.v1',JSON.stringify({S,dirty
 const docKey=k=>k==='config'?'gym/config':k==='body'?'gym/body':k==='active'?'gym/active':'months/'+k.slice(2);
 const docData=k=>k==='config'?S.config:k==='body'?S.body:k==='active'?{w:S.active}:{w:S.months[k.slice(2)]||{}};
 let flushing=false,flushT=0;
-function mark(k){dirty[k]=++ver;persist();clearTimeout(flushT);flushT=setTimeout(flush,350);setSync()}
+function mark(k,q){dirty[k]=++ver;persist();clearTimeout(flushT);flushT=setTimeout(flush,350);if(k==='config'&&!q&&gs.id){gs.cv=(gs.cv||0)+1;gsSave()}ghKick();setSync()}
 async function flush(){
   if(!db||flushing)return;flushing=true;setSync();
   try{
@@ -650,9 +654,51 @@ async function flush(){
 function setSync(){const el=$('#sync');if(!el)return;const n=Object.keys(dirty).length;
   let c='ok',t='Saved';
   if(db){if(flushing||n){c=syncState==='err'?'err':'busy';t=syncState==='err'?(navigator.onLine?'Retrying save':'Offline · saved here'):'Saving…'}}
+  else if(gs.id&&gtok()){if(gState==='busy'){c='busy';t='Backing up…'}else if(gState==='auth'){c='err';t='Backup key not working'}else if(gState==='err'){c='err';t=navigator.onLine?'Backup failed':'Offline · saved here'}}
   if(syncState==='full'){c='err';t='Storage full'}
   el.className='sync '+c;el.innerHTML='<i></i>'+esc(t)}
-addEventListener('online',()=>flush());
+/* ---------- cloud backup: a private GitHub gist ----------
+   The phone's own storage is wiped if the home-screen app is deleted. This keeps a copy in the
+   user's GitHub account and merges it back in: workouts and weigh-ins are added, never removed,
+   except ones the user deleted (delW / delB). */
+function gsSave(){try{localStorage.setItem('ironlog.gs',JSON.stringify(gs))}catch(e){}}
+const snap=()=>({app:'ironlog',v:1,at:new Date().toISOString(),config:S.config,months:S.months,body:S.body});
+async function ghReq(path,opt){const r=await fetch(GH+path,Object.assign({cache:'no-store'},opt||{},{headers:{Authorization:'Bearer '+gtok(),Accept:'application/vnd.github+json','Content-Type':'application/json'}}));
+  if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}return r.json()}
+async function ghRead(){const g=await ghReq('/gists/'+gs.id);const f=g.files&&g.files[GF];if(!f)return null;let t=f.content;
+  if(f.truncated){const r=await fetch(f.raw_url,{cache:'no-store'});if(!r.ok)throw new Error('raw');t=await r.text()}return JSON.parse(t)}
+async function ghCreate(){const g=await ghReq('/gists',{method:'POST',body:JSON.stringify({description:'FIT-OS backup',public:false,files:{[GF]:{content:JSON.stringify(snap())}}})});return g.id}
+function mergeCloud(d,cfgFromCloud){if(!d||d.app!=='ironlog')return false;let ch=false;const dc=d.config||{};
+  if(cfgFromCloud&&d.config){const nc=Object.assign(clone(DEF),clone(dc));nc.plans=Object.assign(clone(DEF.plans),nc.plans||{});migPlans(nc);
+    nc.seeded=!!(S.config.seeded||dc.seeded);nc.bodySeeded=!!(S.config.bodySeeded||dc.bodySeeded);
+    nc.delW=[...new Set([...(S.config.delW||[]),...(dc.delW||[])])];nc.delB=[...new Set([...(S.config.delB||[]),...(dc.delB||[])])];
+    if(JSON.stringify(nc)!==JSON.stringify(S.config)){S.config=nc;mark('config',1);ch=true}}
+  else{const uw=[...new Set([...(S.config.delW||[]),...(dc.delW||[])])];if(uw.length!==(S.config.delW||[]).length){S.config.delW=uw;mark('config',1);ch=true}}
+  const dW=new Set(S.config.delW||[]),dB=new Set(S.config.delB||[]);
+  for(const [mk,m] of Object.entries(d.months||{})){const cur=S.months[mk]||{};let add=null;for(const [id,w] of Object.entries(m||{}))if(!cur[id]&&!dW.has(id))(add=add||Object.assign({},cur))[id]=w;if(add){S.months[mk]=add;mark('m:'+mk,1);ch=true}}
+  for(const [mk,m] of Object.entries(S.months))if(m&&Object.keys(m).some(id=>dW.has(id))){S.months[mk]=Object.fromEntries(Object.entries(m).filter(([id])=>!dW.has(id)));mark('m:'+mk,1);ch=true}
+  let be=S.body.e||{},nb=null;for(const [k,o] of Object.entries((d.body&&d.body.e)||{}))if(!be[k]&&!dB.has(k))(nb=nb||Object.assign({},be))[k]=o;
+  if([...dB].some(k=>(nb||be)[k]))nb=Object.fromEntries(Object.entries(nb||be).filter(([k])=>!dB.has(k)));
+  if(nb){S.body.e=nb;mark('body',1);ch=true}
+  if(ch)bustW();return ch}
+async function ghSync(){if(!gs.id||!gtok())return;if(gBusy){gAgain=true;return}gBusy=true;clearTimeout(gT);gState='busy';setSync();const cv0=gs.cv||0;
+  try{let d=null;try{d=await ghRead()}catch(e){if(e.status!==404)throw e;gs.id=await ghCreate();gsSave()}
+    if(d&&mergeCloud(d,!!(gs.fresh||!cv0))&&!woOpen)render();
+    await ghReq('/gists/'+gs.id,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:JSON.stringify(snap())}}})});
+    gs.t=Date.now();gs.fresh=false;if((gs.cv||0)===cv0)gs.cv=0;gsSave();gState='ok'}
+  catch(e){gState=e&&e.status===401?'auth':'err';if(gState==='err')ghKick(30000)}
+  finally{gBusy=false;setSync();if(view==='plan'&&!woOpen)render();if(gAgain){gAgain=false;ghKick(1500)}}}
+function ghKick(ms){if(!gs.id||!gtok())return;clearTimeout(gT);gT=setTimeout(ghSync,ms==null?4000:ms)}
+async function ghConnect(tok){try{localStorage.setItem('ironlog.ghtok',tok)}catch(e){toast('Could not save the key on this phone');return}
+  toast('Connecting to GitHub…');
+  try{const list=await ghReq('/gists?per_page=100');const g=(list||[]).find(x=>x.files&&x.files[GF]);
+    gs=g?{id:g.id,fresh:true}:{id:await ghCreate(),fresh:false};gsSave();closeSheet();await ghSync();
+    toast(gState==='ok'?(g?'Cloud backup on. Your saved data is back.':'Cloud backup on'):'Connected, but the first backup failed. It will retry.')}
+  catch(e){try{localStorage.removeItem('ironlog.ghtok')}catch(_){}gs={};gsSave();toast(e&&e.status===401?'GitHub did not accept that key. Check it and try again.':'Could not reach GitHub. Check your signal and try again.')}}
+function ghOff(){try{localStorage.removeItem('ironlog.ghtok')}catch(e){}gs={};gsSave();gState='';clearTimeout(gT);setSync();render();toast('Cloud backup off. Your online copy is kept.')}
+const agoT=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ghKick(800);else if(gs.id&&!gBusy&&gT){clearTimeout(gT);ghSync()}});
+addEventListener('online',()=>{flush();ghKick(500)});
 addEventListener('storage',e=>{if(e.key!=='ironlog.v1'||!e.newValue)return;try{const c=JSON.parse(e.newValue);if(!c||!c.S)return;S=Object.assign(S,c.S);S.config=Object.assign(clone(DEF),S.config||{});S.config.plans=Object.assign(clone(DEF.plans),S.config.plans||{});migPlans(S.config);dirty=c.dirty||{};bustW();if(woOpen){if(S.active)renderWo();else closeWo()}else render()}catch(_){}});
 
 /* ---------- data helpers ---------- */
@@ -1064,7 +1110,7 @@ function vPlan(){const c=S.config;let h=head('Plan')+'<h1 style="margin-bottom:1
   h+=`<div class="card"><h2 style="margin-bottom:12px">Settings</h2><div class="grid2"><div class="field"><label for="sRest">Rest timer (sec)</label><input id="sRest" inputmode="numeric" data-a="cfg" data-v="rest" value="${esc(c.rest)}"></div><div class="field"><label for="sInc">Weight jump (kg)</label><input id="sInc" inputmode="decimal" data-a="cfg" data-v="inc" value="${esc(c.inc)}"></div><div class="field"><label for="sGoal">Goal weight (kg)</label><input id="sGoal" inputmode="decimal" data-a="cfg" data-v="goalW" value="${esc(c.goalW)}"></div><div class="field"><label for="sPace">Gain per week (kg)</label><input id="sPace" inputmode="decimal" data-a="cfg" data-v="paceT" value="${esc(c.paceT||.25)}"></div></div>
   <div class="field" style="margin-top:4px"><label for="sAlert">Rest alert</label><select id="sAlert" data-a="cfgs" data-v="alert">${[['on','Sound + vibrate'],['lock','Also when phone is locked'],['off','Vibrate only']].map(([k,l])=>`<option value="${k}" ${(c.alert||'on')===k?'selected':''}>${l}</option>`).join('')}</select></div>
   <p class="tiny muted" style="margin:8px 0 0">${(c.alert||'on')==='lock'?'Plays a silent track while you rest so the beep still goes off with the screen locked. On iPhone this pauses your music during rest.':'Beeps over your music when the app is open. Pick "Also when phone is locked" if you lock your phone between sets.'}</p></div>`;
-  h+=`<div class="card"><h2 style="margin-bottom:8px">Your data</h2><p class="small muted" style="margin:0 0 12px">Saved in this browser on this device. Tap Backup now and then to keep a copy.</p><div class="grid2"><button class="btn sm" data-a="exp">${ic('dl')} Backup</button><button class="btn sm" data-a="imp">${ic('up2')} Restore</button><button class="btn sm" data-a="csv" style="grid-column:1/-1">${ic('up2')} Import Strong CSV</button></div></div>`;
+  h+=`<div class="card"><h2 style="margin-bottom:8px">Your data</h2>${gs.id&&gtok()?`<p class="small muted" style="margin:0 0 12px">Cloud backup is on. Every workout and weigh-in is copied to your GitHub${gs.t?' · last backup '+agoT(gs.t):''}.</p><div class="grid2" style="margin-bottom:8px"><button class="btn sm" data-a="gsync">Back up now</button><button class="btn sm" data-a="goff">Turn off</button></div>`:`<p class="small muted" style="margin:0 0 12px">Only saved on this phone. Deleting the app from your home screen deletes it. Turn on cloud backup to keep a copy online.</p><button class="btn red" data-a="gon" style="width:100%;margin-bottom:8px">Turn on cloud backup</button>`}<div class="grid2"><button class="btn sm" data-a="exp">${ic('dl')} Backup</button><button class="btn sm" data-a="imp">${ic('up2')} Restore</button><button class="btn sm" data-a="csv" style="grid-column:1/-1">${ic('up2')} Import Strong CSV</button></div></div>`;
   return h}
 
 /* ---------- interactive charts ---------- */
@@ -1605,6 +1651,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   case 'pdel':{const l=S.config.plans[planGym][planType]=[...S.config.plans[planGym][planType]];l.splice(+v,1);setCfg();render();break}
   case 'padd':exAddSheet(n=>{const l=S.config.plans[planGym][planType]=[...(S.config.plans[planGym][planType]||[])];if(l.includes(n)){toast('Already in this plan');return}l.push(n);setCfg();render()});break;
   case 'pcopy':{const o=planGym==='revo'?'anytime':'revo';confirmSheet('Copy plan?',`Replace the ${GYMS[o]} ${planType} list with this one.`,'Copy',()=>{S.config.plans[o]=Object.assign({},S.config.plans[o],{[planType]:[...S.config.plans[planGym][planType]]});setCfg();toast('Copied')});break}
+  case 'gon':sheet(`<h2>Cloud backup</h2><p class="small muted">FIT-OS keeps a private copy of your workouts and weigh-ins in your GitHub account. It needs a key from GitHub, made once:</p><ol class="small" style="padding-left:20px;margin:0 0 14px;line-height:1.55"><li>Open <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=FIT-OS%20backup" target="_blank" rel="noopener" style="color:#ff8a80">this GitHub page</a> and sign in.</li><li>Set <b>Expiration</b> to <b>No expiration</b>.</li><li>Leave only <b>gist</b> ticked. Tap <b>Generate token</b> at the bottom.</li><li>Copy the key (it starts with ghp_) and paste it here.</li></ol><div class="field"><label>GitHub key</label><input id="ghkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></div><p class="small muted">Also save the key in Notes or Passwords. On a new phone, or after reinstalling the app, paste it here again and everything comes back.</p><div class="grid2"><button class="btn" data-a="close">Cancel</button><button class="btn red" data-a="gsave">Turn on</button></div>`);break;
+  case 'gsave':{const k=(($('#ghkey')||{}).value||'').trim();if(!k){toast('Paste your GitHub key first');break}ghConnect(k);break}
+  case 'gsync':ghSync().then(()=>toast(gState==='ok'?'Backed up':gState==='auth'?'GitHub did not accept your key. Turn backup off and on again.':'Backup failed. It will retry.'));break;
+  case 'goff':confirmSheet('Turn off cloud backup?','New workouts will only be saved on this phone. Your online copy stays in GitHub.','Turn off',()=>ghOff(),true);break;
   case 'exp':exportData();break;case 'imp':$('#fileJson').click();break;case 'csv':$('#fileCsv').click();break;case 'rcsv':$('#fileRcsv').click();break;
   }});
 document.addEventListener('input',e=>{const t=e.target;
@@ -1626,6 +1676,8 @@ $('#fileJson').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)f.t
 
 /* ---------- boot + cloud ---------- */
 render(true);
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+setTimeout(()=>ghKick(0),600);
 if(S.active&&S.active.ex&&S.active.ex.length)setTimeout(()=>{if(S.active&&!woOpen)openWo()},0);
 if(S.active&&S.active.rest&&S.active.rest.end>Date.now()-5000){const R0=S.active.rest;rest={end:R0.end,total:R0.total,fired:false,label:R0.label};showRest(R0.label);$('#rest').classList.add('on');document.body.classList.add('resting');tick()}
 let seeding=false;async function seedOnce(){if(seeding||S.config.seeded||Object.keys(S.months).length)return;seeding=true;try{let m=window.SEED;if(!m){const r=await fetch('seed.json');if(!r.ok)return;m=await r.json()}const dW=new Set(S.config.delW||[]);for(const [mk,w0] of Object.entries(m)){const w=Object.fromEntries(Object.entries(w0).filter(([id])=>!dW.has(id)));S.months[mk]=Object.assign({},w,S.months[mk]);mark('m:'+mk)}bustW();S.config.seeded=true;mark('config');render();toast('Loaded '+Object.values(m).reduce((a,x)=>a+Object.keys(x).length,0)+' workouts from Strong')}catch(e){}finally{seeding=false}}
